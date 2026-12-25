@@ -21,8 +21,8 @@
 html{-webkit-text-size-adjust:100%;overflow-x:clip}
 body{--wall:var(--sky);--floor:var(--sky-floor);--tiles:url(/pictures/tiles-blue.svg);--gutter:max(1.375rem,calc(50vw - 35rem));margin:0;background:var(--bg);color:var(--text);font:500 1.1875rem/1.5 "Baloo 2",ui-rounded,system-ui,sans-serif;word-spacing:.07em}
 h1,h2,h3,legend,.big,.title,.bubble{overflow-wrap:break-word;word-spacing:normal;line-height:1.1;font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;font-weight:800;text-wrap:balance;margin:0}
-h1{font-size:clamp(3rem,8.5vw,6.25rem);line-height:.95;letter-spacing:-.015em}
-h2{font-size:clamp(2.25rem,5.2vw,3.75rem);line-height:1;letter-spacing:-.01em}
+h1{font-size:min(clamp(3rem,8.5vw,6.25rem),16vw);line-height:.95;letter-spacing:-.015em}
+h2{font-size:min(clamp(2.25rem,5.2vw,3.75rem),12vw);line-height:1;letter-spacing:-.01em}
 h3,.title{font-size:1.3125rem}
 p{margin:.75rem 0 0;text-wrap:pretty}
 a{color:var(--link);text-underline-offset:.2em}
@@ -85,16 +85,17 @@ fieldset{min-width:0;border:0;margin:0;padding:0}
 legend{padding:0;font-size:1.75rem}
 .try{display:grid;grid-template-columns:minmax(0,1fr);gap:2.5rem;margin-top:3rem}
 .asks{display:grid;gap:2.5rem}
-.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin-top:1rem}
+/* The widths are in rem, so very large text gets fewer columns. */
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:.75rem;margin-top:1rem}
 .picks label,.levels label{position:relative;display:grid;background:var(--card);border:2.5px solid var(--line);border-bottom-width:6px;border-radius:22px;cursor:pointer}
 .picks label{grid-template-rows:1fr auto;justify-items:center;align-items:center;gap:.5rem;padding:1.125rem .5rem .75rem;font-weight:700;text-align:center;line-height:1.2}
 .picks .art{width:min(6rem,80%)}
 .picks:not(.three) label:last-child{grid-column:1/-1}
-.picks.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.picks.three{grid-template-columns:repeat(auto-fit,minmax(min(100%,5.25rem),1fr))}
 input[type=radio]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 label:hover{border-color:var(--note-edge)}
 label:has(:checked){background:var(--note);border-color:var(--note-edge);color:var(--link)}
-label:has(:checked)::after{content:"";position:absolute;top:.5rem;right:.5rem;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--link);clip-path:path("M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zM10.3 17.5 5.200 12.400 7.3 10.3 10.3 13.3 16.700 6.900 18.800 9z")}
+label:has(:checked)::after{content:"";position:absolute;top:.5rem;right:.5rem;width:24px;height:24px;border-radius:50%;background:var(--link);clip-path:path("M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zM10.3 17.5 5.200 12.400 7.3 10.3 10.3 13.3 16.700 6.900 18.800 9z")}
 label:has(:focus-visible){outline:3px solid var(--text);outline-offset:3px}
 label:active{transform:translateY(3px)}
 
@@ -108,16 +109,16 @@ label:active{transform:translateY(3px)}
 :is(.black,.try:has(#color-black:checked) .entry){--poop:#332B27;--poop-shade:#251F1C;--poop-shine:#7A7573;--poop-edge:var(--black-edge)}
 :is(.pale,.try:has(#color-pale:checked) .entry){--poop:#DDD2C1;--poop-shade:#A1998D;--poop-shine:#F1ECE4;--poop-edge:#94836F}
 
-.result{display:grid;align-content:start;gap:1rem;padding:1.75rem 1.375rem 1.375rem;border-radius:32px;background:var(--sun);color:var(--ink);text-align:center}
+.result{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:1rem;padding:1.75rem 1.375rem 1.375rem;border-radius:32px;background:var(--sun);color:var(--ink);text-align:center}
 .result p{margin:0}
 /* A screen reader reads the whole screen aloud after each choice. */
-.screen{display:grid;gap:1rem}
-.big{font-size:clamp(2.75rem,5vw,3.75rem);line-height:1}
+.screen{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+.big{font-size:min(clamp(2.75rem,5vw,3.75rem),14vw);line-height:1}
 .cheer img{width:min(72%,16rem);margin:.75rem auto 0}
 .calm{display:none;gap:.75rem}
 .calm .big{font-size:2.25rem}
-.entry,.friend{display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:center;text-align:left}
-.entry p,.friend p{margin:0;line-height:1.35;color:var(--mute)}
+.entry,.friend{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;text-align:left}
+.entry p,.friend p{flex:1 1 5rem;min-width:0;overflow-wrap:anywhere;margin:0;line-height:1.35;color:var(--mute)}
 .entry strong,.friend strong{color:var(--text)}
 .sunny .card,.result .card{border-color:var(--sun-dark)}
 .entry .art{width:4rem}
@@ -148,14 +149,14 @@ label:active{transform:translateY(3px)}
 .pile{display:grid;width:min(100%,27rem);margin:0 auto}
 .month{rotate:-2.5deg;padding:1.25rem 1rem}
 .month .title{margin:0;text-align:center;font-size:1.75rem}
-.days{display:grid;grid-template-columns:repeat(7,1fr);gap:.25rem;margin-top:.5rem;text-align:center;color:var(--mute);font-size:1rem}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.25rem;margin-top:.5rem;text-align:center;color:var(--mute);font-size:min(1rem,4.5vw)}
 .days>*{display:grid;place-items:center;min-height:2.375rem;font-style:normal;font-weight:800;border-radius:14px}
-.days .art{width:1.75rem;filter:none}
+.days .art{width:min(1.75rem,8vw);filter:none}
 .days i{position:relative}
 /* How many poops, on a day with more than one. */
-.times{position:absolute;top:0;left:calc(50% + .375rem);display:grid;place-items:center;width:1.25rem;height:1.25rem;border-radius:50%;background:var(--button);box-shadow:0 0 0 2px var(--card);color:#fff;font-size:.8125rem;line-height:1}
+.times{position:absolute;top:0;left:calc(50% + min(.375rem,1.75vw));display:grid;place-items:center;width:min(1.25rem,6vw);height:min(1.25rem,6vw);border-radius:50%;background:var(--button);box-shadow:0 0 0 2px var(--card);color:#fff;font-size:min(.8125rem,3.75vw);line-height:1}
 .now{background:var(--sun);box-shadow:0 4px 0 var(--sun-dark);--poop:#8A4B2A;--poop-shine:#A16F55}
-.later{opacity:.55}
+.days .later{font-weight:400}
 .card.rhythm{justify-self:end;rotate:2deg;margin-top:-1rem;padding:.875rem 1.5rem;background:var(--sun-soft)}
 .rhythm strong{display:block;font:800 clamp(1.625rem,4vw,2rem)/1.1 "Baloo 2",ui-rounded,system-ui,sans-serif}
 
@@ -167,15 +168,14 @@ label:active{transform:translateY(3px)}
 .levels strong{display:block;color:var(--text);font-size:1.1875rem}
 .levels :checked+span,.levels :checked+span strong{color:var(--link)}
 .levels em{font-style:normal;font-size:1rem;font-weight:500}
-.phone{display:grid;gap:1rem;align-content:start;padding:1.75rem 1.375rem;border-radius:32px;background:var(--mint);color:var(--ink)}
+.phone{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;align-content:start;padding:1.75rem 1.375rem;border-radius:32px;background:var(--mint);color:var(--ink)}
 .phone p{margin:0}
-.phone .title{font-size:1.75rem}
-.friend{grid-template-columns:auto 1fr auto}
+.phone .title{font-size:min(1.75rem,9vw)}
 .face-a{display:grid;place-items:center;width:3.375rem;height:3.375rem;border-radius:50%;background:var(--sun);color:var(--ink);font:800 1.5rem/1 "Baloo 2",ui-rounded,system-ui,sans-serif}
 .friend .count{color:var(--link);font:800 2rem/1 "Baloo 2",ui-rounded,system-ui,sans-serif}
 .at-off,.at-yes,.at-times,.at-all{display:none}
 .share:has(#level-off:checked) .at-off,.share:has(#level-yes:checked) .at-yes,.share:has(#level-times:checked,#level-all:checked) .at-times{display:inline}
-.share:has(#level-all:checked) .at-all{display:grid}
+.share:has(#level-all:checked) .at-all{display:flex}
 
 .alert{width:min(100%,27rem);margin:0 auto}
 .alert>img{width:72%;margin:0 auto}
@@ -197,7 +197,7 @@ label:active{transform:translateY(3px)}
 .text,.invite{--gutter:max(1.375rem,calc(50vw - 23.375rem));padding-inline:var(--gutter)}
 .text .wall,.invite .wall{margin:0 calc(var(--gutter)*-1) 2rem}
 .text .wall{padding-top:1rem;display:flex;align-items:flex-end;justify-content:space-between;gap:1rem}
-.text h1{font-size:clamp(2.625rem,8vw,4.5rem);padding-block:1.5rem 6.25rem}
+.text h1{min-width:0;font-size:min(clamp(2.625rem,8vw,4.5rem),13vw);padding-block:1.5rem 6.25rem}
 .text .mascot{flex:none;width:min(34%,11rem);margin:0}
 .text h2,.invite h2{margin-top:3.25rem;font-size:clamp(1.75rem,4vw,2.125rem)}
 .text h3{margin-top:1.75rem}
@@ -207,10 +207,10 @@ label:active{transform:translateY(3px)}
 .text li::marker{color:var(--link);font-weight:800}
 .text,.invite{padding-bottom:5rem}
 details{margin-top:.75rem;padding:0}
-summary{position:relative;padding:1rem 3.25rem 1rem 1.25rem;font-weight:700;cursor:pointer;list-style:none;border-radius:18px}
+summary{position:relative;overflow-wrap:anywhere;padding:1rem 52px 1rem 1.25rem;font-weight:700;cursor:pointer;list-style:none;border-radius:18px}
 summary::-webkit-details-marker{display:none}
 summary:hover{color:var(--link)}
-summary::after{content:"";position:absolute;top:1.5rem;right:1.375rem;width:.625rem;height:.625rem;border:solid var(--link);border-width:0 4px 4px 0;rotate:45deg}
+summary::after{content:"";position:absolute;top:1.5rem;right:22px;width:10px;height:10px;border:solid var(--link);border-width:0 4px 4px 0;rotate:45deg}
 [open]>summary::after{rotate:-135deg;top:1.75rem}
 details>:not(summary){margin-inline:1.25rem}
 details>:last-child{margin-bottom:1.125rem}
@@ -224,10 +224,13 @@ summary+p{margin-top:0}
 .invite.lost{padding-bottom:0}
 .lost .wall{margin-bottom:0}
 .invite ol{list-style:none;counter-reset:step;display:grid;gap:.75rem;padding:0;margin:1.25rem 0 0}
-.invite ol li{counter-increment:step;display:grid;grid-template-columns:2.75rem 1fr;gap:1rem;align-items:start}
-.invite ol li::before{content:counter(step);display:grid;place-items:center;height:2.75rem;border-radius:14px;background:var(--sun);color:var(--ink);font:800 1.5rem/1 "Baloo 2",ui-rounded,system-ui,sans-serif}
+.invite ol li{counter-increment:step;display:flex;flex-wrap:wrap;gap:.75rem 1rem;align-items:flex-start}
+.invite ol li>div{flex:1 1 9rem;min-width:0}
+.invite ol li::before{content:counter(step);display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:14px;background:var(--sun);color:var(--ink);font:800 1.5rem/1 "Baloo 2",ui-rounded,system-ui,sans-serif}
 .invite ol p{margin-top:.25rem}
 
+/* A phone with very large text: the title needs the whole row. */
+@media (max-width:17em){.text .mascot{display:none}}
 @media (max-width:26rem){
 	.brand{font-size:1.5rem}
 	.brand img{width:2.25rem}
@@ -248,7 +251,7 @@ summary+p{margin-top:0}
 	.invite .btn{margin-inline:auto}
 	.lost .mascot{width:24rem}
 	.try{grid-template-columns:1.35fr 1fr;gap:3.5rem;align-items:start}
-	.picks:not(.three){grid-template-columns:repeat(4,minmax(0,1fr))}
+	.picks.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 	.picks:not(.three) label:last-child{grid-column:auto/span 2}
 	.result{position:sticky;top:1.5rem;min-height:35rem}
 	.share{grid-template-columns:1.35fr 1fr;gap:3.5rem}
