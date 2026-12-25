@@ -1,23 +1,53 @@
 # PoopPal website
 
-The website of [PoopPal](https://github.com/kurtjallo/PoopPal). It is a static site for Cloudflare Pages: plain HTML and CSS, with one small script on the invite page. You fill in one file, and two commands do the rest. You need Node.js 22 or later. There is nothing to install.
+The website of [PoopPal](https://github.com/kurtjallo/PoopPal). It is made with [Astro](https://astro.build), which turns the files here into ready-made pages for Cloudflare Pages. You need Node.js 24. With fnm, run `fnm use` in this folder. Then run `npm ci` once to install the tools.
+
+```sh
+npm run dev      # Shows the site at http://localhost:8788, and updates it while you edit
+npm run build    # Writes the finished site to dist/
+npm test         # Checks the site, and compares it with the app
+npm run check    # Finds mistakes in the TypeScript
+```
+
+## Add a page
+
+Make a text file in `src/content/guides/`. For example, `my-page.md` becomes `/guides/my-page/`:
+
+```markdown
+---
+title: My page
+description: One sentence for the list of guides and for search engines.
+order: 4
+---
+Write the text here. **This is bold.**
+
+## A smaller title
+
+1. First step
+2. Second step
+```
+
+The page gets the design, a place in the list at `/guides/`, and a place in the site map by itself. Use `{{APP_NAME}}` for the name of the app. In quotes from the app, use its exact words.
+
+## Files
 
 | Path | Purpose |
 |---|---|
+| `src/content/guides/` | The guides, one text file for each page |
+| `src/pages/` | The other pages: home, support, privacy, invite, and "not found" |
+| `src/layouts/Page.astro` | The header, the footer, and everything that all pages share |
+| `public/` | The styles, pictures, font, and security headers |
 | `settings.txt` | Every value that only the owner knows, such as the app name and the domain |
-| `public/` | The pages, with `{{NAME}}` where a value from `settings.txt` goes |
-| `build.mjs` | Checks the values and writes the finished site to `dist/`, which Git ignores |
-| `check.mjs` | Compares a running site with `dist/`: pages, links, headers, and the Apple link file |
 | `publish.sh` | Builds, runs every check, asks you, and puts the site online |
-| `tests/` | Tests for all of this, and for the words and links that must match the app |
+| `check.ts` | Compares a running site with `dist/`: pages, links, headers, and the Apple link file |
 
-The pages are `/`, `/privacy/`, `/support/`, and `/i/`. The last one opens when someone taps an invite link and does not have the app. `/.well-known/apple-app-site-association` tells iPhones that the app opens `/i/` links.
+`/i/` opens when someone taps an invite link and does not have the app. `/.well-known/apple-app-site-association` tells iPhones that the app opens `/i/` links.
 
 ## Publish
 
 1. Fill in `settings.txt`. Notes in the file explain each value.
-2. Run `node build.mjs`. It lists each missing or wrong value. Repeat until it says that the site is built.
-3. **Get the privacy policy reviewed by a lawyer.** Nobody has reviewed it yet. The note at the top of `public/privacy/index.html` lists what to ask. The build removes that note.
+2. Run `npm run build`. It lists each missing or wrong value. Repeat until it says that the site is built.
+3. **Get the privacy policy reviewed by a lawyer.** Nobody has reviewed it yet. The note at the top of `src/pages/privacy.astro` lists what to ask. The note is not on the website.
 4. In the Supabase dashboard, go to **Authentication > Audit Logs** and turn off **Write audit logs to the database**. While it is on, the database keeps each login with the person's email address. [The server guide](https://github.com/kurtjallo/PoopPal/blob/main/supabase/README.md) explains how to check it.
 5. One time only, connect Cloudflare and create the project:
 
@@ -28,7 +58,7 @@ The pages are `/`, `/privacy/`, `/support/`, and `/i/`. The last one opens when 
 
 6. Run `./publish.sh`. It works on a private copy, so later edits cannot change what goes online. It shows the target, and it uploads only after you type the domain.
 7. The first time, the last check fails, because the domain is not connected yet. In the Cloudflare dashboard, open the Pages project and add the domain under **Custom domains**. Keep Web Analytics off. If the domain is on Cloudflare, also turn off **Email Address Obfuscation**, because it changes the pages.
-8. When the domain is active, run `node build.mjs && node check.mjs https://<domain>`.
+8. When the domain is active, run `npm run build && node check.ts https://<domain>`.
 9. Add `INVITE_DOMAIN = <domain>` to `Config/Local.xcconfig`, and build the app again. On a real iPhone, tap an invite link in Messages, once with the app installed and once without it.
 
 For every later change, run `./publish.sh` again. Apple can take a day to notice a change in its link file.
@@ -49,11 +79,10 @@ App Store review needs a live privacy policy and support page, so the site goes 
 - **The demo on the home page:** it uses radio buttons and CSS, without a script. It saves and sends nothing. If the app gets a new shape, size, or color, a test tells you to add it here too.
 - **The font:** all text uses Baloo 2: extra bold for titles, and lighter for everything else. `public/fonts/` has its Latin letters in one file with every weight from 400 to 800, and its license.
 - **The privacy policy:** compare it with the code each time the app or the server stores something new. Update `LAST_UPDATED`.
-- **A part that depends on a value:** `<!-- if NAME -->`, `<!-- else -->`, and `<!-- end -->`. See `build.mjs`.
 
-Run the tests with `node --test tests/*.test.mjs`. Some of them compare the site with the app. They run only if this folder is directly inside the PoopPal repo, and are skipped otherwise.
+Some tests compare the site with the app. They run only if this folder is directly inside the PoopPal repo, and are skipped otherwise.
 
-To look at the built site, run `npx wrangler@4 pages dev dist --port 8788`, and then open `http://localhost:8788`.
+`npm run dev` works before `settings.txt` is complete. It shows the name of each missing value. To look at the finished site with its real security headers, run `npx wrangler@4 pages dev dist --port 8788`, and then open `http://localhost:8788`.
 
 ## Invite links
 

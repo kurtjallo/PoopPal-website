@@ -1,44 +1,15 @@
-<!DOCTYPE html>
-<!--
-	A LAWYER MUST REVIEW THIS POLICY BEFORE IT IS PUBLISHED.
-	Ask the lawyer about: health data laws, legal grounds and rights by region, transfers
-	between countries, age rules, required retention terms, and whether to add a promise not to sell data.
-	If you change the app or the server, compare this page with the code again.
-	The build removes this note.
--->
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#5EC4FF">
-<title>Privacy policy – {{APP_NAME}}</title>
-<meta name="description" content="What {{APP_NAME}} stores, who can see it, and how to delete it.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://{{DOMAIN}}/privacy/">
-<meta property="og:title" content="Privacy policy – {{APP_NAME}}">
-<meta property="og:description" content="What {{APP_NAME}} stores, who can see it, and how to delete it.">
-<meta property="og:image" content="https://{{DOMAIN}}/link-preview.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The {{APP_NAME}} capybara laughs at its phone">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://{{DOMAIN}}/privacy/">
-<link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/baloo2.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/style.css">
-</head>
-<body>
-<header>
-	<a class="brand" href="/"><img src="/logo.svg" alt="" width="45" height="40">{{APP_NAME}}</a>
-	<nav aria-label="Main"><a href="/support/">Support</a><a href="/privacy/" aria-current="page">Privacy</a></nav>
-</header>
-<main class="text">
+---
+// A LAWYER MUST REVIEW THIS POLICY BEFORE IT IS PUBLISHED.
+// Ask the lawyer about: health data laws, legal grounds and rights by region, transfers
+// between countries, age rules, required retention terms, and whether to add a promise not to sell data.
+// If you change the app or the server, compare this page with the code again.
+import Page from "../layouts/Page.astro";
+import { settings, has, date } from "../site.ts";
+---
+<Page title={`Privacy policy – ${settings.APP_NAME}`} description={`What ${settings.APP_NAME} stores, who can see it, and how to delete it.`} main="text">
 	<div class="wall"><h1>Privacy policy</h1><img class="mascot" src="/pictures/privacy.webp" alt="" width="640" height="822"></div>
-	<p class="mute">In effect from {{EFFECTIVE_DATE}}. Last updated {{LAST_UPDATED}}.</p>
-	<p>{{APP_NAME}} is a poop tracker for iPhone. What you log is health information, so this page says exactly where it goes.</p>
+	<p class="mute">In effect from {date(settings.EFFECTIVE_DATE)}. Last updated {date(settings.LAST_UPDATED)}.</p>
+	<p>{settings.APP_NAME} is a poop tracker for iPhone. What you log is health information, so this page says exactly where it goes.</p>
 	<ul>
 		<li>Without an account, your log stays on your phone, unless you export it.</li>
 		<li>With an account, a copy of your log is on our server. <strong>Our team could technically read it.</strong></li>
@@ -48,8 +19,8 @@
 	</ul>
 
 	<h2>Who we are</h2>
-	<p>{{LEGAL_NAME}} runs {{APP_NAME}} and the website {{DOMAIN}}. In this policy, “we” means {{LEGAL_NAME}}.</p>
-	<p>Email: <a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a><br>Address: {{POSTAL_ADDRESS}}</p>
+	<p>{settings.LEGAL_NAME} runs {settings.APP_NAME} and the website {settings.DOMAIN}. In this policy, “we” means {settings.LEGAL_NAME}.</p>
+	<p>Email: <a href={`mailto:${settings.CONTACT_EMAIL}`}>{settings.CONTACT_EMAIL}</a><br>Address: {settings.POSTAL_ADDRESS}</p>
 
 	<h2>What is stored on your phone</h2>
 	<p>Your phone holds your full log:</p>
@@ -105,13 +76,13 @@
 	<p><strong>The moment it arrives can tell a friend roughly when you logged,</strong> even at the level Yes or no. Friends at that level get one only for your first poop of the day. Friends at the level Nothing get none, and a pause stops them for everyone.</p>
 	<p>If you turn off notifications or sign out, the app removes your phone’s token from our server. If the phone has no connection when you sign out, the token can stay on the server. The app still tells the phone to stop all notifications.</p>
 
-	<h2>Companies that help us run {{APP_NAME}}</h2>
+	<h2>Companies that help us run {settings.APP_NAME}</h2>
 	<ul>
-		<li><strong>Supabase</strong> hosts the database, sign-in, and server functions. The data is stored in {{HOSTING_REGION}}.</li>
+		<li><strong>Supabase</strong> hosts the database, sign-in, and server functions. The data is stored in {settings.HOSTING_REGION}.</li>
 		<li><strong>Apple</strong> provides Sign in with Apple, delivers the app, and delivers notifications. To deliver a notification, Apple gets its text, which includes your display name, and the token of your friend’s phone.</li>
 		<li><strong>Cloudflare</strong> hosts this website.</li>
 	</ul>
-	<p>Supabase and Cloudflare receive your IP address when your device connects to them, and may keep it in technical logs. Supabase’s logs can also show your account ID, your email address, your iOS version, what kind of request the app made, and when. These logs are kept for up to {{LOG_RETENTION}}.</p>
+	<p>Supabase and Cloudflare receive your IP address when your device connects to them, and may keep it in technical logs. Supabase’s logs can also show your account ID, your email address, your iOS version, what kind of request the app made, and when. These logs are kept for up to {settings.LOG_RETENTION}.</p>
 	<p>If you allow it in your iPhone settings, Apple also sends app developers crash reports and usage statistics. We did not add any other code that collects these.</p>
 
 	<h2>This website</h2>
@@ -129,11 +100,10 @@
 
 	<h3 id="remains">What can remain after you delete your account</h3>
 	<ul>
-		<!-- if BACKUP_RETENTION -->
-		<li><strong>Server backups</strong> can hold your deleted data for up to {{BACKUP_RETENTION}}.</li>
-		<!-- else -->
-		<!-- end -->
-		<li><strong>Supabase’s technical logs</strong> stay for up to {{LOG_RETENTION}}. They can include your account ID, your email address, and the fact that you deleted your account.</li>
+		{has("BACKUP_RETENTION") ? <>
+		<li><strong>Server backups</strong> can hold your deleted data for up to {settings.BACKUP_RETENTION}.</li>
+		</> : null}
+		<li><strong>Supabase’s technical logs</strong> stay for up to {settings.LOG_RETENTION}. They can include your account ID, your email address, and the fact that you deleted your account.</li>
 		<li><strong>The app’s login in your Apple Account</strong> stays if the app could not cancel it. The app tells you if this happens. <a href="/support/#delete">You can remove it yourself</a>.</li>
 		<li><strong>Your other phones</strong> keep their own copy of the log until you delete it there.</li>
 		<li><strong>The phone of someone who blocked you</strong> can keep your display name until they open their list of blocked people.</li>
@@ -142,18 +112,11 @@
 
 	<h2>Your choices</h2>
 	<p>You can edit your logs in the app, and export them from Settings as a spreadsheet file. The file has your whole log, including symptoms, and it is not encrypted. Be careful where you save it.</p>
-	<p>You can change your display name in Settings. For any other request about your data, <a href="mailto:{{CONTACT_EMAIL}}">email us</a>.</p>
+	<p>You can change your display name in Settings. For any other request about your data, <a href={`mailto:${settings.CONTACT_EMAIL}`}>email us</a>.</p>
 
 	<h2>Age</h2>
-	<p>{{APP_NAME}} is for people aged 18 and over. The app asks you to confirm this once on each phone. The answer is not sent to us.</p>
+	<p>{settings.APP_NAME} is for people aged 18 and over. The app asks you to confirm this once on each phone. The answer is not sent to us.</p>
 
 	<h2>Changes to this policy</h2>
 	<p>If we change this policy, we will update this page and the date at the top.</p>
-</main>
-<footer>
-	<p>{{APP_NAME}} is not medical advice. It never says that you are healthy or sick.</p>
-	<a href="/support/">Support</a>
-	<a href="/privacy/">Privacy policy</a>
-</footer>
-</body>
-</html>
+</Page>

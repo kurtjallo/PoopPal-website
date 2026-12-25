@@ -1,0 +1,17 @@
+---
+import Page from "../../layouts/Page.astro";
+import { allGuides } from "../../guides.ts";
+import { escapeHTML, fill, settings } from "../../site.ts";
+
+export async function getStaticPaths() {
+	return (await allGuides()).map((guide) => ({ params: { slug: guide.id }, props: { guide } }));
+}
+
+const { guide } = Astro.props;
+const title = fill(guide.data.title);
+---
+<Page title={`${title} – ${settings.APP_NAME}`} description={fill(guide.data.description)} main="text">
+	<div class="wall"><h1>{title}</h1></div>
+	<Fragment set:html={fill(guide.rendered!.html, escapeHTML)} />
+	<p class="more"><a href="/guides/">See all guides</a></p>
+</Page>

@@ -4,14 +4,14 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, wr
 import { createServer } from "node:net";
 import { join } from "node:path";
 import { test } from "node:test";
-import { checkSite } from "../check.mjs";
-import { copyWebsite, serve } from "./helpers.mjs";
+import { checkSite } from "../check.ts";
+import { build, copyWebsite, serve } from "./helpers.mjs";
 
 const linkFile = "/.well-known/apple-app-site-association";
 
 function built(t) {
 	const folder = copyWebsite(t, {});
-	assert.equal(spawnSync("node", [join(folder, "build.mjs")]).status, 0);
+	assert.equal(build(folder).status, 0);
 	return join(folder, "dist");
 }
 
@@ -61,7 +61,7 @@ test("publish.sh uploads nothing while a value is missing", (t) => {
 	assert.ok(!existsSync(join(folder, "calls")));
 });
 
-test("publish.sh uploads what it checked, even if someone builds again while it waits", { timeout: 30_000 }, async (t) => {
+test("publish.sh uploads what it checked, even if someone builds again while it waits", { timeout: 60_000 }, async (t) => {
 	const folder = copyWebsite(t, {});
 	// The real tests would start this test again.
 	rmSync(join(folder, "tests"), { recursive: true });
@@ -103,7 +103,7 @@ exit 1
 
 	const settings = readFileSync(join(folder, "settings.txt"), "utf8");
 	writeFileSync(join(folder, "settings.txt"), settings.replace("Sample Pal", "Wrong Pal").replace("PAGES_PROJECT = sample-pal", "PAGES_PROJECT = wrong-pal"));
-	assert.equal(spawnSync("node", [join(folder, "build.mjs")]).status, 0);
+	assert.equal(build(folder).status, 0);
 	assert.match(readFileSync(join(folder, "dist/index.html"), "utf8"), /Wrong Pal/);
 	publish.stdin.end("sample-pal.pages.dev\n");
 	assert.notEqual(await ended, 0);
@@ -112,5 +112,6 @@ exit 1
 	const uploaded = readFileSync(join(folder, "uploaded/index.html"), "utf8");
 	assert.match(uploaded, /Sample Pal/);
 	assert.doesNotMatch(uploaded, /Wrong Pal/);
-	assert.deepEqual(readdirSync(temporary), [], "the private copy is still there");
+	// Node keeps a cache of its own tools there.
+	assert.deepEqual(readdirSync(temporary).filter((name) => name !== "node-compile-cache"), [], "the private copy is still there");
 });

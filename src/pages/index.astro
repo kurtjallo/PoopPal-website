@@ -1,34 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#5EC4FF">
-<title>{{APP_NAME}}: a private poop tracker for iPhone</title>
-<meta name="description" content="Log a poop in a few taps, see your own patterns, and choose what each friend can see.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://{{DOMAIN}}/">
-<meta property="og:title" content="{{APP_NAME}}: a private poop tracker for iPhone">
-<meta property="og:description" content="Log a poop in a few taps, see your own patterns, and choose what each friend can see.">
-<meta property="og:image" content="https://{{DOMAIN}}/link-preview.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The {{APP_NAME}} capybara laughs at its phone">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://{{DOMAIN}}/">
-<link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/baloo2.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/style.css">
-</head>
-<body>
-<header>
-	<a class="brand" href="/"><img src="/logo.svg" alt="" width="45" height="40">{{APP_NAME}}</a>
-	<nav aria-label="Main"><a href="/support/">Support</a><a href="/privacy/">Privacy</a></nav>
-</header>
-<main>
+---
+import Page from "../layouts/Page.astro";
+import { settings, has } from "../site.ts";
+---
+<Page title={`${settings.APP_NAME}: a private poop tracker for iPhone`} description="Log a poop in a few taps, see your own patterns, and choose what each friend can see.">
 <svg class="sprites" width="0" height="0" aria-hidden="true">
 	<symbol id="pebbles" viewBox="0 0 96 56"><path class="face" d="M7 34a10 10 0 1 0 20 0a10 10 0 1 0 -20 0zM28 19a10 10 0 1 0 20 0a10 10 0 1 0 -20 0zM40 39a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM56 22a10 10 0 1 0 20 0a10 10 0 1 0 -20 0zM73 37a9 9 0 1 0 18 0a9 9 0 1 0 -18 0z"/><path class="shine" d="M12 31q1.2 -3 3 -3M33 16q1.2 -3 3 -3M45 36q1.2 -3 3 -3M61 19q1.2 -3 3 -3M78 34q1.2 -3 3 -3"/></symbol>
 	<symbol id="lumpy" viewBox="0 0 96 56"><path class="face" d="M5 27a14 14 0 1 0 28 0a14 14 0 1 0 -28 0zM20 23a15 15 0 1 0 30 0a15 15 0 1 0 -30 0zM36 29a15 15 0 1 0 30 0a15 15 0 1 0 -30 0zM52 23a15 15 0 1 0 30 0a15 15 0 1 0 -30 0zM67 28a13 13 0 1 0 26 0a13 13 0 1 0 -26 0z"/><path class="shine" d="M12 21q2.8 -3 7 -3M30 14q3.2 -3 8 -3M62 14q3.2 -3 8 -3"/></symbol>
@@ -44,13 +18,13 @@
 	<div class="row">
 		<div class="words">
 			<h1>Did you poop today?</h1>
-			<p class="lead">{{APP_NAME}} is a private poop tracker for iPhone. Log it in a few taps, see your own patterns, and choose what each friend can see.</p>
-			<!-- if APP_STORE_LINK -->
-			<a class="btn" href="{{APP_STORE_LINK}}">Get the app on the App Store</a>
+			<p class="lead">{settings.APP_NAME} is a private poop tracker for iPhone. Log it in a few taps, see your own patterns, and choose what each friend can see.</p>
+			{has("APP_STORE_LINK") ? <>
+			<a class="btn" href={settings.APP_STORE_LINK}>Get the app on the App Store</a>
 			<a class="btn second" href="#try">Try a log right here</a>
-			<!-- else -->
+			</> : <>
 			<a class="btn" href="#try">Try a log right here</a>
-			<!-- end -->
+			</>}
 		</div>
 		<img class="mascot" src="/pictures/laughing.webp" alt="A capybara sits on a toilet and laughs at its phone" width="760" height="881" fetchpriority="high">
 	</div>
@@ -182,7 +156,7 @@
 			<img src="/pictures/surprised.webp" alt="A capybara gasps happily at its phone" width="640" height="781" loading="lazy">
 			<div class="card friend">
 				<img src="/apple-touch-icon.png" alt="" width="54" height="54" loading="lazy">
-				<p><strong>{{APP_NAME}}</strong><br>You have an update from Alex</p>
+				<p><strong>{settings.APP_NAME}</strong><br>You have an update from Alex</p>
 			</div>
 		</div>
 	</div>
@@ -192,7 +166,7 @@
 	<div class="row flip">
 		<div class="words">
 			<h2>No streaks and no leaderboards</h2>
-			<p class="card">{{APP_NAME}} does not score how often you go, and it never tells you off. If today is not the day, tap <strong>Not yet</strong>. That is a fine answer.</p>
+			<p class="card">{settings.APP_NAME} does not score how often you go, and it never tells you off. If today is not the day, tap <strong>Not yet</strong>. That is a fine answer.</p>
 		</div>
 		<div class="says">
 			<p class="bubble">No rush!</p>
@@ -222,19 +196,12 @@
 
 <section class="wall finale">
 	<h2>Ready when you are</h2>
-	<!-- if APP_STORE_LINK -->
-	<a class="btn" href="{{APP_STORE_LINK}}">Get the app on the App Store</a>
-	<!-- else -->
+	{has("APP_STORE_LINK") ? <>
+	<a class="btn" href={settings.APP_STORE_LINK}>Get the app on the App Store</a>
+	</> : <>
 	<p class="lead">Coming soon to iPhone.</p>
-	<!-- end -->
+	</>}
 	<p>For people aged 18 and over.</p>
 	<img class="mascot" src="/pictures/celebrating.webp" alt="" width="640" height="817" loading="lazy">
 </section>
-</main>
-<footer>
-	<p>{{APP_NAME}} is not medical advice. It never says that you are healthy or sick.</p>
-	<a href="/support/">Support</a>
-	<a href="/privacy/">Privacy policy</a>
-</footer>
-</body>
-</html>
+</Page>

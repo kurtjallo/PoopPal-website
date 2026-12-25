@@ -1,19 +1,24 @@
 // The site must match the app, load nothing from elsewhere, and stay readable.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
+import { build, copyWebsite } from "./helpers.mjs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
-const html = readdirSync(new URL("../public/", import.meta.url), { recursive: true })
-	.filter((path) => path.endsWith(".html")).map((path) => [path, read(`../public/${path}`)]);
 const css = read("../public/style.css");
+const folder = join(copyWebsite({ after: (clean) => process.on("exit", clean) }, {}));
+const { status, stderr } = build(folder);
+assert.equal(status, 0, stderr);
+const site = (path) => readFileSync(join(folder, "dist", path), "utf8");
+const html = readdirSync(join(folder, "dist"), { recursive: true }).filter((path) => path.endsWith(".html")).map((path) => [path, site(path)]);
 // Tests also run on copies of this folder, which have no app next to them.
 const hasApp = existsSync(new URL("../../PoopPal/Friends/InviteLink.swift", import.meta.url));
 
 test("links and IDs match the app", { skip: !hasApp }, () => {
 	const app = read("../../PoopPal/Friends/InviteLink.swift");
 	const scheme = app.match(/appScheme = "([^"]+)"/)[1];
-	const script = read("../public/i/invite.js");
+	const script = read("../src/scripts/invite.ts");
 	assert.ok(app.includes('"https://\\($0)/i/#" } ?? "\\(Self.appScheme)://i/#"'), "the link form changed");
 	assert.ok(script.includes(`\`${scheme}://i/#\${code}\``));
 	const info = read("../../Config/Info.plist");
@@ -26,8 +31,8 @@ test("links and IDs match the app", { skip: !hasApp }, () => {
 	assert.ok(script.includes(`/^${codeRule}$/`));
 
 	const bundle = read("../../PoopPal.xcodeproj/project.pbxproj").match(/PRODUCT_BUNDLE_IDENTIFIER = (.+);/)[1];
-	const [details] = JSON.parse(read("../public/.well-known/apple-app-site-association")).applinks.details;
-	assert.deepEqual(details, { appIDs: [`{{APPLE_TEAM_ID}}.${bundle}`], components: [{ "/": "/i" }, { "/": "/i/*" }] });
+	const [details] = JSON.parse(site(".well-known/apple-app-site-association")).applinks.details;
+	assert.deepEqual(details, { appIDs: [`Q7RT2M9XKD.${bundle}`], components: [{ "/": "/i" }, { "/": "/i/*" }] });
 });
 
 test("words that the site quotes are still in the app", { skip: !hasApp }, () => {
@@ -36,7 +41,10 @@ test("words that the site quotes are still in the app", { skip: !hasApp }, () =>
 		"Friends/AcceptInviteView": ["Add friend"],
 		"Friends/Friend": ["Nothing", "Yes or no", "Times", "Times and details", "Not sharing", "Pooped today", "Nothing logged yet"],
 		"Friends/FriendView": ["Remove friend"],
-		"Today/HomeView": ["Log symptoms only", "Not yet", "No rush!"],
+		"History/TrackerView": ["Add a poop"],
+		"Friends/FriendsView": ["Invite a friend"],
+		"Friends/InviteView": ["Create a link", "Send the link"],
+		"Today/HomeView": ["Yes, log it!", "Log symptoms only", "Not yet", "No rush!"],
 		"LogFlow/Questions": ["What did it look like?", "How big was it?", "What color was it?"],
 		"LogFlow/ResultPages": ["Logged!"],
 		"Patterns/PatternsText": ["You usually go", "about once a day"],
@@ -45,19 +53,19 @@ test("words that the site quotes are still in the app", { skip: !hasApp }, () =>
 		"Settings/DeleteAccountView": ["Delete account anyway", "Delete the log on this phone"],
 		"Notifications/NotificationViews": ["Friend updates"],
 	};
-	const site = html.map(([, text]) => text).join();
+	const allText = html.map(([, text]) => text).join();
 	for (const [file, words] of Object.entries(quotes)) {
 		const swift = read(`../../PoopPal/${file}.swift`);
 		for (const text of words) {
 			assert.ok(swift.includes(`"${text}"`), `the app no longer says "${text}"`);
-			assert.ok(site.includes(text), `the site no longer says "${text}"`);
+			assert.ok(allText.includes(text), `the site no longer says "${text}"`);
 		}
 	}
 });
 
 test("the demo on the home page offers the same choices as the app", { skip: !hasApp }, () => {
 	const app = read("../../PoopPal/Design/DisplayNames.swift");
-	const home = read("../public/index.html");
+	const home = site("index.html");
 	for (const [name, type] of [["shape", "StoolShape"], ["size", "StoolSize"], ["color", "StoolColor"]]) {
 		const names = app.split(`extension ${type} `)[1].split("var title")[1].split("\n\t}")[0];
 		const titles = [...names.matchAll(/case [^:]+: "([^"]+)"/g)].map(([, title]) => title);
@@ -69,7 +77,7 @@ test("the demo on the home page offers the same choices as the app", { skip: !ha
 });
 
 test("the demo results are announced, and the chosen answer survives high contrast mode", () => {
-	const home = read("../public/index.html");
+	const home = site("index.html");
 	for (const part of ["result", "phone"]) assert.match(home.split(`<div class="${part}">`)[1].split("</section>")[0], /role="status" aria-atomic="true"/);
 	assert.match(css, /@media \(forced-colors:active\)\{\s*input\[type=radio\]\{opacity:1/);
 });

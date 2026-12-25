@@ -18,12 +18,14 @@ clean_up() {
 }
 trap 'clean_up; rm -rf "$work"' EXIT
 trap 'exit 130' INT TERM
-cp -R settings.txt settings.mjs build.mjs check.mjs public "$work"
+cp -R settings.txt package.json astro.config.ts tsconfig.json build.ts check.ts src public "$work"
+ln -s "$PWD/node_modules" "$work/node_modules"
 
-node "$work/build.mjs"
+if [ ! -d node_modules ]; then npm ci; fi
+node "$work/build.ts"
 node --test tests/*.test.mjs
-domain=$(node "$work/settings.mjs" DOMAIN)
-project=$(node "$work/settings.mjs" PAGES_PROJECT)
+domain=$(node "$work/src/settings.ts" DOMAIN)
+project=$(node "$work/src/settings.ts" PAGES_PROJECT)
 
 # Cloudflare's own local server uses the same rules for headers and paths as the real one.
 echo "Checking the built site on this computer"
@@ -44,7 +46,7 @@ until curl -s -o /dev/null "http://127.0.0.1:$port/"; do
 	fi
 	sleep 1
 done
-node "$work/check.mjs" "http://127.0.0.1:$port"
+node "$work/check.ts" "http://127.0.0.1:$port"
 clean_up
 
 cat <<END
@@ -68,7 +70,7 @@ wrangler pages deploy "$work/dist" --project-name "$project" --branch main --com
 
 echo "Checking https://$domain"
 for wait in 5 10 20 0; do
-	if result=$(node "$work/check.mjs" "https://$domain" 2>&1); then
+	if result=$(node "$work/check.ts" "https://$domain" 2>&1); then
 		echo "$result"
 		echo "The app needs this line in Config/Local.xcconfig: INVITE_DOMAIN = $domain"
 		exit 0
@@ -79,6 +81,6 @@ echo "$result" >&2
 cat >&2 <<END
 The files are uploaded, but https://$domain does not pass the checks.
 If this is the first time, add the domain to the project in the Cloudflare dashboard, and wait until it is active.
-Then check again: node build.mjs && node check.mjs https://$domain
+Then check again: npm run build && node check.ts https://$domain
 END
 exit 1
