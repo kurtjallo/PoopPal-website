@@ -1,8 +1,10 @@
 // The values from settings.txt, for the pages.
+// As an import, so that `npm run dev` shows a change to the file right away.
+import text from "../settings.txt?raw";
 import { type Name, readSettings } from "./settings.ts";
 
 /** The values for the pages. With DRAFT, as in `npm run dev`, a missing value shows its name. A build stops instead. */
-export const settings = readSettings(!!process.env.DRAFT);
+export const settings = readSettings(text, !!process.env.DRAFT);
 
 /** False if the value is empty or "none". */
 export const has = (name: Name) => !["", "none"].includes(settings[name]);

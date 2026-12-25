@@ -99,8 +99,8 @@ export function parseSettings(text: string): { values: Settings; problems: strin
 	return { values: values as Settings, problems };
 }
 
-export function readSettings(allowProblems = false): Settings {
-	const { values, problems } = parseSettings(readFileSync(resolve("settings.txt"), "utf8"));
+export function readSettings(text = readFileSync(resolve("settings.txt"), "utf8"), allowProblems = false): Settings {
+	const { values, problems } = parseSettings(text);
 	if (allowProblems) {
 		for (const name of Object.keys(values) as Name[]) {
 			if (!optional.includes(name)) values[name] ||= name.endsWith("_DATE") || name === "LAST_UPDATED" ? "2026-01-01" : `(${name})`;
