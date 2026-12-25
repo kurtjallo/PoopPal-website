@@ -35,7 +35,7 @@ For every later change, run `./publish.sh` again. Apple can take a day to notice
 
 ### Add the App Store link
 
-App Store review needs a live privacy policy and support page, so the site goes live first and says that the app cannot be downloaded yet. When it can be, fill in `APP_STORE_LINK` and publish again.
+App Store review needs a live privacy policy and support page, so the site goes live first and says that the app is coming soon. When people can download it, fill in `APP_STORE_LINK` and publish again.
 
 ## Change things
 
@@ -47,7 +47,7 @@ App Store review needs a live privacy policy and support page, so the site goes 
 	- `link-preview.jpg` appears when someone shares a link. **It has the app name in it,** so replace it if the name changes.
 - **The look:** `public/style.css` starts with the colors, which come from the app. As in the app, the capybara never appears next to health advice.
 - **The demo on the home page:** it uses radio buttons and CSS, without a script. It saves and sends nothing. If the app gets a new shape, size, or color, a test tells you to add it here too.
-- **The title font:** `public/fonts/` has the Latin letters of Baloo 2 at weight 800, with its license.
+- **The font:** all text uses Baloo 2: extra bold for titles, and lighter for everything else. `public/fonts/` has its Latin letters in one file with every weight from 400 to 800, and its license.
 - **The privacy policy:** compare it with the code each time the app or the server stores something new. Update `LAST_UPDATED`.
 - **A part that depends on a value:** `<!-- if NAME -->`, `<!-- else -->`, and `<!-- end -->`. See `build.mjs`.
 

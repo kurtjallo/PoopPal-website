@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#15CFBE">
 <title>You have an invite – {{APP_NAME}}</title>
 <meta name="description" content="Open this link on your iPhone to accept it.">
 <meta property="og:type" content="website">
@@ -18,7 +19,7 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/baloo2-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/baloo2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <meta name="robots" content="noindex">
 <script src="/i/invite.js" defer></script>
@@ -45,7 +46,7 @@
 			<!-- if APP_STORE_LINK -->
 			<p><a href="{{APP_STORE_LINK}}">Get the app on the App Store</a>. Open it once, and confirm that you are 18 or over.</p>
 			<!-- else -->
-			<p>We are still building the app. You cannot download it yet.</p>
+			<p>{{APP_NAME}} is coming soon to the App Store.</p>
 			<!-- end -->
 			</div></li>
 		<li class="card"><div><h3>Tap your friend’s link again</h3><p>Go back to their message and tap the link. It opens the app.</p></div></li>

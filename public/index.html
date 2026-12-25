@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#5EC4FF">
 <title>{{APP_NAME}}: a private poop tracker for iPhone</title>
 <meta name="description" content="Log a poop in a few taps, see your own patterns, and choose what each friend can see.">
 <meta property="og:type" content="website">
@@ -15,10 +16,11 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The {{APP_NAME}} capybara laughs at its phone">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://{{DOMAIN}}/">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/baloo2-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/baloo2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -45,10 +47,10 @@
 			<p class="lead">{{APP_NAME}} is a private poop tracker for iPhone. Log it in a few taps, see your own patterns, and choose what each friend can see.</p>
 			<!-- if APP_STORE_LINK -->
 			<a class="btn" href="{{APP_STORE_LINK}}">Get the app on the App Store</a>
-			<!-- else -->
-			<p class="note">We are still building {{APP_NAME}}. You cannot download it yet.</p>
-			<!-- end -->
 			<a class="btn second" href="#try">Try a log right here</a>
+			<!-- else -->
+			<a class="btn" href="#try">Try a log right here</a>
+			<!-- end -->
 		</div>
 		<img class="mascot" src="/pictures/laughing.webp" alt="A capybara sits on a toilet and laughs at its phone" width="760" height="881" fetchpriority="high">
 	</div>
@@ -109,7 +111,6 @@
 					<p><strong><span class="is-pebbles">Pebbles</span><span class="is-lumpy">Lumpy log</span><span class="is-cracked">Cracked log</span><span class="is-snake">Smooth snake</span><span class="is-blobs">Soft blobs</span><span class="is-mushy">Mushy</span><span class="is-liquid">Liquid</span>, <span class="is-small">small</span><span class="is-medium">medium</span><span class="is-large">large</span>, <span class="is-brown">brown</span><span class="is-green">green</span><span class="is-yellow">yellow</span><span class="is-red">red</span><span class="is-black">black</span><span class="is-pale">pale</span></strong><br>Today at 8:10 AM</p>
 				</div>
 			</div>
-			<p class="small-print">This is only a demo. The website does not save or send your choices.</p>
 		</div>
 	</div>
 </section>
@@ -122,9 +123,9 @@
 			<p>Tap your rhythm for the charts: how often you go, and your most common shapes, sizes, and colors. You can also add a log that you missed, or fix a mistake.</p>
 		</div>
 		<div class="pile">
-			<div class="card month" role="img" aria-label="Example: a month in the Tracker tab, with a small poop on each day that has a log">
+			<div class="card month" role="img" aria-label="Example: a month in the Tracker tab, with a small poop on each day that has a log, and a number on days with more than one">
 				<p class="title">March</p>
-				<div class="days"><b>S</b><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><i></i><i>1</i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i>6</i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i>11</i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i>15</i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i class="now"><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i class="later">19</i><i class="later">20</i><i class="later">21</i><i class="later">22</i><i class="later">23</i><i class="later">24</i><i class="later">25</i><i class="later">26</i><i class="later">27</i><i class="later">28</i><i class="later">29</i><i class="later">30</i><i class="later">31</i></div>
+				<div class="days"><b>S</b><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><i></i><i>1</i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg><span class="times">2</span></i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i>6</i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg><span class="times">3</span></i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i>11</i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg><span class="times">2</span></i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i>15</i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i class="now"><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i class="later">19</i><i class="later">20</i><i class="later">21</i><i class="later">22</i><i class="later">23</i><i class="later">24</i><i class="later">25</i><i class="later">26</i><i class="later">27</i><i class="later">28</i><i class="later">29</i><i class="later">30</i><i class="later">31</i></div>
 			</div>
 			<p class="card rhythm">You usually go <strong>about once a day</strong></p>
 		</div>
@@ -224,9 +225,9 @@
 	<!-- if APP_STORE_LINK -->
 	<a class="btn" href="{{APP_STORE_LINK}}">Get the app on the App Store</a>
 	<!-- else -->
-	<p class="note">We are still building {{APP_NAME}}. You cannot download it yet.</p>
+	<p class="lead">Coming soon to iPhone.</p>
 	<!-- end -->
-	<p>For iPhone, and for people aged 18 and over.</p>
+	<p>For people aged 18 and over.</p>
 	<img class="mascot" src="/pictures/celebrating.webp" alt="" width="640" height="817" loading="lazy">
 </section>
 </main>

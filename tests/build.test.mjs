@@ -20,8 +20,10 @@ test("good settings build every page, with nothing left to fill in", (t) => {
 		assert.match(read(path), /Sample Pal/, path);
 	}
 	assert.match(read("privacy/index.html"), /In effect from February 1, 2026\. Last updated January 31, 2026\./);
-	assert.match(read("index.html"), /You cannot download it yet/);
+	assert.match(read("index.html"), /Coming soon to iPhone/);
 	assert.match(read("i/index.html"), /property="og:image" content="https:\/\/sample-pal\.pages\.dev\/link-preview\.jpg"/);
+	assert.match(read("robots.txt"), /Sitemap: https:\/\/sample-pal\.pages\.dev\/sitemap\.xml/);
+	assert.match(read("sitemap.xml"), /<loc>https:\/\/sample-pal\.pages\.dev\/privacy\/<\/loc>/);
 	const { applinks } = JSON.parse(read(".well-known/apple-app-site-association"));
 	assert.deepEqual(applinks.details[0].appIDs, ["Q7RT2M9XKD.com.kurtjallo.PoopPal"]);
 });
@@ -33,7 +35,7 @@ test("the App Store link replaces the notes about the download", (t) => {
 	for (const path of ["index.html", "i/index.html"]) {
 		const html = readFileSync(join(folder, "dist", path), "utf8");
 		assert.ok(html.includes(`href="${link}"`), path);
-		assert.doesNotMatch(html, /cannot download/);
+		assert.doesNotMatch(html, /coming soon/i);
 	}
 });
 

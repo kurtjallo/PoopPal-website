@@ -31,7 +31,7 @@ EFFECTIVE_DATE =
 LAST_UPDATED =
 
 # Where Supabase stores the data, such as: Frankfurt, Germany. See Project Settings > General.
-HOSTING_REGION =
+HOSTING_REGION = Virginia, United States
 
 # The longest time that Supabase or Cloudflare keeps technical logs, such as: 7 days
 LOG_RETENTION =

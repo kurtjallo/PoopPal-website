@@ -88,7 +88,7 @@ test("the site names only screens that the app has", { skip: !hasApp }, () => {
 
 test("the pages load files from this site only", () => {
 	for (const [path, text] of html) {
-		for (const [, target] of text.matchAll(/(?:src|<link[^>]*href)="([^"]*)"/g)) assert.match(target, /^\/(?!\/)/, `${path}: ${target}`);
+		for (const [, target] of text.replace(/<link rel="canonical"[^>]*>/, "").matchAll(/(?:src|<link[^>]*href)="([^"]*)"/g)) assert.match(target, /^\/(?!\/)/, `${path}: ${target}`);
 		assert.doesNotMatch(text, /\sstyle=|\son\w+=|<style|<script>/, `${path}: the security headers block inline code`);
 	}
 	assert.doesNotMatch(css, /url\((?!\/[^/])|@import/);

@@ -62,11 +62,11 @@ export async function checkSite(base, folder) {
 	for (const [path, body] of [...pages, ["/404.html", notFound]]) {
 		if (path !== "/404.html" && !path.endsWith("/")) continue;
 		const html = body.toString();
-		// Pictures and addresses for shared links must be absolute, so they need their own check.
-		for (const [, target] of html.matchAll(/ content="(https:[^"]*)"/g)) {
+		// Addresses for shared links and search engines must be absolute, so they need their own check.
+		for (const [, target] of html.matchAll(/ (?:content|rel="canonical" href)="(https:[^"]*)"/g)) {
 			if (!pages.has(new URL(target).pathname)) problems.push(`${path} names ${target}, which does not exist`);
 		}
-		for (const [, name, target] of html.matchAll(/\s(href|src)="([^"]*)"/g)) {
+		for (const [, name, target] of html.replace(/<link rel="canonical"[^>]*>/, "").matchAll(/\s(href|src)="([^"]*)"/g)) {
 			const url = new URL(target.replaceAll("&amp;", "&"), new URL(path, "https://site.invalid"));
 			if (url.protocol === "mailto:") continue;
 			if (url.host !== "site.invalid") {

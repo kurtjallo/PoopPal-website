@@ -34,9 +34,9 @@ function build() {
 	const source = fileURLToPath(new URL("public", import.meta.url));
 	const output = fileURLToPath(new URL("dist", import.meta.url));
 	const rendered = readdirSync(source, { recursive: true })
-		.filter((path) => path.endsWith(".html") || path.endsWith("apple-app-site-association"))
+		.filter((path) => /\.(html|xml)$|robots\.txt$|apple-app-site-association$/.test(path))
 		.map((path) => [path, render(
-			readFileSync(join(source, path), "utf8"), settings, path.endsWith(".html") ? escapeHTML : escapeJSON
+			readFileSync(join(source, path), "utf8"), settings, path.endsWith("association") ? escapeJSON : escapeHTML
 		)]);
 	rmSync(output, { recursive: true, force: true });
 	cpSync(source, output, { recursive: true, filter: (path) => !path.endsWith(".DS_Store") });
