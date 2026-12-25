@@ -17,7 +17,7 @@ import { settings, has } from "../site.ts";
 	<ol>
 		<li><div><h3>Get {settings.APP_NAME} on your iPhone</h3>
 			{has("APP_STORE_LINK") ? <>
-			<p><a href={settings.APP_STORE_LINK}>Get the app on the App Store</a>. Open it once, and confirm that you are 18 or over.</p>
+			<p><a href={settings.APP_STORE_LINK}>Get the app on the App Store</a>. Open it once, and answer the question about your age. Friends are for people who are 18 or over.</p>
 			</> : <>
 			<p>{settings.APP_NAME} is coming soon to the App Store.</p>
 			</>}
