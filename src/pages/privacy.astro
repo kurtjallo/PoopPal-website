@@ -36,7 +36,7 @@ import { settings, has, date } from "../site.ts";
 	<ul>
 		<li><strong>Your account ID and login,</strong> if you have an account. The login includes your email address. It is in the iPhone’s protected storage for passwords (the Keychain).</li>
 		<li><strong>The names of people you block,</strong> so that you can recognize them in the list. Our server sends the app only their IDs. The app keeps these names out of iCloud backup. If you unblock someone, their name goes away the next time you open the list.</li>
-		<li><strong>A few settings:</strong> that you confirmed you are 18 or over, and your choice about notifications with this phone’s notification token. If you ask to delete your account, also your account ID, until our server confirms the deletion. These settings can be part of your iCloud backup.</li>
+		<li><strong>A few settings:</strong> that you confirmed you are 18 or over, whether your last sign-in used Apple, Google, or email, and your choice about notifications with this phone’s notification token. If you ask to delete your account, also your account ID, until our server confirms the deletion. These settings can be part of your iCloud backup.</li>
 		<li><strong>The last day you tapped “Not yet”.</strong> The app keeps it with your log, out of iCloud backup.</li>
 	</ul>
 
@@ -45,12 +45,19 @@ import { settings, has, date } from "../site.ts";
 	<ul>
 		<li><strong>Your log:</strong> all four kinds of information in the first list above, including symptoms.</li>
 		<li><strong>Deleted logs:</strong> only a random ID for each one, so that an old upload cannot bring the log back. We keep these IDs until you delete your account.</li>
-		<li><strong>Your sign-in:</strong> an ID from Apple and an email address. An email address is required, but you can choose <strong>Hide My Email</strong> in Apple’s sign-in sheet, and we then get a private address from Apple. The app does not send you email.</li>
+		<li><strong>Your sign-in:</strong> your email address, and which of these you use:
+			<ul>
+				<li><strong>Apple:</strong> also an ID from Apple. You can choose <strong>Hide My Email</strong> in Apple’s sign-in sheet, and we then get a private address from Apple.</li>
+				<li><strong>Google:</strong> also an ID from Google, the name on your Google Account, and a link to its picture. We ask Google for nothing else, and the app keeps no key to your Google Account.</li>
+				<li><strong>Email and password:</strong> also a scrambled copy (a hash) of your password. We do not store the password itself. We email you a code when you create the account and when you ask for a new password, and we store a scrambled copy of the last code. We send no ads and no news.</li>
+			</ul>
+			If you stop before you choose a name, this information stays on our server, without a log. To remove it, finish the sign-in and delete your account, or <a href={`mailto:${settings.CONTACT_EMAIL}`}>email us</a>.
+		</li>
 		<li><strong>Your login sessions:</strong> when you signed in, your IP address, and what kind of app connected.</li>
-		<li><strong>Your profile:</strong> your display name, whether sharing is paused, and your time zone. The app suggests the name that Apple gives it, and you can change it before it is saved. The app updates the time zone when you travel, because it decides when “today” starts for your friends.</li>
+		<li><strong>Your profile:</strong> your display name, whether sharing is paused, and your time zone. The app suggests the name that Apple or Google gives it, and you can change it before it is saved. The app updates the time zone when you travel, because it decides when “today” starts for your friends.</li>
 		<li><strong>Your friends:</strong> who they are, and the sharing level in each direction.</li>
 		<li><strong>Your invites:</strong> a scrambled copy (a hash) of each code, when it expires, and when it was used. An unused link works until its 48 hours end, even if you create a new one. The records of used and expired invites are removed the next time you create an invite.</li>
-		<li><strong>Safety records:</strong> who you block, and each report with the reason, the time, and the accounts of both people.</li>
+		<li><strong>Safety records:</strong> who you block, and each report with the reason, the time, the accounts of both people, and the name of the reported person at that time.</li>
 		<li><strong>Notifications you get:</strong> if you turn them on, a token that lets Apple deliver them to your phone, when it was registered, and which Apple service it belongs to.</li>
 		<li><strong>Notifications about you:</strong> which new poops your friends have not been told about yet, and the last time the server handled a notification about you. The server keeps that time even if none of your friends use notifications.</li>
 	</ul>
@@ -80,6 +87,8 @@ import { settings, has, date } from "../site.ts";
 	<ul>
 		<li><strong>Supabase</strong> hosts the database, sign-in, and server functions. The data is stored in {settings.HOSTING_REGION}.</li>
 		<li><strong>Apple</strong> provides Sign in with Apple, delivers the app, and delivers notifications. To deliver a notification, Apple gets its text, which includes your display name, and the token of your friend’s phone.</li>
+		<li><strong>Google</strong> signs you in, if you choose Google. Google then knows that you use {settings.APP_NAME}, and when you sign in with it. It gets nothing from your log.</li>
+		<li><strong>Our email service</strong> delivers the emails with codes, if you use an email and password. It gets your email address and the text of the email, with the code. It gets nothing from your log.</li>
 		<li><strong>Cloudflare</strong> hosts this website.</li>
 	</ul>
 	<p>Supabase and Cloudflare receive your IP address when your device connects to them, and may keep it in technical logs. Supabase’s logs can also show your account ID, your email address, your iOS version, what kind of request the app made, and when. These logs are kept for up to {settings.LOG_RETENTION}.</p>
@@ -92,7 +101,7 @@ import { settings, has, date } from "../site.ts";
 	<h2 id="delete">How to delete your data</h2>
 	<ul>
 		<li><strong>One log:</strong> find it in Tracker and tap the trash button. If you have an account, the copy on our server is deleted the next time the app connects while you are signed in.</li>
-		<li><strong>Your account:</strong> in Settings, tap <strong>Delete account</strong>. This deletes your log, your profile, your friends, your invites, your blocks, your notification tokens, the reports you made, the reports about you, your login history, and your sign-in from our database. Supabase’s technical logs, which can include your email address, and any backups <a href="#remains">stay for a limited time</a>. The app asks you to sign in with Apple again, so that it can also cancel its Apple login. If that step fails, you can still delete your account.</li>
+		<li><strong>Your account:</strong> in Settings, tap <strong>Delete account</strong>. This deletes your log, your profile, your friends, your invites, your blocks, your notification tokens, the reports you made, your login history, and your sign-in from our database. Supabase’s technical logs, which can include your email address, and any backups <a href="#remains">stay for a limited time</a>. If your account uses Apple, the app asks you to sign in with Apple again, so that it can also cancel its Apple login. If that step fails, you can still delete your account.</li>
 		<li><strong>The log on your phone:</strong> it stays when you delete your account, and the app then asks if you want to delete it too. You can also delete the log when you sign out, or delete the app.</li>
 	</ul>
 	<p>If you only delete the app, your account stays on our server, and your login can stay in the iPhone’s protected storage. So delete your account first, or sign out.</p>
@@ -100,11 +109,14 @@ import { settings, has, date } from "../site.ts";
 
 	<h3 id="remains">What can remain after you delete your account</h3>
 	<ul>
+		<li><strong>Reports about you</strong> stay for up to one year after each report was made, so that deleting an account cannot hide misuse. Each one holds the reason, the time, your old account ID, and your display name at that time.</li>
 		{has("BACKUP_RETENTION") ? <>
 		<li><strong>Server backups</strong> can hold your deleted data for up to {settings.BACKUP_RETENTION}.</li>
 		</> : null}
 		<li><strong>Supabase’s technical logs</strong> stay for up to {settings.LOG_RETENTION}. They can include your account ID, your email address, and the fact that you deleted your account.</li>
 		<li><strong>The app’s login in your Apple Account</strong> stays if the app could not cancel it. The app tells you if this happens. <a href="/support/#delete">You can remove it yourself</a>.</li>
+		<li><strong>The app in the list of your Google Account</strong> stays, if you used Google. It gives us no access to your Google Account. <a href="/support/#delete">You can remove it yourself</a>.</li>
+		<li><strong>Emails with codes</strong> stay in your inbox, and our email service can keep a record of them for a limited time.</li>
 		<li><strong>Your other phones</strong> keep their own copy of the log until you delete it there.</li>
 		<li><strong>The phone of someone who blocked you</strong> can keep your display name until they open their list of blocked people.</li>
 		<li><strong>Files you exported,</strong> and notifications that friends already received, are not under our control.</li>
