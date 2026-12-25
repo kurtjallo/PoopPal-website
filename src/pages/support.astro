@@ -11,10 +11,11 @@ import { settings } from "../site.ts";
 	<ol>
 		<li>In <strong>Settings</strong>, tap <strong>Delete account</strong>. You must be signed in.</li>
 		<li>If you want a copy of your log, tap <strong>Export your log</strong> on that screen.</li>
-		<li>Tap <strong>Delete account</strong> again, and sign in with Apple when the app asks. This also cancels the app’s Apple login. If the Apple sign-in does not finish, tap <strong>Delete account anyway</strong>.</li>
+		<li>Tap <strong>Delete account</strong> again, and confirm. If your account uses Apple, the app asks you to sign in with Apple, so that it can also cancel its Apple login. If the Apple sign-in does not finish, tap <strong>Delete account anyway</strong>.</li>
 		<li>Choose <strong>Delete the log on this phone</strong>, or keep it.</li>
 	</ol>
 	<p>If the app says that the Apple login may not be cancelled, remove it yourself. Open the iPhone’s Settings app, tap your name, tap <strong>Sign in with Apple</strong>, and choose {settings.APP_NAME}. Then tap <strong>Delete</strong>, and confirm.</p>
+	<p>If you used Google, the app can stay in the list of your Google Account. It has no access to your Google Account. To remove it, open <strong>myaccount.google.com/connections</strong>, choose {settings.APP_NAME}, and delete the connection.</p>
 	<p>If you only delete the app, your account and its data stay on our server. If you never made an account, delete the app to delete your log.</p>
 	<p>To delete one log, find it in <strong>Tracker</strong> and tap the trash button next to it.</p>
 	<p>A few things can remain after you delete your account. The <a href="/privacy/#remains">privacy policy</a> lists them.</p>
@@ -26,8 +27,16 @@ import { settings } from "../site.ts";
 	</details>
 	<details>
 		<summary>I lost my phone. Can I get my log back?</summary>
-		<p>Yes, if you had an account and your log was backed up. Sign in on the new phone with the same Apple Account.</p>
+		<p>Yes, if you had an account and your log was backed up. Sign in on the new phone in the same way as before: with the same Apple Account, the same Google Account, or the same email and password.</p>
 		<p>Without an account, the log was only on the lost phone, and we cannot restore it.</p>
+	</details>
+	<details>
+		<summary>I forgot my password</summary>
+		<p>In <strong>Settings</strong>, tap <strong>Sign in again</strong> or <strong>Back up your log</strong>. Continue with email, and tap <strong>Forgot password</strong>. We send you a code, and with it you choose a new password. If no email comes, look in the spam folder. If you used Apple or Google before, choose that again.</p>
+	</details>
+	<details>
+		<summary>I signed in, but my backup is empty</summary>
+		<p>You probably have a second account. This can happen if you hid your email with Apple before, and then used Google or an email. Sign out, and sign in the same way as the first time.</p>
 	</details>
 	<details>
 		<summary>Can I fix a mistake?</summary>
@@ -40,7 +49,7 @@ import { settings } from "../site.ts";
 
 	<details>
 		<summary>The app says that the log is not mine</summary>
-		<p>The log on that phone belongs to another account, so the app does not add it to yours. You can stay signed out and keep it. Or you can delete it from the phone and continue with your own account.</p>
+		<p>The log on that phone belongs to another account, so the app does not add it to yours. If it is your log, you probably signed in another way before. Go back, and use that one. If it is not yours, you can stay signed out and keep it. Or you can delete it from the phone and continue with your own account.</p>
 	</details>
 	<details id="name">
 		<summary>Can I change my name?</summary>

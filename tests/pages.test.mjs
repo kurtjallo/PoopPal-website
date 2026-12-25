@@ -48,6 +48,8 @@ test("words that the site quotes are still in the app", { skip: !hasApp }, () =>
 		"LogFlow/Questions": ["What did it look like?", "How big was it?", "What color was it?"],
 		"LogFlow/ResultPages": ["Logged!"],
 		"Patterns/PatternsText": ["You usually go", "about once a day"],
+		"Settings/AccountSection": ["Sign in again", "Back up your log"],
+		"Settings/EmailSignIn": ["Forgot password"],
 		"Settings/SettingsView": ["Delete account", "Export your log"],
 		"Settings/SharingSection": ["Pause sharing", "Blocked people"],
 		"Settings/DeleteAccountView": ["Delete account anyway", "Delete the log on this phone"],
