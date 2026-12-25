@@ -15,15 +15,15 @@ import { settings, has } from "../site.ts";
 
 	<h2>If you do not have the app</h2>
 	<ol>
-		<li class="card"><div><h3>Get {settings.APP_NAME} on your iPhone</h3>
+		<li><div><h3>Get {settings.APP_NAME} on your iPhone</h3>
 			{has("APP_STORE_LINK") ? <>
 			<p><a href={settings.APP_STORE_LINK}>Get the app on the App Store</a>. Open it once, and confirm that you are 18 or over.</p>
 			</> : <>
 			<p>{settings.APP_NAME} is coming soon to the App Store.</p>
 			</>}
 			</div></li>
-		<li class="card"><div><h3>Tap your friend’s link again</h3><p>Go back to their message and tap the link. It opens the app.</p></div></li>
-		<li class="card"><div><h3>Sign in, and then tap Add friend</h3><p>You need an account to add a friend. After you sign in, you can still say no.</p></div></li>
+		<li><div><h3>Tap your friend’s link again</h3><p>Go back to their message and tap the link. It opens the app.</p></div></li>
+		<li><div><h3>Sign in, and then tap Add friend</h3><p>You need an account to add a friend. After you sign in, you can still say no.</p></div></li>
 	</ol>
 
 	<h2>What you share</h2>
@@ -31,7 +31,7 @@ import { settings, has } from "../site.ts";
 		<li><strong>They see</strong> your name, how many times you pooped today, and the time of each. If there are none today, they see the time of your last poop.</li>
 		<li><strong>You see</strong> the same about them.</li>
 		<li><strong>Shape, size, and color stay private,</strong> unless you choose to share them. Symptoms are never shared.</li>
-		<li><strong>You stay in control.</strong> You can share less, pause, or remove a friend at any time.</li>
+		<li>You can <strong>share less, pause, or remove a friend</strong> at any time.</li>
 	</ul>
 
 	<h2>About this link</h2>

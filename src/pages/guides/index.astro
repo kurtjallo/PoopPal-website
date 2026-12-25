@@ -9,7 +9,7 @@ const guides = await allGuides();
 	<div class="wall"><h1>Guides</h1><img class="mascot" src="/pictures/hello.webp" alt="" width="640" height="852"></div>
 	<ul class="guides">
 		{guides.map((guide) => (
-			<li><a class="card" href={`/guides/${guide.id}/`}><strong>{fill(guide.data.title)}</strong>{fill(guide.data.description)}</a></li>
+			<li><a class="card" href={`/guides/${guide.id}/`}>{fill(guide.data.title)}</a></li>
 		))}
 	</ul>
 </Page>

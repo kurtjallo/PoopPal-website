@@ -1,13 +1,13 @@
 ---
 title: Log a poop
-description: Three questions, three taps. You can add symptoms, or fix it later.
+description: How to log a poop, add one for an earlier day, and fix a mistake.
 order: 1
 ---
 1. On the **Home** tab, tap **Yes, log it!**
 2. Choose what it looked like, how big it was, and what color it was.
-3. That is it. The time is set to now. To change it, tap your log before you tap **Done**.
+3. The time is set to now. To change it, tap your log before you tap **Done**.
 
-Not today? Tap **Not yet**. You can log at any time.
+If you have not pooped today, tap **Not yet**.
 
 ## Add a log for an earlier day
 

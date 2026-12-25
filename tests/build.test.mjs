@@ -111,7 +111,8 @@ test("a new text file is a new page, in the list and in the site map", (t) => {
 	assert.equal(build(folder).status, 0);
 	const read = (path) => readFileSync(join(folder, "dist", path), "utf8");
 	assert.match(read("guides/sample-guide/index.html"), /<h1>Sample guide<\/h1>[^]*Welcome to <strong>Sample Pal<\/strong>/);
-	assert.match(read("guides/index.html"), /href="\/guides\/sample-guide\/"[^]*A sample for Sample Pal\./);
+	assert.match(read("guides/sample-guide/index.html"), /<meta name="description" content="A sample for Sample Pal\."/);
+	assert.match(read("guides/index.html"), /href="\/guides\/sample-guide\/"[^>]*>Sample guide</);
 	assert.match(read("sitemap.xml"), /\/guides\/sample-guide\//);
 
 	writeFileSync(guide, "---\ntitle: Sample guide\ndescription: A sample.\n---\n{{NO_SUCH_NAME}}\n");

@@ -32,8 +32,8 @@ import { settings, has } from "../site.ts";
 
 <section class="room" id="try">
 	<div class="intro">
-		<h2>Three questions, three taps</h2>
-		<p class="lead">Go on, make one. The time is set to now, and you can change it. Symptoms are optional.</p>
+		<h2>Log a poop in three taps</h2>
+		<p class="lead">You can also add symptoms, or change the time.</p>
 	</div>
 	<div class="try">
 		<div class="asks">
@@ -92,9 +92,8 @@ import { settings, has } from "../site.ts";
 <section class="room sunny">
 	<div class="row flip">
 		<div class="words">
-			<h2>See your own rhythm</h2>
-			<p class="lead">The Tracker tab puts a small poop on every day with a log. After 10 logs, it starts to show how often you usually go.</p>
-			<p>Tap your rhythm for the charts: how often you go, and your most common shapes, sizes, and colors. You can also add a log that you missed, or fix a mistake.</p>
+			<h2>See your own patterns</h2>
+			<p class="lead">The Tracker tab shows a poop on every day with a log. After 10 logs, it starts to show how often you usually go. Tap it for charts, and for your most common shapes, sizes, and colors.</p>
 		</div>
 		<div class="pile">
 			<div class="card month" role="img" aria-label="Example: a month in the Tracker tab, with a small poop on each day that has a log, and a number on days with more than one">
@@ -110,7 +109,7 @@ import { settings, has } from "../site.ts";
 	<div class="row">
 		<div class="words">
 			<h2>Friends see only what you choose</h2>
-			<p class="lead">Add a friend with a private link. Then pick a level for that friend, from nothing at all to the full details.</p>
+			<p class="lead">Add a friend with a private link.</p>
 		</div>
 		<img class="mascot wide" src="/pictures/friends.webp" alt="Two capybaras on toilets bump fists and laugh together" width="760" height="632" loading="lazy">
 	</div>
@@ -149,8 +148,7 @@ import { settings, has } from "../site.ts";
 	<div class="row">
 		<div class="words">
 			<h2>Notifications that never say poop</h2>
-			<p class="lead">Other people can see your lock screen. So a notification gives a name and nothing more.</p>
-			<p>They are off until you turn them on.</p>
+			<p class="lead">A notification gives your friend’s name and nothing more. Notifications are off until you turn them on.</p>
 		</div>
 		<div class="alert">
 			<img src="/pictures/surprised.webp" alt="A capybara gasps happily at its phone" width="640" height="781" loading="lazy">
@@ -166,7 +164,7 @@ import { settings, has } from "../site.ts";
 	<div class="row flip">
 		<div class="words">
 			<h2>No streaks and no leaderboards</h2>
-			<p class="card">{settings.APP_NAME} does not score how often you go, and it never tells you off. If today is not the day, tap <strong>Not yet</strong>. That is a fine answer.</p>
+			<p class="card">{settings.APP_NAME} does not score how often you go. If you have not pooped today, tap <strong>Not yet</strong>.</p>
 		</div>
 		<div class="says">
 			<p class="bubble">No rush!</p>
@@ -180,9 +178,9 @@ import { settings, has } from "../site.ts";
 		<div class="words">
 			<h2>You can use it without an account</h2>
 			<ul class="points">
-				<li class="card"><h3>Without an account</h3><p>Your log stays only on your phone. If you lose the phone or delete the app, you lose the log.</p></li>
-				<li class="card"><h3>With an account</h3><p>You can back up your log and add friends. The copy is on our server, and our team could technically read it.</p></li>
-				<li class="card"><h3>Always</h3><p>No ads, and no advertising or analytics kits from other companies. <a href="/privacy/">Read the privacy policy</a>.</p></li>
+				<li><h3>Without an account</h3><p>Your log stays only on your phone. If you lose the phone or delete the app, you lose the log.</p></li>
+				<li><h3>With an account</h3><p>You can back up your log and add friends. The copy is on our server, and our team could technically read it.</p></li>
+				<li><h3>Always</h3><p>No ads, and no advertising or analytics kits from other companies. <a href="/privacy/">Read the privacy policy</a>.</p></li>
 			</ul>
 		</div>
 		<img class="still" src="/pictures/privacy.webp" alt="A capybara winks and holds a big yellow lock" width="640" height="822" loading="lazy">
@@ -195,11 +193,11 @@ import { settings, has } from "../site.ts";
 </section>
 
 <section class="wall finale">
-	<h2>Ready when you are</h2>
 	{has("APP_STORE_LINK") ? <>
+	<h2>Get {settings.APP_NAME}</h2>
 	<a class="btn" href={settings.APP_STORE_LINK}>Get the app on the App Store</a>
 	</> : <>
-	<p class="lead">Coming soon to iPhone.</p>
+	<h2>Coming soon to iPhone</h2>
 	</>}
 	<p>For people aged 18 and over.</p>
 	<img class="mascot" src="/pictures/celebrating.webp" alt="" width="640" height="817" loading="lazy">

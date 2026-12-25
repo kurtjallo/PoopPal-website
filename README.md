@@ -16,7 +16,7 @@ Make a text file in `src/content/guides/`. For example, `my-page.md` becomes `/g
 ```markdown
 ---
 title: My page
-description: One sentence for the list of guides and for search engines.
+description: One sentence for search engines.
 order: 4
 ---
 Write the text here. **This is bold.**
