@@ -9,10 +9,13 @@ export const has = (name: Name) => !["", "none"].includes(settings[name]);
 
 export const date = (value: string) => new Date(value).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" });
 
-/** Puts the values into the text of a guide, which writes them as {{NAME}}. */
-export function fill(text: string): string {
+const entities: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+export const escapeHTML = (text: string) => text.replace(/[&<>"']/g, (char) => entities[char]);
+
+/** Puts the values into the text of a guide, which writes them as {{NAME}}. Finished HTML needs `escapeHTML`. */
+export function fill(text: string, change = (value: string) => value): string {
 	return text.replace(/\{\{(\w+)\}\}/g, (_, name) => {
 		if (!Object.hasOwn(settings, name)) throw new Error(`{{${name}}} is not in settings.txt`);
-		return settings[name as Name];
+		return change(settings[name as Name]);
 	});
 }

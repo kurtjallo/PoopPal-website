@@ -1,6 +1,6 @@
 # PoopPal website
 
-The website of [PoopPal](https://github.com/kurtjallo/PoopPal). It is made with [Astro](https://astro.build), which turns the files here into ready-made pages for Cloudflare Pages. You need Node.js 22.18 or later. Run `npm ci` once to install the tools.
+The website of [PoopPal](https://github.com/kurtjallo/PoopPal). It is made with [Astro](https://astro.build), which turns the files here into ready-made pages for Cloudflare Pages. You need Node.js 24. With fnm, run `fnm use` in this folder. Then run `npm ci` once to install the tools.
 
 ```sh
 npm run dev      # Shows the site at http://localhost:8788, and updates it while you edit

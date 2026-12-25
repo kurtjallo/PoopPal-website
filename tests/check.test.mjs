@@ -112,5 +112,6 @@ exit 1
 	const uploaded = readFileSync(join(folder, "uploaded/index.html"), "utf8");
 	assert.match(uploaded, /Sample Pal/);
 	assert.doesNotMatch(uploaded, /Wrong Pal/);
-	assert.deepEqual(readdirSync(temporary), [], "the private copy is still there");
+	// Node keeps a cache of its own tools there.
+	assert.deepEqual(readdirSync(temporary).filter((name) => name !== "node-compile-cache"), [], "the private copy is still there");
 });
