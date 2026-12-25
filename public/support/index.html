@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Support – {{APP_NAME}}</title>
+<meta name="description" content="Answers to common questions, and how to delete your data.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://{{DOMAIN}}/support/">
+<meta property="og:title" content="Support – {{APP_NAME}}">
+<meta property="og:description" content="Answers to common questions, and how to delete your data.">
+<meta property="og:image" content="https://{{DOMAIN}}/link-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The {{APP_NAME}} capybara laughs at its phone">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/baloo2-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+	<a class="brand" href="/"><img src="/logo.svg" alt="" width="45" height="40">{{APP_NAME}}</a>
+	<nav aria-label="Main"><a href="/support/" aria-current="page">Support</a><a href="/privacy/">Privacy</a></nav>
+</header>
+<main class="text">
+	<div class="wall"><h1>Support</h1><img class="mascot" src="/pictures/hello.webp" alt="" width="640" height="852"></div>
+	<p>If your question is not here, email <a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a>. Please leave health details out of your email.</p>
+	<p class="note">We cannot give medical advice. If you are worried about your health, contact a doctor. In an emergency, call your local emergency number.</p>
+
+	<h2 id="delete">Delete your data</h2>
+	<ol>
+		<li>In <strong>Settings</strong>, tap <strong>Delete account</strong>. You must be signed in.</li>
+		<li>If you want a copy of your log, tap <strong>Export your log</strong> on that screen.</li>
+		<li>Tap <strong>Delete account</strong> again, and sign in with Apple when the app asks. This also cancels the app’s Apple login. If the Apple sign-in does not finish, tap <strong>Delete account anyway</strong>.</li>
+		<li>Choose <strong>Delete the log on this phone</strong>, or keep it.</li>
+	</ol>
+	<p>If the app says that the Apple login may not be cancelled, remove it yourself. Open the iPhone’s Settings app, tap your name, tap <strong>Sign in with Apple</strong>, and choose {{APP_NAME}}. Then tap <strong>Delete</strong>, and confirm.</p>
+	<p>If you only delete the app, your account and its data stay on our server. If you never made an account, delete the app to delete your log.</p>
+	<p>To delete one log, find it in <strong>Tracker</strong> and tap the trash button next to it.</p>
+	<p>A few things can remain after you delete your account. The <a href="/privacy/#remains">privacy policy</a> lists them.</p>
+
+	<h2>Your log</h2>
+	<details>
+		<summary>Do I need an account?</summary>
+		<p>No. You can track without one. You need an account to add a friend or to back up your log.</p>
+	</details>
+	<details>
+		<summary>I lost my phone. Can I get my log back?</summary>
+		<p>Yes, if you had an account and your log was backed up. Sign in on the new phone with the same Apple Account.</p>
+		<p>Without an account, the log was only on the lost phone, and we cannot restore it.</p>
+	</details>
+	<details>
+		<summary>Can I fix a mistake?</summary>
+		<p>Yes. In <strong>Tracker</strong>, tap a log to edit it, or tap the trash button next to it to delete it.</p>
+	</details>
+	<details>
+		<summary>Can I log symptoms without a poop?</summary>
+		<p>Yes. Tap <strong>Log symptoms only</strong> on the Home tab. This saves a check-in, which has symptoms but no poop.</p>
+	</details>
+
+	<details>
+		<summary>The app says that the log is not mine</summary>
+		<p>The log on that phone belongs to another account, so the app does not add it to yours. You can stay signed out and keep it. Or you can delete it from the phone and continue with your own account.</p>
+	</details>
+	<details id="name">
+		<summary>Can I change my name?</summary>
+		<p>Yes. In <strong>Settings</strong>, tap your name at the top, and then tap <strong>Change name</strong>. The app refuses names with offensive words. If it refuses your real name, <a href="mailto:{{CONTACT_EMAIL}}">email us</a>.</p>
+		<p>Please do not delete your account just to change it. You would lose your friends, and you could lose logs that are only in your backup.</p>
+	</details>
+
+	<h2 id="invites">Invites</h2>
+	<details>
+		<summary>My invite link does not work</summary>
+		<p>A link works once and expires after 48 hours. Ask your friend for a new one. The app does not say why a link failed.</p>
+		<p>A new link does not cancel an older one. Each unused link works until its own 48 hours end.</p>
+		<p>Check that you opened the full link. If the message app cut off the end, the code is missing.</p>
+	</details>
+	<details>
+		<summary>The link opens a web page and not the app</summary>
+		<p>If you have the app, tap <strong>Open in {{APP_NAME}}</strong> on that page. If nothing opens, check that the app is installed on the iPhone you are using.</p>
+	</details>
+
+	<h2>Friends and sharing</h2>
+	<details>
+		<summary>What can my friends see?</summary>
+		<p>They see your name. You also choose a level for each friend: <strong>Nothing</strong>, <strong>Yes or no</strong>, <strong>Times</strong>, or <strong>Times and details</strong>. New friends start with Times, which shows how many times you went today, and when. If there are none today, it shows the time of your last poop.</p>
+		<p>Friends never see your symptoms or health messages.</p>
+	</details>
+	<details>
+		<summary>Why does my friend’s card say “Nothing logged yet”?</summary>
+		<p>They have not logged anything today. They may still have pooped.</p>
+	</details>
+	<details>
+		<summary>How do I stop sharing?</summary>
+		<p>To stop for everyone, turn on <strong>Pause sharing</strong> in Settings. To stop for one friend, tap them on the Friends tab, and choose <strong>Nothing</strong> or <strong>Remove friend</strong>.</p>
+	</details>
+	<details>
+		<summary>Someone is bothering me</summary>
+		<p>Tap that person on the Friends tab. You can remove, block, or report them. If you want to do both, report them first, because you cannot report someone in the app after you block them.</p>
+		<p>After a block, neither of you can add the other. To undo it, go to <strong>Settings</strong> and tap <strong>Blocked people</strong>.</p>
+	</details>
+
+	<h2>Notifications</h2>
+	<details>
+		<summary>What does a notification say?</summary>
+		<p>Only “You have an update from” and your friend’s name. It never mentions poop.</p>
+	</details>
+	<details>
+		<summary>How do I turn notifications on or off?</summary>
+		<p>Use <strong>Friend updates</strong> in Settings. You need at least one friend to turn it on. If your iPhone does not allow notifications from the app, that screen has a button that opens your iPhone settings.</p>
+	</details>
+	<details>
+		<summary>I did not get a notification</summary>
+		<p>The app sends one only for a new log of a poop from the last hour, and at most one every 5 minutes for each friend. If a friend shares <strong>Yes or no</strong> with you, you hear only about their first poop of the day.</p>
+	</details>
+</main>
+<footer>
+	<p>{{APP_NAME}} is not medical advice. It never says that you are healthy or sick.</p>
+	<a href="/support/">Support</a>
+	<a href="/privacy/">Privacy policy</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>{{APP_NAME}}: a private poop tracker for iPhone</title>
+<meta name="description" content="Log a poop in a few taps, see your own patterns, and choose what each friend can see.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://{{DOMAIN}}/">
+<meta property="og:title" content="{{APP_NAME}}: a private poop tracker for iPhone">
+<meta property="og:description" content="Log a poop in a few taps, see your own patterns, and choose what each friend can see.">
+<meta property="og:image" content="https://{{DOMAIN}}/link-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The {{APP_NAME}} capybara laughs at its phone">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/baloo2-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+	<a class="brand" href="/"><img src="/logo.svg" alt="" width="45" height="40">{{APP_NAME}}</a>
+	<nav aria-label="Main"><a href="/support/">Support</a><a href="/privacy/">Privacy</a></nav>
+</header>
+<main>
+<svg class="sprites" width="0" height="0" aria-hidden="true">
+	<symbol id="pebbles" viewBox="0 0 96 56"><path class="face" d="M7 34a10 10 0 1 0 20 0a10 10 0 1 0 -20 0zM28 19a10 10 0 1 0 20 0a10 10 0 1 0 -20 0zM40 39a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM56 22a10 10 0 1 0 20 0a10 10 0 1 0 -20 0zM73 37a9 9 0 1 0 18 0a9 9 0 1 0 -18 0z"/><path class="shine" d="M12 31q1.2 -3 3 -3M33 16q1.2 -3 3 -3M45 36q1.2 -3 3 -3M61 19q1.2 -3 3 -3M78 34q1.2 -3 3 -3"/></symbol>
+	<symbol id="lumpy" viewBox="0 0 96 56"><path class="face" d="M5 27a14 14 0 1 0 28 0a14 14 0 1 0 -28 0zM20 23a15 15 0 1 0 30 0a15 15 0 1 0 -30 0zM36 29a15 15 0 1 0 30 0a15 15 0 1 0 -30 0zM52 23a15 15 0 1 0 30 0a15 15 0 1 0 -30 0zM67 28a13 13 0 1 0 26 0a13 13 0 1 0 -26 0z"/><path class="shine" d="M12 21q2.8 -3 7 -3M30 14q3.2 -3 8 -3M62 14q3.2 -3 8 -3"/></symbol>
+	<symbol id="cracked" viewBox="0 0 96 56"><path class="face" d="M20 11h56a15 15 0 0 1 0 30h-56a15 15 0 0 1 0-30z"/><path class="shine" d="M16 19q6.8 0 17 0"/><path class="crack" d="M44 13l5 7-5 6M66 39l-4-7 6-7"/></symbol>
+	<symbol id="snake" viewBox="0 0 96 56"><path class="tube under" d="M12 35C26 4 40 9 49 25s23 17 36-7"/><path class="tube" d="M12 35C26 4 40 9 49 25s23 17 36-7"/><path class="shine" d="M16 27Q23 16 29 15"/></symbol>
+	<symbol id="blobs" viewBox="0 0 96 56"><path class="face" d="M5 32a15 11 0 1 0 30 0a15 11 0 1 0 -30 0zM33 18a16 11 0 1 0 32 0a16 11 0 1 0 -32 0zM61 34a15 10 0 1 0 30 0a15 10 0 1 0 -30 0z"/><path class="shine" d="M12 28q2.8 -3 7 -3M41 14q2.8 -3 7 -3M69 30q2.4 -3 6 -3"/></symbol>
+	<symbol id="mushy" viewBox="0 0 96 56"><path class="face" d="M6 40C3 31 12 30 15 25 19 17 27 21 32 15 38 7 45 13 51 12 59 10 60 19 67 21 74 22 73 30 81 31 90 33 93 44 84 45L12 45C9 45 7 43 6 40z"/><path class="shine" d="M22 25q3.2 -3 8 -3M46 18q2.8 -3 7 -3"/></symbol>
+	<symbol id="liquid" viewBox="0 0 96 56"><path class="face" d="M5 38a42 10 0 1 0 84 0a42 10 0 1 0 -84 0zM34 1C39.6 8.8 42 11.2 42 16A8 8 0 0 1 26 16C26 11.2 28.4 8.8 34 1zM61 8C65.2 13.6 67 15.4 67 19A6 6 0 0 1 55 19C55 15.4 56.8 13.6 61 8z"/><path class="shine" d="M22 36q6.4 -3 16 -3"/></symbol>
+	<symbol id="swirl" viewBox="0 0 24 24"><path class="face" d="M3 21Q0 20 1 17 2 14 5 14 3 9 9 8 14 7 12 1 18 3 17 8 21 9 19 14 23 14 23 17.5 23 21 20 21z"/><path class="shine thin" d="M7.5 11.5Q8 9.8 10 9.5M4 17.5Q4.5 16 6.5 16"/></symbol>
+</svg>
+
+<section class="wall hero">
+	<div class="row">
+		<div class="words">
+			<h1>Did you poop today?</h1>
+			<p class="lead">{{APP_NAME}} is a private poop tracker for iPhone. Log it in a few taps, see your own patterns, and choose what each friend can see.</p>
+			<!-- if APP_STORE_LINK -->
+			<a class="btn" href="{{APP_STORE_LINK}}">Get the app on the App Store</a>
+			<!-- else -->
+			<p class="note">We are still building {{APP_NAME}}. You cannot download it yet.</p>
+			<!-- end -->
+			<a class="btn second" href="#try">Try a log right here</a>
+		</div>
+		<img class="mascot" src="/pictures/laughing.webp" alt="A capybara sits on a toilet and laughs at its phone" width="760" height="881" fetchpriority="high">
+	</div>
+</section>
+
+<section class="room" id="try">
+	<div class="intro">
+		<h2>Three questions, three taps</h2>
+		<p class="lead">Go on, make one. The time is set to now, and you can change it. Symptoms are optional.</p>
+	</div>
+	<div class="try">
+		<div class="asks">
+			<fieldset>
+				<legend>What did it look like?</legend>
+				<div class="picks">
+					<label><input type="radio" name="shape" id="shape-pebbles"><svg class="art" viewBox="0 0 96 56" aria-hidden="true"><use href="#pebbles"/></svg><span>Pebbles</span></label>
+					<label><input type="radio" name="shape" id="shape-lumpy"><svg class="art" viewBox="0 0 96 56" aria-hidden="true"><use href="#lumpy"/></svg><span>Lumpy log</span></label>
+					<label><input type="radio" name="shape" id="shape-cracked"><svg class="art" viewBox="0 0 96 56" aria-hidden="true"><use href="#cracked"/></svg><span>Cracked log</span></label>
+					<label><input type="radio" name="shape" id="shape-snake" checked><svg class="art" viewBox="0 0 96 56" aria-hidden="true"><use href="#snake"/></svg><span>Smooth snake</span></label>
+					<label><input type="radio" name="shape" id="shape-blobs"><svg class="art" viewBox="0 0 96 56" aria-hidden="true"><use href="#blobs"/></svg><span>Soft blobs</span></label>
+					<label><input type="radio" name="shape" id="shape-mushy"><svg class="art" viewBox="0 0 96 56" aria-hidden="true"><use href="#mushy"/></svg><span>Mushy</span></label>
+					<label><input type="radio" name="shape" id="shape-liquid"><svg class="art" viewBox="0 0 96 56" aria-hidden="true"><use href="#liquid"/></svg><span>Liquid</span></label>
+				</div>
+			</fieldset>
+			<fieldset>
+				<legend>How big was it?</legend>
+				<div class="picks three">
+					<label><input type="radio" name="size" id="size-small"><svg class="art small" viewBox="0 0 96 56" aria-hidden="true"><use href="#snake"/></svg><span>Small</span></label>
+					<label><input type="radio" name="size" id="size-medium" checked><svg class="art medium" viewBox="0 0 96 56" aria-hidden="true"><use href="#snake"/></svg><span>Medium</span></label>
+					<label><input type="radio" name="size" id="size-large"><svg class="art large" viewBox="0 0 96 56" aria-hidden="true"><use href="#snake"/></svg><span>Large</span></label>
+				</div>
+			</fieldset>
+			<fieldset>
+				<legend>What color was it?</legend>
+				<div class="picks three">
+					<label><input type="radio" name="color" id="color-brown" checked><svg class="art brown" viewBox="0 0 96 56" aria-hidden="true"><use href="#snake"/></svg><span>Brown</span></label>
+					<label><input type="radio" name="color" id="color-green"><svg class="art green" viewBox="0 0 96 56" aria-hidden="true"><use href="#snake"/></svg><span>Green</span></label>
+					<label><input type="radio" name="color" id="color-yellow"><svg class="art yellow" viewBox="0 0 96 56" aria-hidden="true"><use href="#snake"/></svg><span>Yellow</span></label>
+					<label><input type="radio" name="color" id="color-red"><svg class="art red" viewBox="0 0 96 56" aria-hidden="true"><use href="#snake"/></svg><span>Red</span></label>
+					<label><input type="radio" name="color" id="color-black"><svg class="art black" viewBox="0 0 96 56" aria-hidden="true"><use href="#snake"/></svg><span>Black</span></label>
+					<label><input type="radio" name="color" id="color-pale"><svg class="art pale" viewBox="0 0 96 56" aria-hidden="true"><use href="#snake"/></svg><span>Pale</span></label>
+				</div>
+			</fieldset>
+		</div>
+		<div class="result">
+			<div class="screen" role="status" aria-atomic="true">
+				<div class="cheer">
+					<p class="big">Logged!</p>
+					<img src="/pictures/celebrating.webp" alt="" width="640" height="817" loading="lazy">
+				</div>
+				<div class="calm">
+					<p class="big">First, a question</p>
+					<p>Some foods and medicines can make a poop red or black. So the app does not celebrate. It asks what the cause could be.</p>
+					<p>If you do not know, it tells you to contact a doctor right away.</p>
+				</div>
+				<div class="entry card">
+					<svg class="art tile" viewBox="0 0 96 56" aria-hidden="true"><use class="is-pebbles" href="#pebbles"/><use class="is-lumpy" href="#lumpy"/><use class="is-cracked" href="#cracked"/><use class="is-snake" href="#snake"/><use class="is-blobs" href="#blobs"/><use class="is-mushy" href="#mushy"/><use class="is-liquid" href="#liquid"/></svg>
+					<p><strong><span class="is-pebbles">Pebbles</span><span class="is-lumpy">Lumpy log</span><span class="is-cracked">Cracked log</span><span class="is-snake">Smooth snake</span><span class="is-blobs">Soft blobs</span><span class="is-mushy">Mushy</span><span class="is-liquid">Liquid</span>, <span class="is-small">small</span><span class="is-medium">medium</span><span class="is-large">large</span>, <span class="is-brown">brown</span><span class="is-green">green</span><span class="is-yellow">yellow</span><span class="is-red">red</span><span class="is-black">black</span><span class="is-pale">pale</span></strong><br>Today at 8:10 AM</p>
+				</div>
+			</div>
+			<p class="small-print">This is only a demo. The website does not save or send your choices.</p>
+		</div>
+	</div>
+</section>
+
+<section class="room sunny">
+	<div class="row flip">
+		<div class="words">
+			<h2>See your own rhythm</h2>
+			<p class="lead">The Tracker tab puts a small poop on every day with a log. After 10 logs, it starts to show how often you usually go.</p>
+			<p>Tap your rhythm for the charts: how often you go, and your most common shapes, sizes, and colors. You can also add a log that you missed, or fix a mistake.</p>
+		</div>
+		<div class="pile">
+			<div class="card month" role="img" aria-label="Example: a month in the Tracker tab, with a small poop on each day that has a log">
+				<p class="title">March</p>
+				<div class="days"><b>S</b><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><i></i><i>1</i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i>6</i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i>11</i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i>15</i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i class="now"><svg class="art" viewBox="0 0 24 24"><use href="#swirl"/></svg></i><i class="later">19</i><i class="later">20</i><i class="later">21</i><i class="later">22</i><i class="later">23</i><i class="later">24</i><i class="later">25</i><i class="later">26</i><i class="later">27</i><i class="later">28</i><i class="later">29</i><i class="later">30</i><i class="later">31</i></div>
+			</div>
+			<p class="card rhythm">You usually go <strong>about once a day</strong></p>
+		</div>
+	</div>
+</section>
+
+<section class="wall teal">
+	<div class="row">
+		<div class="words">
+			<h2>Friends see only what you choose</h2>
+			<p class="lead">Add a friend with a private link. Then pick a level for that friend, from nothing at all to the full details.</p>
+		</div>
+		<img class="mascot wide" src="/pictures/friends.webp" alt="Two capybaras on toilets bump fists and laugh together" width="760" height="632" loading="lazy">
+	</div>
+</section>
+<section class="room after">
+	<div class="share">
+		<fieldset>
+			<legend>What will you show Bo?</legend>
+			<p>Say that you are Alex, and you pooped once today, at 8:10 AM.</p>
+			<div class="levels">
+				<label><input type="radio" name="level" id="level-off"><span><strong>Nothing</strong> Bo sees “Not sharing”.</span></label>
+				<label><input type="radio" name="level" id="level-yes"><span><strong>Yes or no</strong> Bo sees “Pooped today”, but not how many times or when.</span></label>
+				<label><input type="radio" name="level" id="level-times" checked><span><strong>Times <em>Default</em></strong> Bo sees the time of each one. If there are none today, Bo sees the time of the last one.</span></label>
+				<label><input type="radio" name="level" id="level-all"><span><strong>Times and details</strong> Bo also sees the shape, size, and color of each poop today.</span></label>
+			</div>
+		</fieldset>
+		<div class="phone">
+			<p class="title">On Bo’s phone</p>
+			<div class="screen" role="status" aria-atomic="true">
+				<div class="card friend">
+					<span class="face-a" aria-hidden="true">A</span>
+					<p><strong>Alex</strong><br><span class="at-off">Not sharing</span><span class="at-yes">Pooped today</span><span class="at-times">8:10 AM</span></p>
+					<strong class="count at-times">1×</strong>
+				</div>
+				<div class="card entry at-all">
+					<svg class="art tile medium" viewBox="0 0 96 56" aria-hidden="true"><use href="#snake"/></svg>
+					<p><strong>8:10 AM</strong><br>Smooth snake, medium, brown</p>
+				</div>
+			</div>
+			<p>Bo always sees your name. Bo never sees your symptoms or health messages. One switch pauses all sharing.</p>
+		</div>
+	</div>
+</section>
+
+<section class="room soft">
+	<div class="row">
+		<div class="words">
+			<h2>Notifications that never say poop</h2>
+			<p class="lead">Other people can see your lock screen. So a notification gives a name and nothing more.</p>
+			<p>They are off until you turn them on.</p>
+		</div>
+		<div class="alert">
+			<img src="/pictures/surprised.webp" alt="A capybara gasps happily at its phone" width="640" height="781" loading="lazy">
+			<div class="card friend">
+				<img src="/apple-touch-icon.png" alt="" width="54" height="54" loading="lazy">
+				<p><strong>{{APP_NAME}}</strong><br>You have an update from Alex</p>
+			</div>
+		</div>
+	</div>
+</section>
+
+<section class="wall purple">
+	<div class="row flip">
+		<div class="words">
+			<h2>No streaks and no leaderboards</h2>
+			<p class="card">{{APP_NAME}} does not score how often you go, and it never tells you off. If today is not the day, tap <strong>Not yet</strong>. That is a fine answer.</p>
+		</div>
+		<div class="says">
+			<p class="bubble">No rush!</p>
+			<img class="mascot" src="/pictures/hello.webp" alt="A capybara on a toilet waves hello" width="640" height="852" loading="lazy">
+		</div>
+	</div>
+</section>
+
+<section class="room">
+	<div class="row flip">
+		<div class="words">
+			<h2>You can use it without an account</h2>
+			<ul class="points">
+				<li class="card"><h3>Without an account</h3><p>Your log stays only on your phone. If you lose the phone or delete the app, you lose the log.</p></li>
+				<li class="card"><h3>With an account</h3><p>You can back up your log and add friends. The copy is on our server, and our team could technically read it.</p></li>
+				<li class="card"><h3>Always</h3><p>No ads, and no advertising or analytics kits from other companies. <a href="/privacy/">Read the privacy policy</a>.</p></li>
+			</ul>
+		</div>
+		<img class="still" src="/pictures/privacy.webp" alt="A capybara winks and holds a big yellow lock" width="640" height="822" loading="lazy">
+	</div>
+</section>
+
+<section class="room soft doctor">
+	<h2>It is not a doctor</h2>
+	<p class="lead">For some logs, the app says that you should contact a doctor. It can miss things, and it never says that you are healthy or sick. Always talk to a doctor before you make a medical decision.</p>
+</section>
+
+<section class="wall finale">
+	<h2>Ready when you are</h2>
+	<!-- if APP_STORE_LINK -->
+	<a class="btn" href="{{APP_STORE_LINK}}">Get the app on the App Store</a>
+	<!-- else -->
+	<p class="note">We are still building {{APP_NAME}}. You cannot download it yet.</p>
+	<!-- end -->
+	<p>For iPhone, and for people aged 18 and over.</p>
+	<img class="mascot" src="/pictures/celebrating.webp" alt="" width="640" height="817" loading="lazy">
+</section>
+</main>
+<footer>
+	<p>{{APP_NAME}} is not medical advice. It never says that you are healthy or sick.</p>
+	<a href="/support/">Support</a>
+	<a href="/privacy/">Privacy policy</a>
+</footer>
+</body>
+</html>

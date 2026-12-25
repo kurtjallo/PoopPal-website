@@ -1,0 +1,275 @@
+@font-face{font-family:"Baloo 2";src:url(/fonts/baloo2-800.woff2) format("woff2");font-weight:800;font-display:swap}
+/* The colors come from the app: PoopPal/Assets.xcassets/Colors. */
+:root{
+	color-scheme:light dark;
+	--bg:#fff;--text:#3B2418;--mute:#7A665C;--line:#E9E1DB;--card:#fff;--soft:#FAF6F2;
+	--link:#0B6FA8;--button:#1277B0;--button-hover:#0F6A9E;--button-edge:#0B4F78;--note:#DDF4FF;--note-edge:#84D8FF;
+	--sun-soft:#FFF7D6;--sun-edge:#F5E08A;
+	/* These stay the same in dark mode, as in the app. Text on them is always --ink. */
+	--ink:#3B2418;--sky:#5EC4FF;--sky-floor:#48AEF8;--mint:#15CFBE;--mint-floor:#0FBCAC;
+	--purple:#8C71FC;--purple-floor:#7D61F1;--sun:#FDD62E;--sun-dark:#DDB20A;
+	--poop:#8A4B2A;--poop-shade:#65371F;--poop-shine:#A16F55;--poop-edge:transparent;--black-edge:transparent;
+}
+@media (prefers-color-scheme:dark){:root{
+	--bg:#1C1410;--text:#F9EFE8;--mute:#C9B6AA;--line:#4B3B31;--card:#2B201A;--soft:#241A15;
+	--link:#79CDFB;--note:#15394D;--note-edge:#2E7FAA;
+	--sun-soft:#3A2D10;--sun-edge:#77601C;
+	--poop:#B36D43;--poop-shade:#835031;--poop-shine:#C28A69;--black-edge:#A8978C;
+}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
+body{--wall:var(--sky);--floor:var(--sky-floor);--tiles:url(/pictures/tiles-blue.svg);--gutter:max(1.375rem,calc(50vw - 35rem));margin:0;background:var(--bg);color:var(--text);font:500 1.125rem/1.55 ui-rounded,"SF Pro Rounded",system-ui,sans-serif}
+h1,h2,h3,legend,.big,.title,.bubble{overflow-wrap:break-word;line-height:1.1;font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;font-weight:800;text-wrap:balance;margin:0}
+h1{font-size:clamp(3rem,8.5vw,6.25rem);line-height:.95;letter-spacing:-.015em}
+h2{font-size:clamp(2.25rem,5.2vw,3.75rem);line-height:1;letter-spacing:-.01em}
+h3,.title{font-size:1.3125rem}
+p{margin:.75rem 0 0;text-wrap:pretty}
+a{color:var(--link);text-underline-offset:.2em}
+a:focus-visible,summary:focus-visible{outline:3px solid currentColor;outline-offset:3px;border-radius:6px}
+img,svg{display:block}
+img{max-width:100%;height:auto}
+.mute{color:var(--mute)}
+.lead{font-size:clamp(1.1875rem,1.8vw,1.4375rem);line-height:1.45;margin-top:1.125rem}
+
+/* The bathroom wall. The header and the part below it both start their tiles where they meet, so the wall has no break. */
+header,.wall{background:var(--wall) var(--tiles) center top/clamp(320px,40vw,480px) auto;color:var(--ink);padding-inline:var(--gutter)}
+header{background-position:center bottom;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:1.5rem;padding-block:.75rem}
+.wall{position:relative;isolation:isolate}
+.wall::after{content:"";position:absolute;inset:auto 0 0;z-index:-1;height:4.5rem;background:var(--floor);border-top:6px solid rgb(59 36 24/.1)}
+.teal,.friends{--wall:var(--mint);--floor:var(--mint-floor);--tiles:url(/pictures/tiles-teal.svg)}
+.purple{--wall:var(--purple);--floor:var(--purple-floor);--tiles:url(/pictures/tiles-purple.svg)}
+
+header a,footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none;font-weight:700}
+header a:hover,footer a:hover,[aria-current]{text-decoration:underline;text-decoration-thickness:3px}
+.brand{gap:.5rem;font:800 1.75rem/1 "Baloo 2",ui-rounded,system-ui,sans-serif}
+.brand:hover{text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:0 1.5rem}
+footer{display:flex;flex-wrap:wrap;gap:0 1.5rem;align-items:center;padding:1.75rem var(--gutter) 2.75rem;background:var(--floor);color:var(--ink)}
+footer p{margin:0;flex:1 1 16rem;font-size:1rem}
+
+/* Cards and buttons stand on a solid edge, as in the app. A pressed button moves down onto it. */
+.card,.note,details{background:var(--card);color:var(--text);border:2.5px solid var(--line);border-bottom-width:6px;border-radius:22px;padding:1rem 1.25rem}
+.note{background:var(--note);border-color:var(--note-edge)}
+.btn{display:grid;place-items:center;min-height:60px;margin:1.5rem 0 6px;padding:.5rem 1.75rem;border-radius:20px;background:var(--button);box-shadow:0 6px 0 var(--button-edge);color:#fff;font:800 1.375rem/1.2 "Baloo 2",ui-rounded,system-ui,sans-serif;text-decoration:none;text-align:center}
+.btn:hover{background:var(--button-hover)}
+.btn.second{background:var(--card);box-shadow:0 0 0 2.5px var(--line),0 7px 0 2px var(--line);color:var(--link)}
+.btn.second:hover{background:var(--note)}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--button-edge)}
+.btn.second:active{box-shadow:0 0 0 2.5px var(--line)}
+.btn:focus-visible{border-radius:20px;outline-color:var(--text);outline-offset:5px}
+.wall .btn:focus-visible{outline-color:var(--ink)}
+
+/* Home: one idea per section, with a large picture next to it. */
+.room{padding:clamp(4.5rem,9vw,8rem) var(--gutter)}
+.soft{background:var(--soft)}
+.row{display:grid;grid-template-columns:minmax(0,1fr);gap:2.5rem;align-items:center}
+.hero{padding-top:1rem}
+.hero .note,.finale .note{margin-top:1.5rem}
+.wall:not(.hero){padding-top:clamp(3.5rem,8vw,6rem)}
+.mascot{width:min(84%,23rem);margin:0 auto;padding-bottom:1.75rem}
+.mascot.wide{width:min(100%,31rem)}
+.still{width:min(78%,22rem);margin:0 auto}
+.art{overflow:visible;filter:drop-shadow(0 .19em 0 var(--poop-shade))}
+.face{fill:var(--poop);stroke:var(--poop-edge);stroke-width:3;paint-order:stroke}
+.tube{fill:none;stroke:var(--poop);stroke-width:19;stroke-linecap:round}
+.under{stroke:var(--poop-edge);stroke-width:22}
+.shine,.crack{fill:none;stroke:var(--poop-shine);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.thin{stroke-width:1.6}
+.crack{stroke:var(--poop-shade)}
+.sprites{position:absolute}
+
+/* The demo works without a script: each answer is a radio button, and :has() reads it.
+   Browsers from before 2024 may lack :has(). They show the choices without the result. */
+@supports not selector(:has(*)){.result,.phone .card{display:none!important}}
+fieldset{min-width:0;border:0;margin:0;padding:0}
+legend{padding:0;font-size:1.75rem}
+.try{display:grid;grid-template-columns:minmax(0,1fr);gap:2.5rem;margin-top:3rem}
+.asks{display:grid;gap:2.5rem}
+.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin-top:1rem}
+.picks label,.levels label{position:relative;display:grid;background:var(--card);border:2.5px solid var(--line);border-bottom-width:6px;border-radius:22px;cursor:pointer}
+.picks label{grid-template-rows:1fr auto;justify-items:center;align-items:center;gap:.5rem;padding:1.125rem .5rem .75rem;font-weight:700;text-align:center;line-height:1.2}
+.picks .art{width:min(6rem,80%)}
+.picks:not(.three) label:last-child{grid-column:1/-1}
+.picks.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+input[type=radio]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+label:hover{border-color:var(--note-edge)}
+label:has(:checked){background:var(--note);border-color:var(--note-edge);color:var(--link)}
+label:has(:checked)::after{content:"";position:absolute;top:.5rem;right:.5rem;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--link);clip-path:path("M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zM10.3 17.5 5.200 12.400 7.3 10.3 10.3 13.3 16.700 6.900 18.800 9z")}
+label:has(:focus-visible){outline:3px solid var(--text);outline-offset:3px}
+label:active{transform:translateY(3px)}
+
+.small{scale:.6}
+.medium{scale:.8}
+.try:has(#size-small:checked) .tile{scale:.6}
+.try:has(#size-medium:checked) .tile{scale:.8}
+:is(.green,.try:has(#color-green:checked) .entry){--poop:#5F8A2D;--poop-shade:#456521;--poop-shine:#7FA157}
+:is(.yellow,.try:has(#color-yellow:checked) .entry){--poop:#DDA823;--poop-shade:#A17B1A;--poop-shine:#E9C465}
+:is(.red,.try:has(#color-red:checked) .entry){--poop:#B8362E;--poop-shade:#862722;--poop-shine:#C65E58}
+:is(.black,.try:has(#color-black:checked) .entry){--poop:#332B27;--poop-shade:#251F1C;--poop-shine:#7A7573;--poop-edge:var(--black-edge)}
+:is(.pale,.try:has(#color-pale:checked) .entry){--poop:#DDD2C1;--poop-shade:#A1998D;--poop-shine:#F1ECE4;--poop-edge:#94836F}
+
+.result{display:grid;align-content:start;gap:1rem;padding:1.75rem 1.375rem 1.375rem;border-radius:32px;background:var(--sun);color:var(--ink);text-align:center}
+.result p{margin:0}
+/* A screen reader reads the whole screen aloud after each choice. */
+.screen{display:grid;gap:1rem}
+.big{font-size:clamp(2.75rem,5vw,3.75rem);line-height:1}
+.cheer img{width:min(72%,16rem);margin:.75rem auto 0}
+.calm{display:none;gap:.75rem}
+.calm .big{font-size:2.25rem}
+.small-print{font-size:1rem}
+.entry,.friend{display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:center;text-align:left}
+.entry p,.friend p{margin:0;line-height:1.35;color:var(--mute)}
+.entry strong,.friend strong{color:var(--text)}
+.sunny .card,.result .card{border-color:var(--sun-dark)}
+.entry .art{width:4rem}
+/* As in the app, a red or black poop gets a calm screen without the capybara. */
+.try:has(#color-red:checked,#color-black:checked) .result{background:var(--soft);color:var(--text);box-shadow:inset 0 0 0 2.5px var(--line);align-content:center}
+.try:has(#color-red:checked,#color-black:checked) .result .card{border-color:var(--line)}
+.try:has(#color-red:checked,#color-black:checked) .cheer{display:none}
+.try:has(#color-red:checked,#color-black:checked) .calm{display:grid}
+.entry [class^=is-]{display:none}
+.try:has(#shape-pebbles:checked) .is-pebbles,
+.try:has(#shape-lumpy:checked) .is-lumpy,
+.try:has(#shape-cracked:checked) .is-cracked,
+.try:has(#shape-snake:checked) .is-snake,
+.try:has(#shape-blobs:checked) .is-blobs,
+.try:has(#shape-mushy:checked) .is-mushy,
+.try:has(#shape-liquid:checked) .is-liquid,
+.try:has(#size-small:checked) .is-small,
+.try:has(#size-medium:checked) .is-medium,
+.try:has(#size-large:checked) .is-large,
+.try:has(#color-brown:checked) .is-brown,
+.try:has(#color-green:checked) .is-green,
+.try:has(#color-yellow:checked) .is-yellow,
+.try:has(#color-red:checked) .is-red,
+.try:has(#color-black:checked) .is-black,
+.try:has(#color-pale:checked) .is-pale{display:inline}
+
+.sunny{background:var(--sun);color:var(--ink)}
+.pile{display:grid;width:min(100%,27rem);margin:0 auto}
+.month{rotate:-2.5deg;padding:1.25rem 1rem}
+.month .title{margin:0;text-align:center;font-size:1.75rem}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:.25rem;margin-top:.5rem;text-align:center;color:var(--mute);font-size:1rem}
+.days>*{display:grid;place-items:center;min-height:2.375rem;font-style:normal;font-weight:800;border-radius:14px}
+.days .art{width:1.75rem;filter:none}
+.now{background:var(--sun);box-shadow:0 4px 0 var(--sun-dark);--poop:#8A4B2A;--poop-shine:#A16F55}
+.later{opacity:.55}
+.card.rhythm{justify-self:end;rotate:2deg;margin-top:-1rem;padding:.875rem 1.5rem;background:var(--sun-soft)}
+.rhythm strong{display:block;font:800 clamp(1.625rem,4vw,2rem)/1.1 "Baloo 2",ui-rounded,system-ui,sans-serif}
+
+.after{padding-top:3.5rem}
+.share{display:grid;grid-template-columns:minmax(0,1fr);gap:2.5rem}
+.levels{display:grid;gap:.75rem;margin-top:1.25rem}
+.levels label{padding:.875rem 3rem .875rem 1.125rem}
+.levels span{color:var(--mute);line-height:1.4}
+.levels strong{display:block;color:var(--text);font-size:1.1875rem}
+.levels :checked+span,.levels :checked+span strong{color:var(--link)}
+.levels em{font-style:normal;font-size:1rem;font-weight:500}
+.phone{display:grid;gap:1rem;align-content:start;padding:1.75rem 1.375rem;border-radius:32px;background:var(--mint);color:var(--ink)}
+.phone p{margin:0}
+.phone .title{font-size:1.75rem}
+.friend{grid-template-columns:auto 1fr auto}
+.face-a{display:grid;place-items:center;width:3.375rem;height:3.375rem;border-radius:50%;background:var(--sun);color:var(--ink);font:800 1.5rem/1 "Baloo 2",ui-rounded,system-ui,sans-serif}
+.friend .count{color:var(--link);font:800 2rem/1 "Baloo 2",ui-rounded,system-ui,sans-serif}
+.at-off,.at-yes,.at-times,.at-all{display:none}
+.share:has(#level-off:checked) .at-off,.share:has(#level-yes:checked) .at-yes,.share:has(#level-times:checked,#level-all:checked) .at-times{display:inline}
+.share:has(#level-all:checked) .at-all{display:grid}
+
+.alert{width:min(100%,27rem);margin:0 auto}
+.alert>img{width:72%;margin:0 auto}
+.alert .card{position:relative;margin-top:-3.5rem}
+.alert .card img{border-radius:13px}
+.purple .card{font-size:1.1875rem;margin-top:1.5rem}
+.says{display:grid;justify-items:center}
+.bubble{position:relative;margin:0 0 1.5rem;padding:.75rem 1.5rem;border-radius:24px;background:#fff;box-shadow:0 5px 0 rgb(59 36 24/.16);font-size:2.25rem}
+.bubble::after{content:"";position:absolute;top:calc(100% - 1px);left:50%;width:28px;height:18px;translate:-50%;background:#fff;clip-path:path("M0 0H28Q19 15 14 17 9 15 0 0z")}
+.points{list-style:none;display:grid;gap:.75rem;margin:1.75rem 0 0;padding:0}
+.points p{margin-top:.25rem}
+.doctor{text-align:center}
+.doctor .lead{max-width:44rem;margin-inline:auto}
+.finale{text-align:center}
+.finale .btn,.finale .note{width:fit-content;max-width:100%;margin-inline:auto}
+.finale .mascot{margin-top:2rem}
+
+/* Privacy policy and support */
+.text,.invite{--gutter:max(1.375rem,calc(50vw - 23.375rem));padding-inline:var(--gutter)}
+.text .wall,.invite .wall{margin:0 calc(var(--gutter)*-1) 2rem}
+.text .wall{padding-top:1rem;display:flex;align-items:flex-end;justify-content:space-between;gap:1rem}
+.text h1{font-size:clamp(2.625rem,8vw,4.5rem);padding-block:1.5rem 6.25rem}
+.text .mascot{flex:none;width:min(34%,11rem);margin:0}
+.text h2,.invite h2{margin-top:3.25rem;font-size:clamp(1.75rem,4vw,2.125rem)}
+.text h3{margin-top:1.75rem}
+.text li,.invite ul li{margin-top:.5rem}
+.text ul,.text ol,.invite ul{padding-left:1.375rem;margin:.75rem 0 0}
+.text li,.text p{overflow-wrap:break-word}
+.text li::marker{color:var(--link);font-weight:800}
+.text,.invite{padding-bottom:5rem}
+details{margin-top:.75rem;padding:0}
+summary{position:relative;padding:1rem 3.25rem 1rem 1.25rem;font-weight:700;cursor:pointer;list-style:none;border-radius:18px}
+summary::-webkit-details-marker{display:none}
+summary:hover{color:var(--link)}
+summary::after{content:"";position:absolute;top:1.5rem;right:1.375rem;width:.625rem;height:.625rem;border:solid var(--link);border-width:0 4px 4px 0;rotate:45deg}
+[open]>summary::after{rotate:-135deg;top:1.75rem}
+details>:not(summary){margin-inline:1.25rem}
+details>:last-child{margin-bottom:1.125rem}
+summary+p{margin-top:0}
+
+/* Invite and "page not found" */
+.invite .wall{padding-top:1rem;text-align:center}
+.invite h1{font-size:clamp(2.75rem,9vw,4.5rem)}
+.invite .wall>div{max-width:34rem;margin-inline:auto}
+.invite .wall .mascot{margin-top:1.75rem}
+.invite.lost{padding-bottom:0}
+.lost .wall{margin-bottom:0}
+.invite ol{list-style:none;counter-reset:step;display:grid;gap:.75rem;padding:0;margin:1.25rem 0 0}
+.invite ol li{counter-increment:step;display:grid;grid-template-columns:2.75rem 1fr;gap:1rem;align-items:start}
+.invite ol li::before{content:counter(step);display:grid;place-items:center;height:2.75rem;border-radius:14px;background:var(--sun);color:var(--ink);font:800 1.5rem/1 "Baloo 2",ui-rounded,system-ui,sans-serif}
+.invite ol p{margin-top:.25rem}
+
+@media (max-width:26rem){
+	.brand{font-size:1.5rem}
+	.brand img{width:2.25rem}
+	nav{column-gap:1rem;font-size:1.0625rem}
+}
+@media (min-width:52rem){
+	.row{grid-template-columns:1.1fr 1fr;gap:4rem}
+	.row.flip{grid-template-columns:1fr 1.1fr}
+	.flip>:first-child{order:1}
+	.wall>.row{align-items:end}
+	.wall .words{align-self:center;padding-bottom:6.5rem}
+	.hero .words{padding-bottom:7rem}
+	.mascot{width:min(100%,30rem)}
+	.mascot.wide{width:100%}
+	.says .mascot{width:min(100%,22rem)}
+	.finale .mascot{width:22rem}
+	.btn{width:fit-content;min-width:20rem}
+	.invite .btn{margin-inline:auto}
+	.lost .mascot{width:24rem}
+	.try{grid-template-columns:1.35fr 1fr;gap:3.5rem;align-items:start}
+	.picks:not(.three){grid-template-columns:repeat(4,minmax(0,1fr))}
+	.picks:not(.three) label:last-child{grid-column:auto/span 2}
+	.result{position:sticky;top:1.5rem;min-height:35rem}
+	.share{grid-template-columns:1.35fr 1fr;gap:3.5rem}
+	.phone{position:sticky;top:1.5rem;align-self:start}
+}
+
+/* High contrast mode removes the blue of the chosen card, so it shows the real radio buttons. */
+@media (forced-colors:active){
+	input[type=radio]{opacity:1;inset:.5rem .5rem auto auto;width:1.25rem;height:1.25rem}
+	label:has(:checked)::after{display:none}
+	.btn{border:2.5px solid}
+}
+
+@media (prefers-reduced-motion:no-preference){
+	html{scroll-behavior:smooth}
+	.btn,label{transition:transform .08s ease-out}
+	.hero .mascot{animation:pop .6s cubic-bezier(.3,1.5,.5,1) both;transform-origin:bottom}
+	.cheer,.calm{animation:pop .4s cubic-bezier(.3,1.5,.5,1)}
+	.entry use{animation:plop .35s cubic-bezier(.3,1.6,.5,1);transform-origin:50% 100%}
+	@supports (animation-timeline:view()){
+		.wall:not(.hero) .mascot,.still,.alert>img{animation:pop linear both;animation-timeline:view();animation-range:entry 0 entry 60%;transform-origin:bottom}
+	}
+}
+@keyframes pop{from{transform:scale(.8,.7)}}
+@keyframes plop{from{transform:translateY(-14px) scale(.8,1.1)}}

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<!--
+	A LAWYER MUST REVIEW THIS POLICY BEFORE IT IS PUBLISHED.
+	Ask the lawyer about: health data laws, legal grounds and rights by region, transfers
+	between countries, age rules, required retention terms, and whether to add a promise not to sell data.
+	If you change the app or the server, compare this page with the code again.
+	The build removes this note.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Privacy policy – {{APP_NAME}}</title>
+<meta name="description" content="What {{APP_NAME}} stores, who can see it, and how to delete it.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://{{DOMAIN}}/privacy/">
+<meta property="og:title" content="Privacy policy – {{APP_NAME}}">
+<meta property="og:description" content="What {{APP_NAME}} stores, who can see it, and how to delete it.">
+<meta property="og:image" content="https://{{DOMAIN}}/link-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The {{APP_NAME}} capybara laughs at its phone">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/baloo2-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+	<a class="brand" href="/"><img src="/logo.svg" alt="" width="45" height="40">{{APP_NAME}}</a>
+	<nav aria-label="Main"><a href="/support/">Support</a><a href="/privacy/" aria-current="page">Privacy</a></nav>
+</header>
+<main class="text">
+	<div class="wall"><h1>Privacy policy</h1><img class="mascot" src="/pictures/privacy.webp" alt="" width="640" height="822"></div>
+	<p class="mute">In effect from {{EFFECTIVE_DATE}}. Last updated {{LAST_UPDATED}}.</p>
+	<p>{{APP_NAME}} is a poop tracker for iPhone. What you log is health information, so this page says exactly where it goes.</p>
+	<ul>
+		<li>Without an account, your log stays on your phone, unless you export it.</li>
+		<li>With an account, a copy of your log is on our server. <strong>Our team could technically read it.</strong></li>
+		<li>Friends see your name and only the level you choose for them. They never see your symptoms.</li>
+		<li>There are no ads, and no advertising or analytics kits from other companies.</li>
+		<li>You can delete your account in the app. <a href="#remains">A few things can remain</a>.</li>
+	</ul>
+
+	<h2>Who we are</h2>
+	<p>{{LEGAL_NAME}} runs {{APP_NAME}} and the website {{DOMAIN}}. In this policy, “we” means {{LEGAL_NAME}}.</p>
+	<p>Email: <a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a><br>Address: {{POSTAL_ADDRESS}}</p>
+
+	<h2>What is stored on your phone</h2>
+	<p>Your phone holds your full log:</p>
+	<ul>
+		<li>The shape, size, color, date, and time of each poop</li>
+		<li>Your answer about what caused a red or black color, if you give one</li>
+		<li>Symptoms, if you add them</li>
+		<li>Check-ins, which have symptoms but no poop</li>
+	</ul>
+	<p>The app keeps this log out of iCloud backup. Without an account, there is no other copy, unless you export one. If you lose the phone or delete the app, you lose the log.</p>
+	<p>The app works out health messages on your phone. It does not save or upload those messages.</p>
+	<p>The phone also holds:</p>
+	<ul>
+		<li><strong>Your account ID and login,</strong> if you have an account. The login includes your email address. It is in the iPhone’s protected storage for passwords (the Keychain).</li>
+		<li><strong>The names of people you block,</strong> so that you can recognize them in the list. Our server sends the app only their IDs. The app keeps these names out of iCloud backup. If you unblock someone, their name goes away the next time you open the list.</li>
+		<li><strong>A few settings:</strong> that you confirmed you are 18 or over, and your choice about notifications with this phone’s notification token. If you ask to delete your account, also your account ID, until our server confirms the deletion. These settings can be part of your iCloud backup.</li>
+		<li><strong>The last day you tapped “Not yet”.</strong> The app keeps it with your log, out of iCloud backup.</li>
+	</ul>
+
+	<h2>What is stored on our server</h2>
+	<p>The server holds data about you only if you create an account. The app asks for your consent before you sign in, and sends nothing before that. The server then holds:</p>
+	<ul>
+		<li><strong>Your log:</strong> all four kinds of information in the first list above, including symptoms.</li>
+		<li><strong>Deleted logs:</strong> only a random ID for each one, so that an old upload cannot bring the log back. We keep these IDs until you delete your account.</li>
+		<li><strong>Your sign-in:</strong> an ID from Apple and an email address. An email address is required, but you can choose <strong>Hide My Email</strong> in Apple’s sign-in sheet, and we then get a private address from Apple. The app does not send you email.</li>
+		<li><strong>Your login sessions:</strong> when you signed in, your IP address, and what kind of app connected.</li>
+		<li><strong>Your profile:</strong> your display name, whether sharing is paused, and your time zone. The app suggests the name that Apple gives it, and you can change it before it is saved. The app updates the time zone when you travel, because it decides when “today” starts for your friends.</li>
+		<li><strong>Your friends:</strong> who they are, and the sharing level in each direction.</li>
+		<li><strong>Your invites:</strong> a scrambled copy (a hash) of each code, when it expires, and when it was used. An unused link works until its 48 hours end, even if you create a new one. The records of used and expired invites are removed the next time you create an invite.</li>
+		<li><strong>Safety records:</strong> who you block, and each report with the reason, the time, and the accounts of both people.</li>
+		<li><strong>Notifications you get:</strong> if you turn them on, a token that lets Apple deliver them to your phone, when it was registered, and which Apple service it belongs to.</li>
+		<li><strong>Notifications about you:</strong> which new poops your friends have not been told about yet, and the last time the server handled a notification about you. The server keeps that time even if none of your friends use notifications.</li>
+	</ul>
+	<p>Supabase, the company that hosts our server, can also keep a <strong>login history</strong>: events such as signing in and signing out, with your account ID and email address. When you delete your account, this history is deleted from our database too.</p>
+	<p>We use this data to let you sign in, back up your log, show friends what you share, deliver notifications, prevent misuse, and handle reports.</p>
+
+	<h2>Who can read server data</h2>
+	<p>Friends see only what you share with them, as described below. However, our team and Supabase could technically read the data on the server. It is not end-to-end encrypted, which would mean that only you could read it.</p>
+	<p>If you do not want this, use the app without an account.</p>
+
+	<h2>What friends see</h2>
+	<p>All your friends see your display name. You choose one level for each friend:</p>
+	<ul>
+		<li><strong>Nothing:</strong> they see “Not sharing”.</li>
+		<li><strong>Yes or no:</strong> whether you logged a poop today.</li>
+		<li><strong>Times (the default):</strong> how many poops you logged today and the time of each. If there are none today, they see the time of your last one, which can be from before you became friends.</li>
+		<li><strong>Times and details:</strong> the above, plus the shape, size, and color of each poop today.</li>
+	</ul>
+	<p>Friends never see your symptoms, check-ins, or health messages. You can pause all sharing with one switch. Friends then see “Not sharing”, the same as for the level Nothing. You can also remove, block, or report a friend. The app does not tell them.</p>
+
+	<h2>Notifications</h2>
+	<p>When you log a new poop from the last hour, friends who turned on notifications can get one right away. It says “You have an update from” and your display name. It does not mention poop.</p>
+	<p><strong>The moment it arrives can tell a friend roughly when you logged,</strong> even at the level Yes or no. Friends at that level get one only for your first poop of the day. Friends at the level Nothing get none, and a pause stops them for everyone.</p>
+	<p>If you turn off notifications or sign out, the app removes your phone’s token from our server. If the phone has no connection when you sign out, the token can stay on the server. The app still tells the phone to stop all notifications.</p>
+
+	<h2>Companies that help us run {{APP_NAME}}</h2>
+	<ul>
+		<li><strong>Supabase</strong> hosts the database, sign-in, and server functions. The data is stored in {{HOSTING_REGION}}.</li>
+		<li><strong>Apple</strong> provides Sign in with Apple, delivers the app, and delivers notifications. To deliver a notification, Apple gets its text, which includes your display name, and the token of your friend’s phone.</li>
+		<li><strong>Cloudflare</strong> hosts this website.</li>
+	</ul>
+	<p>Supabase and Cloudflare receive your IP address when your device connects to them, and may keep it in technical logs. Supabase’s logs can also show your account ID, your email address, your iOS version, what kind of request the app made, and when. These logs are kept for up to {{LOG_RETENTION}}.</p>
+	<p>If you allow it in your iPhone settings, Apple also sends app developers crash reports and usage statistics. We did not add any other code that collects these.</p>
+
+	<h2>This website</h2>
+	<p>We use no cookies, analytics, or ads on this website, and no fonts or scripts from other sites.</p>
+	<p>The code in an invite link comes after a “#” sign. Browsers do not send that part to a web server. The invite page uses the code only for the button that opens the app.</p>
+
+	<h2 id="delete">How to delete your data</h2>
+	<ul>
+		<li><strong>One log:</strong> find it in Tracker and tap the trash button. If you have an account, the copy on our server is deleted the next time the app connects while you are signed in.</li>
+		<li><strong>Your account:</strong> in Settings, tap <strong>Delete account</strong>. This deletes your log, your profile, your friends, your invites, your blocks, your notification tokens, the reports you made, the reports about you, your login history, and your sign-in from our database. Supabase’s technical logs, which can include your email address, and any backups <a href="#remains">stay for a limited time</a>. The app asks you to sign in with Apple again, so that it can also cancel its Apple login. If that step fails, you can still delete your account.</li>
+		<li><strong>The log on your phone:</strong> it stays when you delete your account, and the app then asks if you want to delete it too. You can also delete the log when you sign out, or delete the app.</li>
+	</ul>
+	<p>If you only delete the app, your account stays on our server, and your login can stay in the iPhone’s protected storage. So delete your account first, or sign out.</p>
+	<p>We keep your server data until you delete it.</p>
+
+	<h3 id="remains">What can remain after you delete your account</h3>
+	<ul>
+		<!-- if BACKUP_RETENTION -->
+		<li><strong>Server backups</strong> can hold your deleted data for up to {{BACKUP_RETENTION}}.</li>
+		<!-- else -->
+		<!-- end -->
+		<li><strong>Supabase’s technical logs</strong> stay for up to {{LOG_RETENTION}}. They can include your account ID, your email address, and the fact that you deleted your account.</li>
+		<li><strong>The app’s login in your Apple Account</strong> stays if the app could not cancel it. The app tells you if this happens. <a href="/support/#delete">You can remove it yourself</a>.</li>
+		<li><strong>Your other phones</strong> keep their own copy of the log until you delete it there.</li>
+		<li><strong>The phone of someone who blocked you</strong> can keep your display name until they open their list of blocked people.</li>
+		<li><strong>Files you exported,</strong> and notifications that friends already received, are not under our control.</li>
+	</ul>
+
+	<h2>Your choices</h2>
+	<p>You can edit your logs in the app, and export them from Settings as a spreadsheet file. The file has your whole log, including symptoms, and it is not encrypted. Be careful where you save it.</p>
+	<p>You can change your display name in Settings. For any other request about your data, <a href="mailto:{{CONTACT_EMAIL}}">email us</a>.</p>
+
+	<h2>Age</h2>
+	<p>{{APP_NAME}} is for people aged 18 and over. The app asks you to confirm this once on each phone. The answer is not sent to us.</p>
+
+	<h2>Changes to this policy</h2>
+	<p>If we change this policy, we will update this page and the date at the top.</p>
+</main>
+<footer>
+	<p>{{APP_NAME}} is not medical advice. It never says that you are healthy or sick.</p>
+	<a href="/support/">Support</a>
+	<a href="/privacy/">Privacy policy</a>
+</footer>
+</body>
+</html>

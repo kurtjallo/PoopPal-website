@@ -1,0 +1,43 @@
+# Everything that the website needs from the owner. Fill in each value after "=", on the same line.
+# Then run: node build.mjs
+# It checks the values, and tells you what is missing. Lines that start with # are notes.
+#
+# The website shows most of these values. If you commit this file, Git keeps old values forever,
+# so think about that before you commit a home address.
+
+# The app name. Every page uses it. Other apps on the App Store have almost the same name.
+APP_NAME = PoopPal
+
+# The website's domain, without https://. The app needs the same value as INVITE_DOMAIN.
+DOMAIN =
+
+# The Cloudflare Pages project, as in <project>.pages.dev
+PAGES_PROJECT =
+
+# 10 letters and digits, from "Membership details" in the Apple Developer account. It is not a key ID.
+APPLE_TEAM_ID =
+
+# The person or company that runs the app
+LEGAL_NAME =
+
+# The address for support and privacy requests
+CONTACT_EMAIL =
+
+# The postal address for the privacy policy, on one line
+POSTAL_ADDRESS =
+
+# The privacy policy dates, such as 2027-01-31
+EFFECTIVE_DATE =
+LAST_UPDATED =
+
+# Where Supabase stores the data, such as: Frankfurt, Germany. See Project Settings > General.
+HOSTING_REGION =
+
+# The longest time that Supabase or Cloudflare keeps technical logs, such as: 7 days
+LOG_RETENTION =
+
+# How long deleted data stays in Supabase backups, such as: 7 days. Write none if your plan has no backups.
+BACKUP_RETENTION =
+
+# Leave this empty until people can download the app. Then use the https://apps.apple.com/... address.
+APP_STORE_LINK =
