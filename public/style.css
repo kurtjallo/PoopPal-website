@@ -18,7 +18,9 @@
 }}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%;overflow-x:clip}
+/* On a short page, the color of the footer goes on to the bottom of the window. */
+html{-webkit-text-size-adjust:100%;overflow-x:clip;background:var(--sky-floor)}
+html:has(.friends){background:var(--mint-floor)}
 body{--wall:var(--sky);--floor:var(--sky-floor);--tiles:url(/pictures/tiles-blue.svg);--gutter:max(1.375rem,calc(50vw - 35rem));margin:0;background:var(--bg);color:var(--text);font:500 1.1875rem/1.5 "Baloo 2",ui-rounded,system-ui,sans-serif;word-spacing:.07em}
 h1,h2,h3,legend,.big,.title,.bubble{overflow-wrap:break-word;word-spacing:normal;line-height:1.1;font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;font-weight:800;text-wrap:balance;margin:0}
 h1{font-size:min(clamp(3rem,8.5vw,6.25rem),16vw);line-height:.95;letter-spacing:-.015em}
@@ -123,7 +125,7 @@ label:active{transform:translateY(3px)}
 .sunny .card,.result .card{border-color:var(--sun-dark)}
 .entry .art{width:4rem}
 /* As in the app, a red or black poop gets a calm screen without the capybara. */
-.try:has(#color-red:checked,#color-black:checked) .result{background:var(--soft);color:var(--text);box-shadow:inset 0 0 0 2.5px var(--line);align-content:center}
+.try:has(#color-red:checked,#color-black:checked) .result{background:var(--soft);color:var(--text);align-content:center}
 .try:has(#color-red:checked,#color-black:checked) .result .card{border-color:var(--line)}
 .try:has(#color-red:checked,#color-black:checked) .cheer{display:none}
 .try:has(#color-red:checked,#color-black:checked) .calm{display:grid}
@@ -185,7 +187,7 @@ label:active{transform:translateY(3px)}
 .says{display:grid;justify-items:center}
 .bubble{position:relative;margin:0 0 1.5rem;padding:.75rem 1.5rem;border-radius:24px;background:#fff;box-shadow:0 5px 0 rgb(59 36 24/.16);font-size:2.25rem}
 .bubble::after{content:"";position:absolute;top:calc(100% - 1px);left:50%;width:28px;height:18px;translate:-50%;background:#fff;clip-path:path("M0 0H28Q19 15 14 17 9 15 0 0z")}
-.points{list-style:none;display:grid;gap:.75rem;margin:1.75rem 0 0;padding:0}
+.points{list-style:none;display:grid;gap:1.5rem;margin:1.75rem 0 0;padding:0}
 .points p{margin-top:.25rem}
 .doctor{text-align:center}
 .doctor .lead{max-width:44rem;margin-inline:auto}
@@ -218,11 +220,10 @@ summary+p{margin-top:0}
 
 .text ul.guides{list-style:none;display:grid;gap:.75rem;padding:0}
 .guides li{margin:0}
-.guides a{display:block;text-decoration:none}
+.guides a{display:flex;align-items:center;justify-content:space-between;gap:1rem;color:var(--link);font-size:1.3125rem;font-weight:800;line-height:1.2;text-decoration:none}
+.guides a::after{content:"";flex:none;width:10px;height:10px;border:solid;border-width:4px 4px 0 0;rotate:45deg}
 .guides a:hover{border-color:var(--note-edge)}
 .guides a:active{transform:translateY(3px)}
-.guides strong{display:block;color:var(--link);font-size:1.3125rem;font-weight:800;line-height:1.2}
-.more{margin-top:3rem;font-weight:700}
 
 /* Invite and "page not found" */
 .invite .wall{padding-top:1rem;text-align:center}
@@ -231,7 +232,7 @@ summary+p{margin-top:0}
 .invite .wall .mascot{margin-top:1.75rem}
 .invite.lost{padding-bottom:0}
 .lost .wall{margin-bottom:0}
-.invite ol{list-style:none;counter-reset:step;display:grid;gap:.75rem;padding:0;margin:1.25rem 0 0}
+.invite ol{list-style:none;counter-reset:step;display:grid;gap:1.5rem;padding:0;margin:1.25rem 0 0}
 .invite ol li{counter-increment:step;display:flex;flex-wrap:wrap;gap:.75rem 1rem;align-items:flex-start}
 .invite ol li>div{flex:1 1 9rem;min-width:0}
 .invite ol li::before{content:counter(step);display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:14px;background:var(--sun);color:var(--ink);font:800 1.5rem/1 "Baloo 2",ui-rounded,system-ui,sans-serif}
@@ -239,6 +240,7 @@ summary+p{margin-top:0}
 
 /* A phone with very large text: the title needs the whole row. */
 @media (max-width:17em){.text .mascot{display:none}}
+@media (max-width:40rem){footer p{flex-basis:100%}}
 @media (max-width:26rem){
 	.brand{font-size:1.5rem}
 	.brand img{width:2.25rem}
