@@ -1,20 +1,20 @@
-// Compares a running site with dist. Run: node check.mjs https://<domain>
+// Compares a running site with dist. Run: node check.ts https://<domain>
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { isMain } from "./settings.mjs";
+import { isMain } from "./src/settings.ts";
 
 const linkFile = "/.well-known/apple-app-site-association";
 
 /** Reads our own _headers file: a path, then indented "Name: value" lines. A path can end with *. */
-export function headersFor(path, text) {
-	const headers = {};
+export function headersFor(path: string, text: string) {
+	const headers: Record<string, string> = {};
 	let applies = false;
 	for (const line of text.split("\n").filter((line) => line.trim())) {
 		if (/^\S/.test(line)) {
 			applies = line.endsWith("*") ? path.startsWith(line.slice(0, -1)) : path === line;
 		} else if (applies) {
-			const [, name, value] = line.match(/^\s+([^:]+):\s*(.*)$/);
+			const [, name, value] = line.match(/^\s+([^:]+):\s*(.*)$/)!;
 			headers[name.toLowerCase()] = value;
 		}
 	}
@@ -22,12 +22,12 @@ export function headersFor(path, text) {
 }
 
 /** Returns a list of problems. An empty list means that everything works. */
-export async function checkSite(base, folder) {
-	const problems = [];
+export async function checkSite(base: string, folder: string) {
+	const problems: string[] = [];
 	const headerText = readFileSync(join(folder, "_headers"), "utf8");
-	const get = (url) => fetch(url, { redirect: "manual", signal: AbortSignal.timeout(15_000) });
+	const get = (url: URL) => fetch(url, { redirect: "manual", signal: AbortSignal.timeout(15_000) });
 
-	async function check(path, expected, status = 200) {
+	async function check(path: string, expected: Buffer, status = 200) {
 		const response = await get(new URL(path, base));
 		const body = Buffer.from(await response.arrayBuffer());
 		if (response.status !== status) {
@@ -45,11 +45,11 @@ export async function checkSite(base, folder) {
 		}
 	}
 
-	const files = readdirSync(folder, { recursive: true })
+	const files = (readdirSync(folder, { recursive: true }) as string[])
 		.filter((path) => statSync(join(folder, path)).isFile() && path !== "_headers")
 		.map((path) => path.split(sep).join("/"));
 	const pages = new Map(files.map((path) => [`/${path}`.replace(/\/index\.html$/, "/"), readFileSync(join(folder, path))]));
-	const notFound = pages.get("/404.html");
+	const notFound = pages.get("/404.html")!;
 	pages.delete("/404.html");
 	if (!pages.has(linkFile)) problems.push(`${linkFile} is not in the built site`);
 
@@ -58,8 +58,8 @@ export async function checkSite(base, folder) {
 		check("/no-such-page", notFound, 404),
 	]);
 
-	const outside = new Set();
-	for (const [path, body] of [...pages, ["/404.html", notFound]]) {
+	const outside = new Set<string>();
+	for (const [path, body] of [...pages, ["/404.html", notFound] as const]) {
 		if (path !== "/404.html" && !path.endsWith("/")) continue;
 		const html = body.toString();
 		// Addresses for shared links and search engines must be absolute, so they need their own check.

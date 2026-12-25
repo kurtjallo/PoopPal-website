@@ -1,9 +1,10 @@
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { headersFor } from "../check.mjs";
+import { headersFor } from "../check.ts";
 
 /** Made-up values that pass every check. */
 export const good = {
@@ -20,10 +21,14 @@ export function copyWebsite(t, changes) {
 	const folder = mkdtempSync(join(tmpdir(), "website-"));
 	t.after(() => rmSync(folder, { recursive: true, force: true }));
 	const original = fileURLToPath(new URL("..", import.meta.url));
-	cpSync(original, folder, { recursive: true, filter: (path) => !path.startsWith(join(original, "dist")) });
+	const skipped = ["dist", "node_modules", ".git", ".astro", ".cache", ".wrangler"].map((name) => join(original, name));
+	cpSync(original, folder, { recursive: true, filter: (path) => !skipped.includes(path) });
+	symlinkSync(join(original, "node_modules"), join(folder, "node_modules"));
 	if (changes) writeFileSync(join(folder, "settings.txt"), settingsText({ ...good, ...changes }));
 	return folder;
 }
+
+export const build = (folder) => spawnSync("node", [join(folder, "build.ts")], { encoding: "utf8" });
 
 /** Serves a built site as Cloudflare does. `change` can break an answer: { path, status, headers, body }. */
 export async function serve(t, folder, change = () => {}, port = 0) {

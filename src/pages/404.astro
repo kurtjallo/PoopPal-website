@@ -1,0 +1,14 @@
+---
+import Page from "../layouts/Page.astro";
+import { settings } from "../site.ts";
+---
+<Page title={`Page not found – ${settings.APP_NAME}`} description="This page does not exist." listed={false} main="invite lost">
+	<div class="wall">
+		<div>
+			<h1>This page does not exist</h1>
+			<p class="lead">Check the address, or go to the home page.</p>
+			<a class="btn" href="/">Go home</a>
+		</div>
+		<img class="mascot" src="/pictures/oops.webp" alt="A capybara scratches its head and holds a plunger next to a toilet" width="640" height="652">
+	</div>
+</Page>

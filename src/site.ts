@@ -1,0 +1,18 @@
+// The values from settings.txt, for the pages.
+import { type Name, readSettings } from "./settings.ts";
+
+/** The values for the pages. With DRAFT, as in `npm run dev`, a missing value shows its name. A build stops instead. */
+export const settings = readSettings(!!process.env.DRAFT);
+
+/** False if the value is empty or "none". */
+export const has = (name: Name) => !["", "none"].includes(settings[name]);
+
+export const date = (value: string) => new Date(value).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" });
+
+/** Puts the values into the text of a guide, which writes them as {{NAME}}. */
+export function fill(text: string): string {
+	return text.replace(/\{\{(\w+)\}\}/g, (_, name) => {
+		if (!Object.hasOwn(settings, name)) throw new Error(`{{${name}}} is not in settings.txt`);
+		return settings[name as Name];
+	});
+}

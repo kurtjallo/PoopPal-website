@@ -1,4 +1,6 @@
-.DS_Store
-node_modules/
-.wrangler/
 dist/
+node_modules/
+.astro/
+.cache/
+.wrangler/
+.DS_Store

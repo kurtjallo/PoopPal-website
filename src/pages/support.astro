@@ -1,36 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#5EC4FF">
-<title>Support – {{APP_NAME}}</title>
-<meta name="description" content="Answers to common questions, and how to delete your data.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://{{DOMAIN}}/support/">
-<meta property="og:title" content="Support – {{APP_NAME}}">
-<meta property="og:description" content="Answers to common questions, and how to delete your data.">
-<meta property="og:image" content="https://{{DOMAIN}}/link-preview.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The {{APP_NAME}} capybara laughs at its phone">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://{{DOMAIN}}/support/">
-<link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/baloo2.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/style.css">
-</head>
-<body>
-<header>
-	<a class="brand" href="/"><img src="/logo.svg" alt="" width="45" height="40">{{APP_NAME}}</a>
-	<nav aria-label="Main"><a href="/support/" aria-current="page">Support</a><a href="/privacy/">Privacy</a></nav>
-</header>
-<main class="text">
+---
+import Page from "../layouts/Page.astro";
+import { settings } from "../site.ts";
+---
+<Page title={`Support – ${settings.APP_NAME}`} description="Answers to common questions, and how to delete your data." main="text">
 	<div class="wall"><h1>Support</h1><img class="mascot" src="/pictures/hello.webp" alt="" width="640" height="852"></div>
-	<p>If your question is not here, email <a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a>. Please leave health details out of your email.</p>
+	<p>If your question is not here, email <a href={`mailto:${settings.CONTACT_EMAIL}`}>{settings.CONTACT_EMAIL}</a>. Please leave health details out of your email.</p>
 	<p class="note">We cannot give medical advice. If you are worried about your health, contact a doctor. In an emergency, call your local emergency number.</p>
 
 	<h2 id="delete">Delete your data</h2>
@@ -40,7 +14,7 @@
 		<li>Tap <strong>Delete account</strong> again, and sign in with Apple when the app asks. This also cancels the app’s Apple login. If the Apple sign-in does not finish, tap <strong>Delete account anyway</strong>.</li>
 		<li>Choose <strong>Delete the log on this phone</strong>, or keep it.</li>
 	</ol>
-	<p>If the app says that the Apple login may not be cancelled, remove it yourself. Open the iPhone’s Settings app, tap your name, tap <strong>Sign in with Apple</strong>, and choose {{APP_NAME}}. Then tap <strong>Delete</strong>, and confirm.</p>
+	<p>If the app says that the Apple login may not be cancelled, remove it yourself. Open the iPhone’s Settings app, tap your name, tap <strong>Sign in with Apple</strong>, and choose {settings.APP_NAME}. Then tap <strong>Delete</strong>, and confirm.</p>
 	<p>If you only delete the app, your account and its data stay on our server. If you never made an account, delete the app to delete your log.</p>
 	<p>To delete one log, find it in <strong>Tracker</strong> and tap the trash button next to it.</p>
 	<p>A few things can remain after you delete your account. The <a href="/privacy/#remains">privacy policy</a> lists them.</p>
@@ -70,7 +44,7 @@
 	</details>
 	<details id="name">
 		<summary>Can I change my name?</summary>
-		<p>Yes. In <strong>Settings</strong>, tap your name at the top, and then tap <strong>Change name</strong>. The app refuses names with offensive words. If it refuses your real name, <a href="mailto:{{CONTACT_EMAIL}}">email us</a>.</p>
+		<p>Yes. In <strong>Settings</strong>, tap your name at the top, and then tap <strong>Change name</strong>. The app refuses names with offensive words. If it refuses your real name, <a href={`mailto:${settings.CONTACT_EMAIL}`}>email us</a>.</p>
 		<p>Please do not delete your account just to change it. You would lose your friends, and you could lose logs that are only in your backup.</p>
 	</details>
 
@@ -83,7 +57,7 @@
 	</details>
 	<details>
 		<summary>The link opens a web page and not the app</summary>
-		<p>If you have the app, tap <strong>Open in {{APP_NAME}}</strong> on that page. If nothing opens, check that the app is installed on the iPhone you are using.</p>
+		<p>If you have the app, tap <strong>Open in {settings.APP_NAME}</strong> on that page. If nothing opens, check that the app is installed on the iPhone you are using.</p>
 	</details>
 
 	<h2>Friends and sharing</h2>
@@ -119,11 +93,4 @@
 		<summary>I did not get a notification</summary>
 		<p>The app sends one only for a new log of a poop from the last hour, and at most one every 5 minutes for each friend. If a friend shares <strong>Yes or no</strong> with you, you hear only about their first poop of the day.</p>
 	</details>
-</main>
-<footer>
-	<p>{{APP_NAME}} is not medical advice. It never says that you are healthy or sick.</p>
-	<a href="/support/">Support</a>
-	<a href="/privacy/">Privacy policy</a>
-</footer>
-</body>
-</html>
+</Page>

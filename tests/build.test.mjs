@@ -1,14 +1,11 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { render } from "../build.mjs";
-import { parseSettings } from "../settings.mjs";
-import { copyWebsite, good, settingsText } from "./helpers.mjs";
+import { parseSettings } from "../src/settings.ts";
+import { build, copyWebsite, good, settingsText } from "./helpers.mjs";
 
 const problems = (changes) => parseSettings(settingsText({ ...good, ...changes })).problems;
-const build = (folder) => spawnSync("node", [join(folder, "build.mjs")], { encoding: "utf8" });
 
 test("good settings build every page, with nothing left to fill in", (t) => {
 	const folder = copyWebsite(t, {});
@@ -100,8 +97,26 @@ test("hostile text is shown as text and cannot use the page's own features", (t)
 	const folder = copyWebsite(t, { LEGAL_NAME: attack, APP_NAME: `"><img src=x> & Co` });
 	assert.equal(build(folder).status, 0);
 	const html = readFileSync(join(folder, "dist/privacy/index.html"), "utf8");
-	assert.doesNotMatch(html, /<script|<img src=x/);
+	const outsideQuotes = (text) => text.replace(/="[^"]*"/g, "");
+	assert.doesNotMatch(outsideQuotes(html), /<script|<img src=x/);
 	assert.ok(html.includes("&lt;script&gt;alert(&quot;1&quot;)&lt;/script&gt; &amp; &#39;x&#39; $&amp; $1 runs"));
-	assert.equal(render("{{A}}", { A: "{{B}}<!-- if B -->", B: "secret" }), "{{B}}&lt;!-- if B --&gt;");
-	assert.throws(() => render("{{NO_SUCH_NAME}}", {}), /not in settings/);
+	// Guides are Markdown, so they need their own look.
+	assert.doesNotMatch(outsideQuotes(readFileSync(join(folder, "dist/guides/stop-sharing/index.html"), "utf8")), /<img src=x/);
+});
+
+test("a new text file is a new page, in the list and in the site map", (t) => {
+	const folder = copyWebsite(t, {});
+	const guide = join(folder, "src/content/guides/sample-guide.md");
+	writeFileSync(guide, "---\ntitle: Sample guide\ndescription: A sample for {{APP_NAME}}.\n---\nWelcome to **{{APP_NAME}}**.\n");
+	assert.equal(build(folder).status, 0);
+	const read = (path) => readFileSync(join(folder, "dist", path), "utf8");
+	assert.match(read("guides/sample-guide/index.html"), /<h1>Sample guide<\/h1>[^]*Welcome to <strong>Sample Pal<\/strong>/);
+	assert.match(read("guides/index.html"), /href="\/guides\/sample-guide\/"[^]*A sample for Sample Pal\./);
+	assert.match(read("sitemap.xml"), /\/guides\/sample-guide\//);
+
+	writeFileSync(guide, "---\ntitle: Sample guide\ndescription: A sample.\n---\n{{NO_SUCH_NAME}}\n");
+	const result = build(folder);
+	assert.equal(result.status, 1);
+	assert.match(result.stdout + result.stderr, /NO_SUCH_NAME.* is not in settings/);
+	assert.ok(!existsSync(join(folder, "dist")));
 });

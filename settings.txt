@@ -1,5 +1,5 @@
 # Everything that the website needs from the owner. Fill in each value after "=", on the same line.
-# Then run: node build.mjs
+# Then run: npm run build
 # It checks the values, and tells you what is missing. Lines that start with # are notes.
 #
 # The website shows most of these values. If you commit this file, Git keeps old values forever,

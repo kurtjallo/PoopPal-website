@@ -1,0 +1,15 @@
+---
+import Page from "../../layouts/Page.astro";
+import { allGuides } from "../../guides.ts";
+import { fill, settings } from "../../site.ts";
+
+const guides = await allGuides();
+---
+<Page title={`Guides – ${settings.APP_NAME}`} description={`Short guides to ${settings.APP_NAME}.`} main="text">
+	<div class="wall"><h1>Guides</h1><img class="mascot" src="/pictures/hello.webp" alt="" width="640" height="852"></div>
+	<ul class="guides">
+		{guides.map((guide) => (
+			<li><a class="card" href={`/guides/${guide.id}/`}><strong>{fill(guide.data.title)}</strong>{fill(guide.data.description)}</a></li>
+		))}
+	</ul>
+</Page>

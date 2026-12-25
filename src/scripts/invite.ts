@@ -1,7 +1,7 @@
 // The invite code stays after "#", so it never reaches the web server.
 // It goes into the button link and nowhere else: do not log, store, or send it.
-const button = document.getElementById("open");
-const missing = document.getElementById("missing");
+const button = document.getElementById("open") as HTMLAnchorElement;
+const missing = document.getElementById("missing")!;
 
 function showInvite() {
 	const code = location.hash.slice(1);

@@ -14,5 +14,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
       # The tests that compare the site with the app are skipped here.
-      - run: node --test tests/*.test.mjs
+      - run: npm test
