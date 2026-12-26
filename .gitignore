@@ -4,3 +4,4 @@ node_modules/
 .cache/
 .wrangler/
 .DS_Store
+.vercel-site/

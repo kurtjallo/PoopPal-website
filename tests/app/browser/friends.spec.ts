@@ -14,7 +14,6 @@ test("two people see at each level only what the other one chose", async ({ devi
 	await openTab(bos, "Friends");
 	await expect(card(bos, alex)).toContainText("Nothing logged yet");
 	await logPoop(alexs, { shape: "Soft blobs", size: "Large", color: "Green" });
-	await tapSymptom(alexs);
 	await backedUp(alexs);
 	await openTab(alexs, "Friends");
 	await card(alexs, bo).click();
@@ -35,7 +34,6 @@ test("two people see at each level only what the other one chose", async ({ devi
 		await card(bos, alex).click();
 		if (detail) await expect(top(bos).getByText(detail)).toBeVisible();
 		else await expect(top(bos).getByText("Soft blobs")).toHaveCount(0);
-		await expect(top(bos).getByText(/fever/i)).toHaveCount(0);
 		await openTab(bos, "Friends");
 	}
 
@@ -56,13 +54,6 @@ test("two people see at each level only what the other one chose", async ({ devi
 	await top(alexs).getByRole("switch", { name: "Pause sharing" }).click();
 	await expect(top(alexs).getByText("Sharing is on. Each friend sees what you chose for them.")).toBeVisible();
 });
-
-async function tapSymptom(page: Page): Promise<void> {
-	await tap(page, "Log symptoms only");
-	await tap(page, "Fever");
-	await tap(page, "Save check-in");
-	await tap(page, "Done");
-}
 
 test("a click right after the mouse arrived shares nothing, and a finger works at once", async ({ device, site }) => {
 	test.slow();

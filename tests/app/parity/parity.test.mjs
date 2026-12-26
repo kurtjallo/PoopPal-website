@@ -1,13 +1,10 @@
-// The web app must give the same answers as the iPhone app. answers.json holds the iPhone's own answers. See generate.swift.
+// The web app must give the same answers as the iPhone app, except about symptoms and health, which only the iPhone app has. answers.json holds the iPhone's own answers. See generate.swift.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { cleanCode, cleanEmail, cleanName, isPasswordAllowed, passwordRule } from "../../../src/app/account/names.ts";
 import { FriendWords, levelExample, levelNotes, levelTitles, shareLevels } from "../../../src/app/friends/friend.ts";
 import { openInvite } from "../../../src/app/friends/invite.ts";
-import { answering, colorAnswers, colorQuestion } from "../../../src/app/health/facts.ts";
-import { logResult, resultNeedsAnAdult } from "../../../src/app/health/logResult.ts";
-import { allowsMascot, checkHealth, healthRules, needsAnAdult } from "../../../src/app/health/rules.ts";
 import { HistoryCalendar, monthOf, nextMonth, previousMonth, weeksOf } from "../../../src/app/log/calendar.ts";
 import { csvOf } from "../../../src/app/log/export.ts";
 import { headline, summarize } from "../../../src/app/log/patterns.ts";
@@ -29,48 +26,34 @@ const long = ([occurredAt, localDay, chosen, shape, size, color, cause]) => ({
 	occurredAt, localDay, symptoms: chosen.map((index) => symptoms[index]),
 	poop: shape === undefined ? null : { shape, size: sizes[size], color: colors[color], colorCause: colorCauses[cause] ?? null },
 });
-const short = ({ occurredAt, localDay, symptoms: chosen, poop }) => [
-	occurredAt, localDay, chosen.map((symptom) => symptoms.indexOf(symptom)),
-	...(poop ? [poop.shape, sizes.indexOf(poop.size), colors.indexOf(poop.color), colorCauses.indexOf(poop.colorCause)] : []),
-];
-const adviceOf = (advice) => advice.map(({ id, messages }) => [id, messages.map((message) => healthRules.find((rule) => rule.id === id).messages.indexOf(message))]);
 const pairs = (tallies) => tallies.map(({ choice, poops }) => [choice, poops]);
 
-test("the health messages and every other fixed word are the same", () => {
+test("every fixed word is the same", () => {
 	const { words } = answers;
-	assert.deepEqual(healthRules.map(({ id, topic, urgency, messages }) => ({
-		id, topic, urgency, messages: messages.map(({ logged, says, source, symptom }) => [logged, says, source.name, source.topic, source.url, symptom ?? null]),
-	})), words.rules);
 	assert.deepEqual(shapes.map((shape) => [shapeNames[shape], shapeDescriptions[shape]]), words.shapes);
 	assert.deepEqual(sizes.map((size) => [size, sizeNames[size]]), words.sizes);
 	assert.deepEqual(colors.map((color) => [color, colorNames[color]]), words.colors);
 	assert.deepEqual([...colorCauses], words.causes);
 	assert.deepEqual(symptoms.map((symptom) => [symptom, symptomNames[symptom]]), words.symptoms);
-	assert.deepEqual([colorAnswers.red, colorAnswers.black], words.answers);
 	assert.equal(nameNotAllowed, words.notAllowed);
 	assert.deepEqual(shareLevels.map((level) => [level, levelTitles[level], levelExample(level, locale), levelNotes[level]]), answers.typed.levels);
 });
 
-test(`health messages, results, patterns, calendar, and today are the same for ${answers.logs.length} logs`, () => {
+test(`patterns, calendar, and today are the same for ${answers.logs.length} logs`, () => {
 	const seen = new Set();
 	for (const asked of answers.logs) {
-		const { now, zone, loggedEveryPoop } = asked;
+		// Only the iPhone app has these.
+		const { loggedEveryPoop, advice, mascot, adult, questions, results, ...expected } = asked;
+		const { now, zone } = asked;
 		const entries = asked.entries.map(long);
 		const index = (id) => entries.findIndex((entry) => entry.id === id);
-		const check = checkHealth(entries, now, zone, loggedEveryPoop);
 		const summary = summarize(entries, now, zone);
 		const calendar = new HistoryCalendar(entries, now, zone);
 		const chosen = asked.calendar[0];
 		const shown = calendar.shownDay(chosen);
 		const today = todayCard(entries, now, zone, asked.notYet);
 		const actual = {
-			now, zone, loggedEveryPoop, entries: asked.entries,
-			advice: adviceOf(check.advice), mascot: allowsMascot(check), adult: needsAnAdult(check),
-			questions: check.questions.map((question) => question.kind === "color" ? [question.question, index(question.entryID)] : "loggedEveryPoop"),
-			results: asked.results.map(([at]) => {
-				const result = logResult(entries[at], entries, now, zone, loggedEveryPoop);
-				return result.kind === "celebrate" ? [at] : [at, adviceOf(result.advice), result.question, resultNeedsAnAdult(result)];
-			}),
+			now, zone, entries: asked.entries,
 			rhythm: [summary.rhythm.kind, summary.rhythm.count], headline: headline(summary.rhythm),
 			lastDay: summary.lastDay ? shortDay(summary.lastDay, locale) : "Today",
 			days: [summary.days[0].firstDay, summary.days.map(({ poops }) => poops)],
@@ -82,12 +65,11 @@ test(`health messages, results, patterns, calendar, and today are the same for $
 			],
 			notYet: asked.notYet, today: today.kind === "poops" ? today.poops.map(({ id }) => index(id)) : today.kind,
 		};
-		assert.deepEqual(actual, asked);
-		for (const [id] of actual.advice) seen.add(id);
+		assert.deepEqual(actual, expected);
 		seen.add(actual.rhythm[0]);
 	}
-	// A comparison proves nothing about a rule that never matched.
-	assert.deepEqual([...seen].sort(), [...healthRules.map(({ id }) => id), "needsMorePoops", "needsMoreDays", "timesADay", "everyDays"].sort());
+	// A comparison proves nothing about a rhythm that never came up.
+	assert.deepEqual([...seen].sort(), ["everyDays", "needsMoreDays", "needsMorePoops", "timesADay"]);
 });
 
 test(`calendar days are the same at ${answers.days.length} moments, with every clock change`, () => {
@@ -141,17 +123,21 @@ test("names, emails, codes, passwords, and invite codes are cleaned and refused 
 	for (const [code, works] of answers.typed.invites) assert.equal(openInvite(encodeURI(decodeURI(code))).kind === "code", works, code);
 });
 
-test("the exported file is the same, byte for byte", () => {
-	for (const [zone, entries, csv] of answers.exports) assert.equal(csvOf(entries.map(long), zone), csv);
+test("the exported file is the same, byte for byte, without the two last columns if they are empty", () => {
+	for (const [zone, asked, csv] of answers.exports) {
+		const entries = asked.map(long);
+		const isKept = [entries.some(({ poop }) => poop?.colorCause), entries.some(({ symptoms }) => symptoms.length > 0)];
+		// No cell has a comma.
+		const lines = csv.split("\r\n").map((line) => line.split(",").filter((_, column) => column < 8 || isKept[column - 8]).join(","));
+		assert.equal(csvOf(entries, zone), lines.join("\r\n"));
+	}
 });
 
-test("one log has the same words, and an answer changes it the same way", () => {
-	for (const [entry, words, mascot, changed] of answers.summaries) {
+test("one log has the same words", () => {
+	for (const [entry, words, mascot] of answers.summaries) {
 		const log = long(entry);
 		assert.equal(summaryOf(log, locale), words);
 		assert.equal(entryAllowsMascot(log), mascot);
-		const question = colorQuestion(log);
-		assert.deepEqual(question ? colorAnswers[question].map((answer) => [answer, short(answering(log, answer))]) : [], changed);
 	}
 });
 

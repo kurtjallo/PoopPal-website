@@ -4,35 +4,37 @@
 // between countries, age rules, required retention terms, and whether to add a promise not to sell data.
 // If you change the app or the server, compare this page with the code again.
 import Page from "../layouts/Page.astro";
-import { settings, has, date } from "../site.ts";
+import { contact, settings, has, date } from "../site.ts";
+import { hasAccounts } from "../settings.ts";
+
+const host = settings.HOST || "Cloudflare";
 ---
 <Page title={`Privacy policy – ${settings.APP_NAME}`} description={`What ${settings.APP_NAME} stores, who can see it, and how to delete it.`} main="text">
 	<div class="wall"><h1>Privacy policy</h1><img class="mascot" src="/pictures/privacy.webp" alt="" width="640" height="822"></div>
 	<p class="mute">In effect from {date(settings.EFFECTIVE_DATE)}. Last updated {date(settings.LAST_UPDATED)}.</p>
 	<p>{settings.APP_NAME} is a poop tracker. You can use it as an iPhone app, or as a web app in your browser. What you log is health information, so this page says exactly where it goes.</p>
+	{!hasAccounts(settings) && <p class="note"><strong>This version has no accounts yet.</strong> Your log stays in your browser, and we do not get it. The parts of this policy about accounts, our server, friends, notifications, and the iPhone app do not apply yet.</p>}
 	<ul>
+		{hasAccounts(settings) && <li>The web app needs an account, and it is for people aged 18 and over. It sends nothing to us before you sign up.</li>}
 		<li>Without an account, your log stays on your phone or in your browser, unless you export it.</li>
 		<li>With an account, a copy of your log is on our server. <strong>Our team could technically read it.</strong></li>
-		<li>Friends see your name and only the level you choose for them. They never see your symptoms.</li>
-		<li>From 13 to 17, there is no account, so your log stays on your phone or in your browser, unless you export it. <a href="#age">More about age</a>.</li>
+		<li>Friends see your name and only the level you choose for them.</li>
+		<li>From 13 to 17, there is no account, so your log stays on your phone{!hasAccounts(settings) && " or in your browser"}, unless you export it. <a href="#age">More about age</a>.</li>
 		<li>There are no ads, and no advertising or analytics kits from other companies.</li>
 		<li>You can delete your account in the app. <a href="#remains">A few things can remain</a>.</li>
 	</ul>
 
 	<h2>Who we are</h2>
 	<p>{settings.LEGAL_NAME} runs {settings.APP_NAME} and the website {settings.DOMAIN}. In this policy, “we” means {settings.LEGAL_NAME}.</p>
-	<p>Email: <a href={`mailto:${settings.CONTACT_EMAIL}`}>{settings.CONTACT_EMAIL}</a><br>Address: {settings.POSTAL_ADDRESS}</p>
+	<p>{contact.isPublic ? "Contact" : "Email"}: <a href={contact.href}>{contact.name}</a>{contact.isPublic && ". Everyone can read that page, so please leave out health details"}{settings.POSTAL_ADDRESS && <><br>Address: {settings.POSTAL_ADDRESS}</>}</p>
 
 	<h2>What is stored on your phone</h2>
 	<p>Your phone holds your full log:</p>
 	<ul>
 		<li>The shape, size, color, date, and time of each poop</li>
-		<li>Your answer about what caused a red or black color, if you give one</li>
-		<li>Symptoms, if you add them</li>
-		<li>Check-ins, which have symptoms but no poop</li>
 	</ul>
+	<p>We do not ask about symptoms. If a log from an older version has them, or the cause of a color, they stay in that log and its copies.</p>
 	<p>The app keeps this log out of iCloud backup. Without an account, there is no other copy, unless you export one. If you lose the phone or delete the app, you lose the log.</p>
-	<p>The app works out health messages on your phone. It does not save or upload those messages.</p>
 	<p>The phone also holds:</p>
 	<ul>
 		<li><strong>Your account ID and login,</strong> if you have an account. The login includes your email address. It is in the iPhone’s protected storage for passwords (the Keychain).</li>
@@ -56,7 +58,7 @@ import { settings, has, date } from "../site.ts";
 	<h2>What is stored on our server</h2>
 	<p>The server holds data about you only if you create an account. The app asks for your consent before you sign in, and sends nothing before that. The server then holds:</p>
 	<ul>
-		<li><strong>Your log:</strong> all four kinds of information in the first list above, including symptoms.</li>
+		<li><strong>Your log:</strong> the shape, size, color, date, and time of each poop.</li>
 		<li><strong>Deleted logs:</strong> only a random ID for each one, so that an old upload cannot bring the log back. We keep these IDs until you delete your account.</li>
 		<li><strong>Your sign-in:</strong> your email address, and which of these you use:
 			<ul>
@@ -64,7 +66,7 @@ import { settings, has, date } from "../site.ts";
 				<li><strong>Google:</strong> also an ID from Google, the name on your Google Account, and a link to its picture. We ask Google for nothing else, and the app keeps no key to your Google Account.</li>
 				<li><strong>Email and password:</strong> also a scrambled copy (a hash) of your password. We do not store the password itself. We email you a code when you create the account and when you ask for a new password, and we store a scrambled copy of the last code. We send no ads and no news.</li>
 			</ul>
-			If you stop before you choose a name, this information stays on our server, without a log. To remove it, finish the sign-in and delete your account, or <a href={`mailto:${settings.CONTACT_EMAIL}`}>email us</a>.
+			If you stop before you choose a name, this information stays on our server, without a log. To remove it, finish the sign-in and delete your account, or <a href={contact.href}>{contact.isPublic ? "contact us" : "email us"}</a>.
 		</li>
 		<li><strong>Your login sessions:</strong> when you signed in, your IP address, and what kind of app or browser connected.</li>
 		<li><strong>Your profile:</strong> your display name, whether sharing is paused, and your time zone. The app suggests the name that Apple or Google gives it, and you can change it before it is saved. The app updates the time zone when you travel, because it decides when “today” starts for your friends.</li>
@@ -79,7 +81,7 @@ import { settings, has, date } from "../site.ts";
 
 	<h2>Who can read server data</h2>
 	<p>Friends see only what you share with them, as described below. However, our team and Supabase could technically read the data on the server. It is not end-to-end encrypted, which would mean that only you could read it.</p>
-	<p>If you do not want this, use the app without an account.</p>
+	<p>If you do not want this, do not create an account.{hasAccounts(settings) && " The web app then does not open."}</p>
 
 	<h2>What friends see</h2>
 	<p>All your friends see your display name. You choose one level for each friend:</p>
@@ -89,7 +91,7 @@ import { settings, has, date } from "../site.ts";
 		<li><strong>Times (the default):</strong> how many poops you logged today and the time of each. If there are none today, they see the time of your last one, which can be from before you became friends.</li>
 		<li><strong>Times and details:</strong> the above, plus the shape, size, and color of each poop today.</li>
 	</ul>
-	<p>Friends never see your symptoms, check-ins, or health messages. You can pause all sharing with one switch. Friends then see “Not sharing”, the same as for the level Nothing. You can also remove, block, or report a friend. The app does not tell them.</p>
+	<p>You can pause all sharing with one switch. Friends then see “Not sharing”, the same as for the level Nothing. You can also remove, block, or report a friend. The app does not tell them.</p>
 
 	<h2>Notifications</h2>
 	<p>Only the iPhone app shows notifications. When you log a new poop from the last hour, in the app or in the browser, friends who turned them on can get one right away. It says “You have an update from” and your display name. It does not mention poop.</p>
@@ -102,9 +104,10 @@ import { settings, has, date } from "../site.ts";
 		<li><strong>Apple</strong> provides Sign in with Apple, delivers the app, and delivers notifications. To deliver a notification, Apple gets its text, which includes your display name, and the token of your friend’s phone.</li>
 		<li><strong>Google</strong> signs you in, if you choose Google. Google then knows that you use {settings.APP_NAME}, and when you sign in with it. It gets nothing from your log.</li>
 		<li><strong>Our email service</strong> delivers the emails with codes, if you use an email and password. It gets your email address and the text of the email, with the code. It gets nothing from your log.</li>
-		<li><strong>Cloudflare</strong> hosts this website and the web app.{settings.TURNSTILE_SITE_KEY && <> If you use an email and password, it also checks that you are not a robot, before we send a code and each time you sign in with the password. This check (Cloudflare Turnstile) gets your IP address and technical details about your phone and its browser. It does not get your email address, your password, or anything from your log. Cloudflare also uses these details to get better at finding robots. Its <a href="https://www.cloudflare.com/turnstile-privacy-policy/">privacy notice for Turnstile</a> explains this. The iPhone app deletes any cookies of the check when it ends. In a browser, only you can delete what the check stores.</>}</li>
+		{host !== "Cloudflare" && <li><strong>{host}</strong> hosts this website and the web app.</li>}
+		{(host === "Cloudflare" || settings.TURNSTILE_SITE_KEY) && <li><strong>Cloudflare</strong>{host === "Cloudflare" && " hosts this website and the web app."}{settings.TURNSTILE_SITE_KEY && <> {host === "Cloudflare" ? "If you use an email and password, it also" : "has one job. If you use an email and password, it"} checks that you are not a robot, before we send a code and each time you sign in with the password. This check (Cloudflare Turnstile) gets your IP address and technical details about your phone and its browser. It does not get your email address, your password, or anything from your log. Cloudflare also uses these details to get better at finding robots. Its <a href="https://www.cloudflare.com/turnstile-privacy-policy/">privacy notice for Turnstile</a> explains this. The iPhone app deletes any cookies of the check when it ends. In a browser, only you can delete what the check stores.</>}</li>}
 	</ul>
-	<p>Supabase and Cloudflare receive your IP address when your device connects to them, and may keep it in technical logs. Supabase’s logs can also show your account ID, your email address, your iOS version or browser, what kind of request the app made, and when. These logs are kept for up to {settings.LOG_RETENTION}.</p>
+	<p>Supabase and {host} receive your IP address when your device connects to them, and may keep it in technical logs. Supabase’s logs can also show your account ID, your email address, your iOS version or browser, what kind of request the app made, and when. These logs are kept for up to {settings.LOG_RETENTION}.</p>
 	<p>If you allow it in your iPhone settings, Apple also sends app developers crash reports and usage statistics. We did not add any other code that collects these.</p>
 
 	<h2>This website</h2>
@@ -136,11 +139,11 @@ import { settings, has, date } from "../site.ts";
 	</ul>
 
 	<h2>Your choices</h2>
-	<p>You can edit your logs in the app, and export them from Settings as a spreadsheet file. The file has your whole log, including symptoms, and it is not encrypted. Be careful where you save it.</p>
-	<p>You can change your display name in Settings. For any other request about your data, <a href={`mailto:${settings.CONTACT_EMAIL}`}>email us</a>.</p>
+	<p>You can edit your logs in the app, and export them from Settings as a spreadsheet file. The file has your whole log, and it is not encrypted. Be careful where you save it.</p>
+	<p>You can change your display name in Settings. For any other request about your data, <a href={contact.href}>{contact.isPublic ? "contact us" : "email us"}</a>.</p>
 
 	<h2 id="age">Age</h2>
-	<p>{settings.APP_NAME} is for people aged 13 and over. From 13 to 17, you can log, see your patterns, and export your log. Accounts, friends, notifications, and messages from health sources are for people aged 18 and over.</p>
+	<p>{settings.APP_NAME} is for people aged 13 and over. From 13 to 17, you can log, see your patterns, and export your log{hasAccounts(settings) && " in the iPhone app, but not in the web app"}. Accounts, friends, and notifications are for people aged 18 and over.</p>
 	<p>The app asks how old you are once on each phone and in each browser. If a law where you live asks for it, your iPhone also tells the app your age range. The app keeps your age group, and what your iPhone said about your age, on your phone or in your browser. It sends us neither.</p>
 
 	<h2>Changes to this policy</h2>

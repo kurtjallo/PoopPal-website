@@ -41,13 +41,13 @@ export interface LogEntry {
 	readonly symptoms: readonly Symptom[];
 }
 
-export const inOrder = (chosen: Iterable<Symptom>): Symptom[] => {
+const inOrder = (chosen: Iterable<Symptom>): Symptom[] => {
 	const set = new Set(chosen);
 	return symptoms.filter((symptom) => set.has(symptom));
 };
 
-export const newEntry = (poop: Poop | null, occurredAt: number, timeZone: string, chosen: Iterable<Symptom> = []): LogEntry =>
-	({ id: crypto.randomUUID(), poop, occurredAt, localDay: dayOf(occurredAt, timeZone), symptoms: inOrder(chosen) });
+export const newEntry = (poop: Poop | null, occurredAt: number, timeZone: string): LogEntry =>
+	({ id: crypto.randomUUID(), poop, occurredAt, localDay: dayOf(occurredAt, timeZone), symptoms: [] });
 
 /** The ID breaks ties, so entries with the same time keep their order. */
 export const newestFirst = (a: LogEntry, b: LogEntry): number =>

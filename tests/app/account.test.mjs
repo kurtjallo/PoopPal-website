@@ -168,6 +168,16 @@ test("a login of a sign-in that another tab has not finished is left alone", asy
 	assert.equal(settings.hasUnfinishedSignIn, true);
 });
 
+test("a page that slept while another tab signed in does not end that login", async () => {
+	const server = new FakeServer();
+	const old = await browser(server, poop());
+	const other = await old.restart();
+	await signIn(other, "Alex");
+	await old.account.appOpened();
+	assert.equal(server.signedInUser(), other.account.owner);
+	assert.ok(other.account.owner);
+});
+
 test("opening the app does not drop a sign-in that starts at the same moment, as after Google's page", async () => {
 	const server = new FakeServer();
 	const { account } = await browser(server);

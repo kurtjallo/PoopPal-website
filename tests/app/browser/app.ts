@@ -42,6 +42,33 @@ export async function openApp(page: Page, site: string, age = "18 or over"): Pro
 	await tap(page, age);
 }
 
+/** A log from an older version, which needed no account. It ends on the page to sign up. */
+export async function logBeforeSignUp(page: Page, { shape = 4, size = "medium", color = "brown" } = {}): Promise<void> {
+	await expect(signUpPage(page)).toBeVisible();
+	await page.evaluate((poop) => new Promise<void>((done, fail) => {
+		const open = indexedDB.open("pooppal");
+		open.onsuccess = () => {
+			const work = open.result.transaction("entries", "readwrite");
+			const now = new Date();
+			const day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
+			work.objectStore("entries").put({ id: crypto.randomUUID(), kind: "poop", occurred_at: now.toISOString(), local_day: day, ...poop, color_cause: null, symptoms: [] });
+			work.oncomplete = () => { open.result.close(); done(); };
+			work.onerror = () => fail(work.error);
+		};
+	}), { shape, size, color });
+	await reload(page);
+	await expect(button(page, "Export your log")).toBeEnabled();
+}
+
+/** The app opens only after this page. */
+export const signUpPage = (page: Page) => page.getByRole("heading", { name: /^(Sign up to start|Welcome back!)$/ });
+
+/** After a sign-out that deletes the log here. It must be gone almost at once, because the tab can close. */
+export async function isErased(page: Page): Promise<void> {
+	await expect(signUpPage(page)).toBeVisible({ timeout: 3000 });
+	await expect.poll(() => kept(page.context()), { timeout: 3000 }).not.toContain("occurred_at");
+}
+
 /** The three questions, from the first one. */
 export async function answer(page: Page, shape: string, size: string, color: string): Promise<void> {
 	await tap(page, new RegExp(`^${shape}\\.`));

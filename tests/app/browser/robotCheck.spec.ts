@@ -1,6 +1,6 @@
 // The check for robots, with a fake Cloudflare and a fake server.
 import type { Page } from "@playwright/test";
-import { button, expect, heading, openApp, openTab, tap, test, top } from "./app.ts";
+import { button, expect, heading, openApp, tap, test, top } from "./app.ts";
 
 test.use({ siteName: "robotCheck" });
 
@@ -20,8 +20,7 @@ async function start(page: Page, site: string, turnstile: string): Promise<strin
 		return route.fulfill({ status: 200, headers, json: { id: "0d3d7a3e-0000-4000-8000-000000000000", email: "a@people.example" } });
 	});
 	await openApp(page, site);
-	await openTab(page, "Settings");
-	await tap(page, /^Back up your log/);
+	await tap(page, "Sign up");
 	await expect(top(page).getByText("A company called Cloudflare first checks that you are not a robot.")).toBeVisible();
 	await tap(page, "Continue with email");
 	await top(page).getByLabel("Email").fill("a@people.example");
@@ -62,8 +61,7 @@ test("a check that fails says so, and sends nothing", async ({ page, site }) => 
 
 test("a field keeps what someone types right after the page opens", async ({ page, site }) => {
 	await openApp(page, site);
-	await openTab(page, "Settings");
-	await tap(page, /^Back up your log/);
+	await tap(page, "Sign up");
 	// In one step, so nothing can happen between the tap and the first letter.
 	await button(page, "Continue with email").evaluate(async (element: HTMLElement) => {
 		element.click();

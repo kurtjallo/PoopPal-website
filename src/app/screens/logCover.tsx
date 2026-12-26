@@ -1,36 +1,30 @@
-// Logs a poop in three taps, or symptoms without a poop. It covers the whole screen. Every tab uses this,
-// so none can skip a health question. Mirrors the folder LogFlow of the iPhone app.
+// Logs a poop in three taps. It covers the whole screen. Mirrors the folder LogFlow of the iPhone app, without its symptoms and health messages.
 import { useRef, useState } from "preact/hooks";
-import { type LogRequest, loggedEveryPoopOn, useApp } from "../context.ts";
-import { answering } from "../health/facts.ts";
-import { type LogResult, logResult, resultNeedsAnAdult } from "../health/logResult.ts";
+import { type LogRequest, useApp } from "../context.ts";
 import {
-	type LogFlow, chooseShape, chooseSize, failed, goBack, previousStep, questionNumber, saved, startCheckIn, startEditing, startPoop, withColor, withSymptoms, withTime,
+	type LogFlow, chooseShape, chooseSize, failed, goBack, previousStep, questionNumber, saved, startEditing, startPoop, withColor, withTime,
 } from "../log/flow.ts";
 import { entryAllowsMascot, summaryOf } from "../log/words.ts";
 import { relativeTime } from "../model/dates.ts";
-import { dayOf, noon, timeAt, wallTime } from "../model/localDay.ts";
-import { type LogEntry, type StoolColor, type StoolShape, type StoolSize, type Symptom, colors, shapes, sizes, symptoms } from "../model/logEntry.ts";
-import { colorNames, shapeDescriptions, shapeNames, sizeNames, symptomNames } from "../model/names.ts";
+import { noon, timeAt, wallTime } from "../model/localDay.ts";
+import { type LogEntry, type StoolColor, type StoolShape, type StoolSize, colors, shapes, sizes } from "../model/logEntry.ts";
+import { colorNames, shapeDescriptions, shapeNames, sizeNames } from "../model/names.ts";
 import { Mascot, StoolArt } from "../ui/art.tsx";
 import { EntryTile } from "../ui/cards.tsx";
 import { CloseButton, Dialog, Sheet } from "../ui/dialog.tsx";
 import { useChanges, useFocus } from "../ui/hooks.ts";
 import { CheckMark, Icon } from "../ui/icons.tsx";
-import { CalmResult } from "./health.tsx";
 
 function start(request: LogRequest, timeZone: string): LogFlow {
 	if (request.kind === "edit") return startEditing(request.entry);
-	const at = request.day ? noon(request.day, timeZone) : null;
-	return request.kind === "poop" ? startPoop(at) : startCheckIn(at);
+	return startPoop(request.day ? noon(request.day, timeZone) : null);
 }
 
 export function LogCover({ request, onClose }: { request: LogRequest; onClose: () => void }) {
-	const app = useApp();
-	const { store, ageGroup, timeZone } = app;
+	const { store, timeZone } = useApp();
 	useChanges(store);
 	const [flow, setFlow] = useState(() => start(request, timeZone));
-	const [editor, setEditor] = useState<"time" | "symptoms" | null>(null);
+	const [isChangingTime, setChangingTime] = useState(false);
 	/** The log with every answer so far. `flow.entry` is older while a save is still running. */
 	const newest = useRef(flow.entry);
 	/** Changes are saved one after the other, so quick taps cannot overtake each other. */
@@ -46,7 +40,7 @@ export function LogCover({ request, onClose }: { request: LogRequest; onClose: (
 				// Asks the browser to keep the log when it needs space. Some browsers answer by themselves.
 				void navigator.storage?.persist?.();
 			} catch {
-				setEditor(null);
+				setChangingTime(false);
 				setFlow((flow) => failed(flow, entry));
 			}
 		});
@@ -64,19 +58,12 @@ export function LogCover({ request, onClose }: { request: LogRequest; onClose: (
 		isAnswered.current = false;
 	}
 
-	/** Null means that the app celebrates as usual. */
-	function followUp(entry: LogEntry): Extract<LogResult, { kind: "calm" }> | null {
-		const now = Date.now();
-		const result = logResult(entry, store.entries, now, timeZone, loggedEveryPoopOn(app, dayOf(now, timeZone)));
-		return result.kind === "calm" && (ageGroup === "adult" || resultNeedsAnAdult(result)) ? result : null;
-	}
-
 	const { step, entry } = flow;
 	const back = () => {
 		if (previousStep(flow) === null) onClose();
 		else setFlow(goBack);
 	};
-	const isCelebration = step === "done" && entry!.poop !== null && !followUp(entry!);
+	const isCelebration = step === "done" && entryAllowsMascot(entry!);
 	const number = questionNumber(flow);
 	const hasBack = previousStep(flow) !== null;
 
@@ -91,19 +78,10 @@ export function LogCover({ request, onClose }: { request: LogRequest; onClose: (
 				{step === "shape" && <ShapeQuestion selected={flow.shape} choose={(shape) => setFlow(chooseShape(flow, shape))} />}
 				{step === "size" && <SizeQuestion shape={flow.shape!} selected={flow.size} choose={(size) => setFlow(chooseSize(flow, size))} />}
 				{step === "color" && <ColorChoice shape={flow.shape!} selected={flow.color} choose={(color) => saveOnce(withColor({ ...flow, entry: newest.current }, color, Date.now(), timeZone))} />}
-				{step === "checkIn" && <CheckInQuestion saved={newest.current?.symptoms ?? []} isNew={!flow.savedEntry} save={(chosen) => saveOnce(withSymptoms({ ...flow, entry: newest.current }, chosen, Date.now(), timeZone))} />}
-				{step === "notSaved" && <NotSaved isRepeat={flow.failedSaves > 1} showsMascot={entryAllowsMascot(entry!) && !followUp(entry!)} retry={() => saveOnce(entry!)} />}
-				{step === "done" && (
-					<Done entry={entry!} isEditing={flow.isEditing} isCovered={editor !== null} result={followUp(entry!)} edit={edit} close={onClose}
-						changeTime={() => setEditor("time")} changeSymptoms={() => entry!.poop ? setEditor("symptoms") : setFlow(goBack)} />
-				)}
+				{step === "notSaved" && <NotSaved isRepeat={flow.failedSaves > 1} showsMascot={entryAllowsMascot(entry!)} retry={() => saveOnce(entry!)} />}
+				{step === "done" && <Done entry={entry!} isEditing={flow.isEditing} close={onClose} changeTime={() => setChangingTime(true)} />}
 			</div>
-			{editor === "time" && <TimeSheet entry={entry!} onClose={(time) => { setEditor(null); if (time !== null) void edit((entry) => withTime(entry, time, Date.now(), timeZone)); }} />}
-			{editor === "symptoms" && (
-				<Sheet title="Any symptoms?" onDismiss={() => setEditor(null)} bottom={<button type="button" class="btn main" onClick={() => setEditor(null)}>Done</button>}>
-					<SymptomChoices chosen={entry!.symptoms} onToggle={(symptom) => edit((entry) => ({ ...entry, symptoms: toggled(entry.symptoms, symptom) }))} />
-				</Sheet>
-			)}
+			{isChangingTime && <TimeSheet entry={entry!} onClose={(time) => { setChangingTime(false); if (time !== null) void edit((entry) => withTime(entry, time, Date.now(), timeZone)); }} />}
 		</Dialog>
 	);
 }
@@ -157,67 +135,21 @@ const ColorChoice = ({ shape, selected, choose }: { shape: StoolShape; selected:
 	</Question>
 );
 
-function CheckInQuestion({ saved, isNew, save }: {
-	saved: readonly Symptom[];
-	/** A saved check-in can lose its last symptom, so a mistake can be corrected. */
-	isNew: boolean;
-	save: (symptoms: readonly Symptom[]) => void;
-}) {
-	const [chosen, setChosen] = useState(saved);
-	return (
-		<>
-			<Question title="How do you feel?"><SymptomChoices chosen={chosen} onToggle={(symptom) => setChosen((chosen) => toggled(chosen, symptom))} /></Question>
-			<div class="bottom-bar"><button type="button" class="btn main" disabled={chosen.length === 0 && isNew} onClick={() => save(chosen)}>Save check-in</button></div>
-		</>
-	);
-}
-
-const toggled = (chosen: readonly Symptom[], symptom: Symptom): Symptom[] => symptoms.filter((other) => chosen.includes(other) !== (other === symptom));
-
-/** Two quick taps can come before the first one is drawn or saved, so a tap tells only which symptom it was. */
-function SymptomChoices({ chosen, onToggle }: { chosen: readonly Symptom[]; onToggle: (symptom: Symptom) => void }) {
-	return (
-		<div class="symptoms">
-			{symptoms.map((symptom) => {
-				const isChosen = chosen.includes(symptom);
-				return (
-					<button key={symptom} type="button" class="card button symptom" aria-pressed={isChosen} onClick={() => onToggle(symptom)}>
-						<span class="grow">{symptomNames[symptom]}</span>{isChosen ? <CheckMark /> : <span class="circle" />}
-					</button>
-				);
-			})}
-		</div>
-	);
-}
-
 // The last pages
 
-function Done({ entry, isEditing, isCovered, result, edit, close, changeTime, changeSymptoms }: {
-	entry: LogEntry;
-	isEditing: boolean;
-	isCovered: boolean;
-	result: Extract<LogResult, { kind: "calm" }> | null;
-	edit: (change: (entry: LogEntry) => LogEntry) => void;
-	close: () => void;
-	changeTime: () => void;
-	changeSymptoms: () => void;
-}) {
-	const { locale, timeZone, store, settings, account, openSignIn } = useApp();
-	const isCheckIn = entry.poop === null;
-	const title = isEditing ? "Changes saved" : isCheckIn ? "Saved" : "Logged!";
+function Done({ entry, isEditing, close, changeTime }: { entry: LogEntry; isEditing: boolean; close: () => void; changeTime: () => void }) {
+	const { locale, timeZone } = useApp();
+	const title = isEditing ? "Changes saved" : "Logged!";
 	const heading = useFocus<HTMLHeadingElement>();
-	const now = Date.now();
-	const time = relativeTime(entry.occurredAt, now, timeZone, locale);
+	const time = relativeTime(entry.occurredAt, Date.now(), timeZone, locale);
 	const summary = summaryOf(entry, locale);
-	const isParty = !result && !isCheckIn;
-	const isFirst = !isEditing && store.entries.length === 1 && !settings.knowsWhereLogIs;
-	const offersAccount = isFirst && !result && account?.phase === "signedOut" && !account.isBackupPaused;
+	// A red or black poop gets a calm page, because it is not always a reason to celebrate.
+	const isParty = entryAllowsMascot(entry);
 	return (
 		<div class={isParty ? "party" : "centered"}>
 			<div class="centered-content">
-				{result ? <CalmResult advice={result.advice} question={result.question} isCovered={isCovered} now={now} onAnswer={(answer) => edit((entry) => answering(entry, answer))} />
-					: isCheckIn ? <><CheckMark size={84} /><h1 class="large-title" ref={heading} tabIndex={-1}>{title}</h1></>
-					: <><h1 class="party-title" ref={heading} tabIndex={-1}>{title}</h1><Mascot mood="celebrating" /></>}
+				{isParty ? <><h1 class="party-title" ref={heading} tabIndex={-1}>{title}</h1><Mascot mood="celebrating" /></>
+					: <><CheckMark size={84} /><h1 class="large-title" ref={heading} tabIndex={-1}>{title}</h1></>}
 				{/* What you logged. A tap changes the time. */}
 				<button type="button" class="card button entry-row" aria-label={`${summary}. Time: ${time}. Changes the time`} onClick={changeTime}>
 					<EntryTile entry={entry} />
@@ -225,11 +157,7 @@ function Done({ entry, isEditing, isCovered, result, edit, close, changeTime, ch
 					<Icon name="pencil" />
 				</button>
 			</div>
-			<div class="buttons">
-				<button type="button" class="btn main" onClick={close}>Done</button>
-				<button type="button" class="btn quiet" onClick={changeSymptoms}>{entry.symptoms.length ? "Change symptoms" : "Add symptoms"}</button>
-				{offersAccount && <button type="button" class="btn quiet" onClick={() => { close(); openSignIn("Sign up"); }}>Sign up to back up your log</button>}
-			</div>
+			<div class="buttons"><button type="button" class="btn main" onClick={close}>Done</button></div>
 		</div>
 	);
 }

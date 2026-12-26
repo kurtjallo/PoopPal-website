@@ -33,13 +33,11 @@ function FriendCards({ friends }: { friends: Friends }) {
 	const now = useNow();
 	const [isInviting, setInviting] = useState(false);
 	const { list, loadedAt, refreshProblem } = friends;
-	const isSignedOut = !account!.owner;
 	const words = new FriendWords(now, loadedAt ?? now, timeZone, locale);
 	return (
 		<>
-			{(isSignedOut || list) && <button type="button" class="btn main" onClick={() => setInviting(true)}>Invite a friend</button>}
-			{isSignedOut ? <Line>You need an account to add friends.</Line>
-				: list && loadedAt ? <>
+			{list && <button type="button" class="btn main" onClick={() => setInviting(true)}>Invite a friend</button>}
+			{list && loadedAt ? <>
 					{account!.profile?.isSharingPaused && (
 						<div class="card selected paused"><IconTile name="pause" color="tile-teal" /><p class="supporting">Sharing is paused. You can change this in Settings.</p></div>
 					)}
@@ -122,7 +120,7 @@ function FriendDetails({ friend, friends }: { friend: Friend; friends: Friends }
 		});
 	};
 	const exampleTimes = levelExample("times", locale).replace(/^[^:]*: /, "").replace(", ", " and ");
-	const rule = `The examples are for a day with poops at ${exampleTimes}. Your symptoms are never shared.`;
+	const rule = `The examples are for a day with poops at ${exampleTimes}.`;
 	const changing = friends.levelChanges.get(friend.id);
 	return (
 		<>

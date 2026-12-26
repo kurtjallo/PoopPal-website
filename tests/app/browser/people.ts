@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Browser, type BrowserContext, type Page, test as base } from "@playwright/test";
 import { serveSite } from "../site.mjs";
-import { button, expect, heading, openApp, openTab, tap, top, watch } from "./app.ts";
+import { button, expect, heading, openApp, openTab, signUpPage, tap, top, watch } from "./app.ts";
 import { folderOf } from "./build.ts";
 
 const file = join(import.meta.dirname, "../../../.cache/stack.json");
@@ -88,8 +88,8 @@ export const test = base.extend<Fixtures>({
 test.skip(!stack, "Start tests/app/stack.sh first");
 
 export async function openSignIn(page: Page): Promise<void> {
-	await openTab(page, "Settings");
-	await tap(page, /^(Back up your log|Sign in again)/);
+	await expect(signUpPage(page)).toBeVisible();
+	await tap(page, /^(Sign up|Sign in again)$/);
 	await expect(heading(page, "Nothing is sent until you continue.")).toBeVisible();
 }
 

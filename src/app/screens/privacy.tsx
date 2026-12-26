@@ -22,11 +22,11 @@ export function PrivacyPoints({ title }: { title?: string }) {
 	];
 	return (
 		<CardGroup title={title}>
-			<Row title="Your log" detail="Every poop and check-in, with the time, shape, size, color and its cause, and symptoms. If you delete a log, only a random ID stays." />
+			<Row title="Your log" detail="Every poop, with the time, shape, size, and color. If you delete a log, only a random ID stays." />
 			<Row title="Your account" detail={account.filter(Boolean).join(" ")} />
 			<Row title="Friends and safety" detail="Your friends, what you share with each of them, whether sharing is paused, your invites, who you block, and reports by you or about you, with the reported name." />
 			<Row title="Notifications" detail="Which new poops your friends have not been told about yet, and when our server last handled a notification about you. Friends with the iPhone app can get notifications. Apple delivers them, and they show your name to your friends." />
-			<Row title="What friends see" detail="Your name, and only what you choose for each friend. Friends never see your symptoms." />
+			<Row title="What friends see" detail="Your name, and only what you choose for each friend." />
 			<Row title="Who else could see it" detail="A company called Supabase runs our server and stores all of this. The server is not locked with a key that only you have. Our team and Supabase could technically read your data." />
 			<Row title="Who helps you sign in" detail={helpers.filter(Boolean).join(" ")} />
 			<Row title="How to stop" detail="You can delete your account in Settings at any time. This deletes your data from the server, except reports about you, which can stay for up to a year. Backups and technical logs can stay for a limited time." />
@@ -36,12 +36,12 @@ export function PrivacyPoints({ title }: { title?: string }) {
 }
 
 export function Privacy() {
-	const { config, ageGroup } = useApp();
+	const { account } = useApp();
 	return (
 		<Page title="Privacy" color="blue" back="/settings">
 			<Mascot mood="privacy" />
-			<CardGroup title="In this browser"><TextRow>Your log stays in this browser. The app has no ads and no tracking.</TextRow></CardGroup>
-			{ageGroup === "adult" && config.server && <PrivacyPoints title="If you back up your log" />}
+			<CardGroup title="In this browser"><TextRow>{account ? "Your log is in this browser, and a copy is on our server." : "Your log stays in this browser."} The app has no ads and no tracking.</TextRow></CardGroup>
+			{account && <PrivacyPoints title="What our server stores" />}
 		</Page>
 	);
 }

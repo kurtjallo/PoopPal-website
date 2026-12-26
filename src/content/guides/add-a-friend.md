@@ -15,6 +15,6 @@ The link works once and expires after 48 hours. Anyone who has it can use it, so
 
 New friends start with **Times**. They see how many times you pooped today, and when. If there are none today, they see the time of your last poop.
 
-To change this, tap your friend on the **Friends** tab, and choose **Nothing**, **Yes or no**, **Times**, or **Times and details**. Friends never see your symptoms.
+To change this, tap your friend on the **Friends** tab, and choose **Nothing**, **Yes or no**, **Times**, or **Times and details**.
 
 If the link does not work, see [help with invites](/support/#invites).

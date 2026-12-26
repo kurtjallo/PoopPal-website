@@ -72,25 +72,39 @@ async function openInBrowser(name: string, engine: BrowserType): Promise<void> {
 	const see = (text: string | RegExp) => page.getByText(text).first().waitFor();
 	const log = /Smooth snake, medium, brown/;
 
-	const works = await step(`${name}: a log can be saved and read back`, async () => {
+	const needsAccount = hasEmail || hasGoogle;
+	/** What the app shows someone who comes back. This check creates no account, so it stops at the page to sign up. */
+	const seeStart = () => needsAccount ? page.getByRole("heading", { name: "Sign up to start" }).waitFor() : page.getByRole("button", { name: /Smooth snake, medium, brown/ }).waitFor();
+
+	const works = await step(`${name}: ${needsAccount ? "nobody gets in without an account" : "a log can be saved and read back"}`, async () => {
 		await page.goto(`${site}/app/`);
+		if (needsAccount) {
+			await tap("Under 18");
+			await see("PoopPal is for people who are 18 or over");
+			await tap("Go back");
+		}
 		await tap("18 or over");
-		await tap("Yes, log it!");
-		await tap(/^Smooth snake\./);
-		await tap("Medium");
-		await tap("Brown");
-		await see("Logged!");
-		await tap("Done");
+		if (!needsAccount) {
+			await tap("Yes, log it!");
+			await tap(/^Smooth snake\./);
+			await tap("Medium");
+			await tap("Brown");
+			await see("Logged!");
+			await tap("Done");
+		}
 		await page.goto("about:blank");
 		await page.goto(`${site}/app/`);
-		await page.getByRole("button", { name: log }).waitFor();
+		await seeStart();
+		must(!needsAccount || await page.getByRole("navigation", { name: "Tabs" }).count() === 0, "the app opens without an account");
 	});
 	// Nothing after this can work.
 	if (!works) return browser.close();
-	await step(`${name}: ${hasEmail || hasGoogle ? "an account is offered" : "no account is promised"}`, async () => {
-		await page.goto(`${site}/app/#/settings`);
-		if (!hasEmail && !hasGoogle) return see("Accounts are not available yet");
-		await tap(/^Back up your log/);
+	await step(`${name}: ${needsAccount ? "an account is offered" : "no account is promised"}`, async () => {
+		if (!needsAccount) {
+			await page.goto(`${site}/app/#/settings`);
+			return see("Accounts are not available yet");
+		}
+		await tap("Sign up");
 		if (hasGoogle) await page.getByRole("button", { name: "Continue with Google" }).waitFor();
 		if (!hasEmail) return;
 		await tap("Continue with email");
@@ -103,7 +117,7 @@ async function openInBrowser(name: string, engine: BrowserType): Promise<void> {
 		await context.setOffline(true);
 		page = await context.newPage();
 		await page.goto(`${site}/app/`);
-		await page.getByRole("button", { name: log }).waitFor();
+		await seeStart();
 	});
 	await browser.close();
 }
