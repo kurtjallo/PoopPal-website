@@ -33,8 +33,12 @@ export function Dialog({ kind, class: name = "", labelledBy, label, onDismiss, c
 	return (
 		<dialog
 			ref={dialog} class={`${kind} ${name}`} aria-label={label} aria-labelledby={labelledBy}
-			onCancel={(event) => { event.preventDefault(); onDismiss(); }}
-			// Some browsers close it after a second Escape, whatever the page says.
+			// Browsers close it at the second Escape in a row, whatever the page says. They tell it with both events, and it counts once.
+			onCancel={(event) => {
+				if (!event.cancelable) return;
+				event.preventDefault();
+				onDismiss();
+			}}
 			onClose={() => { if (dialog.current?.isConnected) { dialog.current.showModal(); onDismiss(); } }}
 			onClick={(event) => { if (event.target === dialog.current && kind !== "cover") onDismiss(); }}
 		>

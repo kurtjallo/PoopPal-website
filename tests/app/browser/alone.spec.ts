@@ -370,6 +370,25 @@ test("a log opens with the saved answers, also from a page that still shows the 
 	await expect(button(page, /^Mushy\./)).toHaveAttribute("aria-pressed", "true");
 });
 
+test("each Escape goes back one question, also twice in a row", async ({ page, site }) => {
+	await openApp(page, site);
+	await tap(page, "Yes, log it!");
+	await tap(page, /^Mushy\./);
+	await tap(page, "Large");
+	await expect(heading(page, "What color was it?")).toBeVisible();
+	// No look at the page in between: for the browser, that would be a sign that a person did something else.
+	for (let count = 0; count < 2; count++) {
+		await page.keyboard.press("Escape");
+		await page.waitForTimeout(300);
+	}
+	await expect(heading(page, "What did it look like?")).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(heading(page, "Did you poop today?")).toBeVisible();
+	// It still works for the next dialog.
+	await tap(page, "Yes, log it!");
+	await expect(heading(page, "What did it look like?")).toBeVisible();
+});
+
 test("a log that does not open says so, and deletes nothing", async ({ page, site }) => {
 	await openApp(page, site);
 	await logPoop(page);
