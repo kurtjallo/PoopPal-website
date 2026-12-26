@@ -15,7 +15,7 @@ export const fail = (problem) => { throw new ServerError(problem); };
 export const earlier = 1_798_804_800_000;
 export const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-const entry = (poop, { id = crypto.randomUUID(), at = earlier, symptoms = [] }) => ({ id, poop, occurredAt: at, localDay: dayOf(at, timeZone), symptoms });
+const entry = (poop, { id = crypto.randomUUID(), at = earlier, symptoms = [], isOnPeriod = false }) => ({ id, poop, occurredAt: at, localDay: dayOf(at, timeZone), symptoms, isOnPeriod });
 export const poop = ({ color = "brown", ...rest } = {}) => entry({ shape: 4, size: "medium", color, colorCause: null }, rest);
 export const checkIn = (symptoms = ["fever"], rest = {}) => entry(null, { symptoms, ...rest });
 

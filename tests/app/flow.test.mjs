@@ -21,7 +21,7 @@ test("three taps save one log at the current time", () => {
 	flow = chooseSize(flow, "medium");
 	assert.deepEqual([flow.step, questionNumber(flow), previousStep(flow)], ["color", 3, "size"]);
 	const entry = color(flow, "brown");
-	assert.deepEqual(entry, { id: entry.id, poop: { shape: 4, size: "medium", color: "brown", colorCause: null }, occurredAt: noon, localDay: "2026-12-31", symptoms: [] });
+	assert.deepEqual(entry, { id: entry.id, poop: { shape: 4, size: "medium", color: "brown", colorCause: null }, occurredAt: noon, localDay: "2026-12-31", symptoms: [], isOnPeriod: false });
 	flow = saved(flow, entry);
 	assert.deepEqual([flow.step, flow.entry, questionNumber(flow), previousStep(flow)], ["done", entry, null, "color"]);
 });

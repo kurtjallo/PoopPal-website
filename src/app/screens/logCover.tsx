@@ -79,7 +79,8 @@ export function LogCover({ request, onClose }: { request: LogRequest; onClose: (
 				{step === "size" && <SizeQuestion shape={flow.shape!} selected={flow.size} choose={(size) => setFlow(chooseSize(flow, size))} />}
 				{step === "color" && <ColorChoice shape={flow.shape!} selected={flow.color} choose={(color) => saveOnce(withColor({ ...flow, entry: newest.current }, color, Date.now(), timeZone))} />}
 				{step === "notSaved" && <NotSaved isRepeat={flow.failedSaves > 1} showsMascot={entryAllowsMascot(entry!)} retry={() => saveOnce(entry!)} />}
-				{step === "done" && <Done entry={entry!} isEditing={flow.isEditing} close={onClose} changeTime={() => setChangingTime(true)} />}
+				{step === "done" && <Done entry={entry!} isEditing={flow.isEditing} close={onClose} changeTime={() => setChangingTime(true)}
+					setOnPeriod={(isOnPeriod) => void edit((entry) => ({ ...entry, isOnPeriod }))} />}
 			</div>
 			{isChangingTime && <TimeSheet entry={entry!} onClose={(time) => { setChangingTime(false); if (time !== null) void edit((entry) => withTime(entry, time, Date.now(), timeZone)); }} />}
 		</Dialog>
@@ -137,7 +138,9 @@ const ColorChoice = ({ shape, selected, choose }: { shape: StoolShape; selected:
 
 // The last pages
 
-function Done({ entry, isEditing, close, changeTime }: { entry: LogEntry; isEditing: boolean; close: () => void; changeTime: () => void }) {
+function Done({ entry, isEditing, close, changeTime, setOnPeriod }: {
+	entry: LogEntry; isEditing: boolean; close: () => void; changeTime: () => void; setOnPeriod: (isOnPeriod: boolean) => void;
+}) {
 	const { locale, timeZone } = useApp();
 	const title = isEditing ? "Changes saved" : "Logged!";
 	const heading = useFocus<HTMLHeadingElement>();
@@ -148,7 +151,7 @@ function Done({ entry, isEditing, close, changeTime }: { entry: LogEntry; isEdit
 	return (
 		<div class={isParty ? "party" : "centered"}>
 			<div class="centered-content">
-				{isParty ? <><h1 class="party-title" ref={heading} tabIndex={-1}>{title}</h1><Mascot mood="celebrating" /></>
+				{isParty ? <><h1 class="party-title" ref={heading} tabIndex={-1}>{title}</h1><Mascot mood={entry.isOnPeriod ? "cozy" : "celebrating"} /></>
 					: <><CheckMark size={84} /><h1 class="large-title" ref={heading} tabIndex={-1}>{title}</h1></>}
 				{/* What you logged. A tap changes the time. */}
 				<button type="button" class="card button entry-row" aria-label={`${summary}. Time: ${time}. Changes the time`} onClick={changeTime}>
@@ -156,6 +159,10 @@ function Done({ entry, isEditing, close, changeTime }: { entry: LogEntry; isEdit
 					<span class="grow"><span class="line lines">{summary}</span><span class="line supporting">{time}</span></span>
 					<Icon name="pencil" />
 				</button>
+				<label class="card period-switch">
+					<span class="grow"><span class="line card-title">On my period</span><span class="line supporting">Friends never see this.</span></span>
+					<input type="checkbox" role="switch" class="switch" checked={entry.isOnPeriod} onChange={(event) => setOnPeriod(event.currentTarget.checked)} />
+				</label>
 			</div>
 			<div class="buttons"><button type="button" class="btn main" onClick={close}>Done</button></div>
 		</div>

@@ -32,6 +32,7 @@ const host = settings.HOST || "Cloudflare";
 	<p>Your phone holds your full log:</p>
 	<ul>
 		<li>The shape, size, color, date, and time of each poop</li>
+		<li>Whether you were on your period, if you turn that on for a log</li>
 	</ul>
 	<p>We do not ask about symptoms. If a log from an older version has them, or the cause of a color, they stay in that log and its copies.</p>
 	<p>The app keeps this log out of iCloud backup. Without an account, there is no other copy, unless you export one. If you lose the phone or delete the app, you lose the log.</p>
@@ -58,7 +59,7 @@ const host = settings.HOST || "Cloudflare";
 	<h2>What is stored on our server</h2>
 	<p>The server holds data about you only if you create an account. The app asks for your consent before you sign in, and sends nothing before that. The server then holds:</p>
 	<ul>
-		<li><strong>Your log:</strong> the shape, size, color, date, and time of each poop.</li>
+		<li><strong>Your log:</strong> the shape, size, color, date, and time of each poop, and whether you were on your period, if you turned that on.</li>
 		<li><strong>Deleted logs:</strong> only a random ID for each one, so that an old upload cannot bring the log back. We keep these IDs until you delete your account.</li>
 		<li><strong>Your sign-in:</strong> your email address, and which of these you use:
 			<ul>
@@ -91,6 +92,7 @@ const host = settings.HOST || "Cloudflare";
 		<li><strong>Times (the default):</strong> how many poops you logged today and the time of each. If there are none today, they see the time of your last one, which can be from before you became friends.</li>
 		<li><strong>Times and details:</strong> the above, plus the shape, size, and color of each poop today.</li>
 	</ul>
+	<p>No level shows a friend that you were on your period.</p>
 	<p>You can pause all sharing with one switch. Friends then see “Not sharing”, the same as for the level Nothing. You can also remove, block, or report a friend. The app does not tell them.</p>
 
 	<h2>Notifications</h2>

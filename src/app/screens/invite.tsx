@@ -15,7 +15,7 @@ const InvitePoints = ({ isSharingPaused }: { isSharingPaused: boolean }) => (
 	<CardGroup>
 		<Row title="What they see" detail={`How many times you pooped today, and the time of each. If there are none today, they see the time of your last poop.${isSharingPaused ? " Sharing is paused now, so this starts when you turn it on again." : ""}`} />
 		<Row title="What you see" detail="The same about them." />
-		<Row title="What stays private" detail="Shape, size, and color, unless you choose to share them." />
+		<Row title="What stays private" detail="Shape, size, and color, unless you choose to share them. Your period is never shared." />
 		<Row title="How to stop" detail="You can share less, pause, or remove a friend at any time." />
 	</CardGroup>
 );

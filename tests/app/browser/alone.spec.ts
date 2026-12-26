@@ -85,6 +85,62 @@ test("a red or black poop is saved on a calm page, without a question, advice, o
 	await expect(page.getByText(/symptom|emergency|health information/i)).toHaveCount(0);
 });
 
+test("the period switch changes the capybara, stays after a refresh, and does not make a red poop a party", async ({ page, site }) => {
+	await openApp(page, site);
+	await tap(page, "Yes, log it!");
+	await answer(page, "Mushy", "Small", "Brown");
+	const period = top(page).getByRole("switch", { name: /^On my period/ });
+	await expect(period).not.toBeChecked();
+	await expect(page.locator("dialog img")).toHaveAttribute("src", "/pictures/celebrating.webp");
+	await period.click();
+	await expect(period).toBeChecked();
+	await expect(page.locator("dialog img")).toHaveAttribute("src", "/pictures/cozy.webp");
+	await expect.poll(() => page.locator("dialog img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+	await tap(page, "Done");
+	await reload(page);
+	await tap(page, /Mushy, small, brown.*On my period/s);
+	// An edit keeps it.
+	await answer(page, "Liquid", "Small", "Red");
+	await expect(heading(page, "Changes saved")).toBeVisible();
+	await expect(period).toBeChecked();
+	await expect(page.locator("dialog img")).toHaveCount(0);
+	await period.click();
+	await expect(period).not.toBeChecked();
+	await tap(page, "Done");
+	await expect(button(page, /Liquid, small, red/)).toBeVisible();
+	await expect(page.getByText("On my period")).toHaveCount(0);
+});
+
+test("patterns compare period days with other days", async ({ page, site }) => {
+	await openApp(page, site);
+	await logPoop(page);
+	const patterns = async () => { await openTab(page, "Tracker"); await top(page).getByRole("link", { name: /patterns|usually|rhythm/i }).click(); };
+	await patterns();
+	await expect(heading(page, "Your patterns")).toBeVisible();
+	await expect(page.getByText("On your period")).toHaveCount(0);
+	// Period days 0 to 2 have two mushy poops, and days 5 to 8 have one smooth snake.
+	await page.evaluate(() => new Promise<void>((done, fail) => {
+		const open = indexedDB.open("pooppal");
+		open.onsuccess = () => {
+			const work = open.result.transaction("entries", "readwrite");
+			const entries = work.objectStore("entries");
+			entries.clear();
+			for (const [ago, count, shape, on_period] of [[0, 2, 6, true], [1, 2, 6, true], [2, 2, 6, true], [5, 1, 4, false], [6, 1, 4, false], [7, 1, 4, false], [8, 1, 4, false]] as const) {
+				for (let index = 0; index < count; index++) {
+					const time = new Date(Date.now() - ago * 86_400_000 - index);
+					const day = [time.getFullYear(), time.getMonth() + 1, time.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
+					entries.put({ id: crypto.randomUUID(), kind: "poop", occurred_at: time.toISOString(), local_day: day, shape, size: "medium", color: "brown", color_cause: null, symptoms: [], on_period });
+				}
+			}
+			work.oncomplete = () => { open.result.close(); done(); };
+			work.onerror = () => fail(work.error);
+		};
+	}));
+	await reload(page);
+	await expect(heading(page, "On your period")).toBeVisible();
+	await expect(top(page).locator(".comparison")).toContainText(/Period days2\.0 poops a day.*Mushy.*Other days1\.0 poops a day.*Smooth snake/);
+});
+
 test("a log with symptoms from an older version still opens, and keeps them after an edit", async ({ page, site, context }) => {
 	await page.clock.install({ time: new Date("2026-06-10T15:00:00-04:00") });
 	await openApp(page, site);

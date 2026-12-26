@@ -2,7 +2,7 @@
 import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
 import { useApp } from "../context.ts";
-import { type PatternsSummary, type Period, type Tally, headline, poopCount, poopsForRhythm, summarize } from "../log/patterns.ts";
+import { type DayGroup, type PatternsSummary, type Period, type PeriodComparison, type Tally, averageOf, headline, periodHint, poopCount, poopsForRhythm, summarize } from "../log/patterns.ts";
 import { shortDay } from "../model/dates.ts";
 import { colorNames, shapeNames, sizeNames } from "../model/names.ts";
 import { StoolArt } from "../ui/art.tsx";
@@ -19,6 +19,7 @@ export function Patterns() {
 		<Page title="Your patterns" color="yellow" back="/tracker">
 			{hasPoops ? <>
 				<Frequency summary={summary} />
+				{summary.period && <PeriodCard comparison={summary.period} />}
 				{/* Every poop has a shape, a size, and a color, so all three lists are empty together. */}
 				{summary.shapes.length > 0 && (
 					<section class="group common">
@@ -74,6 +75,27 @@ function Chart({ periods, title, lastDay }: { periods: readonly Period[]; title:
 				<tbody>{periods.map(({ firstDay, poops }) => <tr key={firstDay}><th scope="row">{shortDay(firstDay, locale)}</th><td>{poops === null ? "Before your first log" : poopCount(poops)}</td></tr>)}</tbody>
 			</table></div>
 		</figure>
+	);
+}
+
+/** Compares days on your period with your other days. It describes the log and says nothing about health. */
+function PeriodCard({ comparison }: { comparison: PeriodComparison }) {
+	const column = (title: string, group: DayGroup) => (
+		<section>
+			<h3 class="card-title">{title}</h3>
+			<p><span class="screen-title">{averageOf(group)}</span> <span class="line supporting">poops a day</span></p>
+			<StoolArt shape={group.commonShape} size="large" color="brown" />
+			<p><span class="only-spoken">Most common shape: </span>{shapeNames[group.commonShape]}</p>
+		</section>
+	);
+	return (
+		<section class="card padded">
+			<h2 class="heading">On your period</h2>
+			{comparison.kind === "needsMoreDays" ? <p>{periodHint(comparison.onPeriod, comparison.other)}</p> : <>
+				<div class="comparison">{column("Period days", comparison.onPeriod)}{column("Other days", comparison.other)}</div>
+				<p class="supporting">The average and the most common shape, from days with a poop in the last 90 days.</p>
+			</>}
+		</section>
 	);
 }
 

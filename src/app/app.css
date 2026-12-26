@@ -184,6 +184,7 @@ main{padding-bottom:var(--bar)}
 .entry-tile .stool{width:3.125rem}
 .entry-row{display:flex;align-items:center;gap:.875rem;padding:.75rem .875rem}
 .entry-row>.icon{color:var(--action)}
+.period-switch{display:flex;align-items:center;gap:.875rem;padding:.75rem 1rem;cursor:pointer}
 .supporting.line{font-size:.9375rem;font-weight:600;line-height:1.35}
 
 .group,.card.padded,.tallies,.age-question,.sheet form,.sheet-page,.question,.buttons,.size-list{grid-template-columns:minmax(0,1fr)}
@@ -231,6 +232,8 @@ main{padding-bottom:var(--bar)}
 .common{gap:.875rem}
 .tallies{display:grid;gap:1rem}
 .tallies li{display:flex;align-items:center;gap:1rem;font-variant-numeric:tabular-nums}
+.comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8rem,100%),1fr));gap:1rem}
+.comparison>section{display:grid;gap:.375rem;align-content:start;font-variant-numeric:tabular-nums}
 .empty{display:grid;justify-items:center;gap:.75rem;padding:4rem 1rem;text-align:center;color:var(--muted)}
 .empty .heading{color:var(--cocoa)}
 
