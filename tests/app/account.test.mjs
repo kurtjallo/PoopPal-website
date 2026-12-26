@@ -131,6 +131,16 @@ test("a login of a sign-in that another tab has not finished is left alone", asy
 	assert.equal(settings.hasUnfinishedSignIn, true);
 });
 
+test("opening the app does not drop a sign-in that starts at the same moment, as after Google's page", async () => {
+	const server = new FakeServer();
+	const { account } = await browser(server);
+	const opened = account.appOpened();
+	const signedIn = account.signIn(google("Alex"));
+	await Promise.all([opened, signedIn]);
+	assert.equal(account.question?.kind, "name");
+	assert.notEqual(server.user, null);
+});
+
 // Restore
 
 test("logs come back in a second browser, page by page, and nothing waits for upload", async () => {

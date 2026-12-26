@@ -82,10 +82,12 @@ export class Account extends Observable {
 
 	/** Call this each time the app comes to the front. */
 	async appOpened(): Promise<void> {
+		// This comes first. A sign-in can start during a wait, and nothing may wait between the checks below and the sign-out.
+		const isSigningInElsewhere = await this.#lock.isHeld();
 		// A sign-in can stop halfway. Such a login has no consent, so it must not be used.
 		const user = this.#server.signedInUser();
-		if (this.phase === "signedOut" && !this.#isChangingAccount && !this.#signingIn
-			&& user && (user !== this.store.owner || this.#settings.hasUnfinishedSignIn) && !await this.#lock.isHeld()) {
+		if (!isSigningInElsewhere && this.phase === "signedOut" && !this.#isChangingAccount && !this.#signingIn
+			&& user && (user !== this.store.owner || this.#settings.hasUnfinishedSignIn)) {
 			await this.#server.signOut();
 			// A new sign-in can start in the meantime.
 			if (!this.#isChangingAccount && !this.#signingIn) this.#settings.hasUnfinishedSignIn = false;
