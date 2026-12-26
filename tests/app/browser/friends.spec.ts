@@ -167,7 +167,10 @@ test("an invite waits for a sign-up with Google, works once, and leaves no code 
 	await bos.getByRole("link", { name: "Accept in the browser" }).click();
 	await expect(heading(bos, "Share with a friend?")).toBeVisible();
 	expect(bos.url()).toBe(`${site}/app/`);
-	await tap(bos, "Sign in");
+	// Most people with an invite are new here. Someone with an account finds the way in on the next page.
+	await tap(bos, "Sign up");
+	await expect(heading(bos, "Sign up")).toBeVisible();
+	await expect(button(bos, "I already have an account")).toBeVisible();
 	await tap(bos, "Continue with Google");
 	await saveName(bos, bo.name);
 	await tapOnPurpose(bos, "Add friend");

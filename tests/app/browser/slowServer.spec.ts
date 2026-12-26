@@ -2,7 +2,7 @@
 import type { Page } from "@playwright/test";
 import { serveSite } from "../site.mjs";
 import { gate, startSmallServer } from "../smallServer.mjs";
-import { test as base, button, expect, heading, kept, logPoop, openApp, openTab, tap, top } from "./app.ts";
+import { button, expect, heading, kept, logPoop, openApp, openTab, reload, tap, test as base, top } from "./app.ts";
 import { folderOf } from "./build.ts";
 
 type Server = Awaited<ReturnType<typeof startSmallServer>>;
@@ -174,7 +174,7 @@ test("the log opens while the code for the server is still on its way", async ({
 	await openApp(page, site);
 	await logPoop(page);
 	await page.route(/\/_astro\/supabase/, () => {});
-	await page.reload({ waitUntil: "commit" });
+	await reload(page, { waitUntil: "commit" });
 	await expect(heading(page, "1 time today!")).toBeVisible({ timeout: 5000 });
 	await expect(button(page, "Sign up")).toBeVisible();
 });

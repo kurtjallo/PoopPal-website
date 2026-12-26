@@ -10,6 +10,14 @@ import { onPurpose } from "../ui/clicks.ts";
 import { Alert, Sheet } from "../ui/dialog.tsx";
 import { useTask } from "../ui/hooks.ts";
 
+/** Most people who get here are new. The next page also has "I already have an account". */
+function SignUpButton() {
+	const { account, openSignIn } = useApp();
+	return account!.isBackupPaused
+		? <button type="button" class="btn main" onClick={() => openSignIn()}>Sign in again</button>
+		: <button type="button" class="btn main" onClick={() => openSignIn("Sign up")}>Sign up</button>;
+}
+
 /** What both people see after an invite. The screens for sending and accepting show the same words. */
 const InvitePoints = ({ isSharingPaused }: { isSharingPaused: boolean }) => (
 	<CardGroup>
@@ -22,7 +30,7 @@ const InvitePoints = ({ isSharingPaused }: { isSharingPaused: boolean }) => (
 
 /** Explains sharing, creates a link, and sends it. */
 export function InviteSheet({ friends, onClose }: { friends: Friends; onClose: () => void }) {
-	const { account, openSignIn } = useApp();
+	const { account } = useApp();
 	const [link, setLink] = useState<string | null>(null);
 	const [isCopied, setCopied] = useState(false);
 	const { isBusy, run, errorText, setErrorText, clearError } = useTask((error) => {
@@ -51,7 +59,7 @@ export function InviteSheet({ friends, onClose }: { friends: Friends; onClose: (
 		<Sheet title="Invite a friend" action={link ? "Done" : "Not now"} isBusy={isBusy} onDismiss={onClose} bottom={
 			!account!.owner ? <>
 				<p class="supporting center">You need an account to add a friend.</p>
-				<button type="button" class="btn main" onClick={() => openSignIn()}>Sign in</button>
+				<SignUpButton />
 			</> : link ? <>
 				<p class="supporting center" role="status">{isCopied ? "The link is copied. Paste it in a message to your friend." : "Your link is ready. Send it now, because the app cannot show it again."}</p>
 				<button type="button" class="btn main" onClick={() => send(link)}>{canShare ? "Send the link" : "Copy the link"}</button>
@@ -67,7 +75,7 @@ export function InviteSheet({ friends, onClose }: { friends: Friends; onClose: (
 
 /** Opens after an invite link. Nothing is accepted until the person agrees. */
 export function AcceptInviteSheet({ invite, onClose }: { invite: OpenedInvite; onClose: () => void }) {
-	const { account, friends, ageGroup, openSignIn } = useApp();
+	const { account, friends, ageGroup } = useApp();
 	/** The name of the new friend, or an empty text if you were friends already. */
 	const [friendName, setFriendName] = useState<string | null>(null);
 	const [hasFailed, setFailed] = useState(false);
@@ -105,7 +113,7 @@ export function AcceptInviteSheet({ invite, onClose }: { invite: OpenedInvite; o
 		<Sheet title="Share with a friend?" action="Not now" isBusy={isBusy} onDismiss={onClose} bottom={
 			account!.owner ? <button type="button" class="btn main" onClick={onPurpose(accept)}>Add friend</button> : <>
 				<p class="supporting center">You need an account to add a friend. After you sign in, you can still say no.</p>
-				<button type="button" class="btn main" onClick={() => openSignIn()}>Sign in</button>
+				<SignUpButton />
 			</>
 		}>
 			<p>Someone sent you an invite. Accept it only if you know who it is from.</p>
