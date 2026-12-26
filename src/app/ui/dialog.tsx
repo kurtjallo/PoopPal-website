@@ -1,6 +1,6 @@
 // Everything that opens on top of a page. The browser's own <dialog> keeps the focus inside and hides the rest from screen readers.
 import type { ComponentChildren } from "preact";
-import { useEffect, useId, useRef } from "preact/hooks";
+import { useId, useLayoutEffect, useRef } from "preact/hooks";
 import { useBackButton } from "./history.ts";
 import { Icon } from "./icons.tsx";
 
@@ -18,10 +18,12 @@ interface DialogProps {
 export function Dialog({ kind, class: name = "", labelledBy, label, onDismiss, children }: DialogProps) {
 	const dialog = useRef<HTMLDialogElement>(null);
 	useBackButton(onDismiss);
-	useEffect(() => {
+	useLayoutEffect(() => {
 		const element = dialog.current!;
 		const opener = document.activeElement;
 		element.showModal();
+		// The browser would choose the first button. A screen reader must start with the title.
+		element.querySelector<HTMLElement>("[tabindex='-1']")?.focus({ preventScroll: true });
 		return () => {
 			element.close();
 			if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
@@ -57,8 +59,8 @@ export function Sheet({ title, action, isBusy = false, isShort = false, onDismis
 }) {
 	const id = useId();
 	const heading = useRef<HTMLHeadingElement>(null);
-	// Each step of a sheet has its own title.
-	useEffect(() => heading.current?.focus(), [title]);
+	// Each step of a sheet has its own title. This happens before the step is visible, as in useFocus.
+	useLayoutEffect(() => heading.current?.focus(), [title]);
 	const dismiss = () => { if (!isBusy) onDismiss(); };
 	return (
 		<Dialog kind="sheet" class={isShort ? "short" : ""} labelledBy={title ? id : undefined} label={title ? undefined : action} onDismiss={dismiss}>

@@ -40,7 +40,9 @@ test("two people see at each level only what the other one chose", async ({ devi
 	}
 
 	// A pause looks the same as "Nothing".
-	await top(alexs).getByRole("button", { name: /^Times .* sees/ }).first().click();
+	const times = top(alexs).getByRole("button", { name: new RegExp(`^Times ${bo.name} sees`) });
+	await times.click();
+	await expect(times).toHaveAttribute("aria-pressed", "true");
 	await refresh(bos);
 	await expect(card(bos, alex)).toContainText("1×");
 	await openTab(alexs, "Settings");

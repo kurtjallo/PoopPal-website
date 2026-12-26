@@ -59,3 +59,19 @@ test("a check that fails says so, and sends nothing", async ({ page, site }) => 
 	await expect(button(page, "Create account")).toBeEnabled();
 	expect(tokens).toEqual([]);
 });
+
+test("a field keeps what someone types right after the page opens", async ({ page, site }) => {
+	await openApp(page, site);
+	await openTab(page, "Settings");
+	await tap(page, /^Back up your log/);
+	// In one step, so nothing can happen between the tap and the first letter.
+	await button(page, "Continue with email").evaluate(async (element: HTMLElement) => {
+		element.click();
+		await Promise.resolve();
+		let field: HTMLElement | null = null;
+		while (!(field = document.querySelector<HTMLElement>("input[type=email]"))) await new Promise((done) => setTimeout(done, 0));
+		field.focus();
+	});
+	await page.waitForTimeout(300);
+	await expect(top(page).getByLabel("Email")).toBeFocused();
+});

@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useReducer, useRef, useState } from "preact/hooks";
 import type { Observable } from "../observable.ts";
 
 /** Draws again after each change of `observable`. */
@@ -20,10 +20,13 @@ export function useNow(every = 60_000): number {
 	return Date.now();
 }
 
-/** Moves the focus to the title of a new screen, so a screen reader reads it. */
+/**
+ * Moves the focus to the title of a new screen, so a screen reader reads it.
+ * It happens before the screen is visible. Later, it could take the focus from a field that someone already types in.
+ */
 export function useFocus<Element extends HTMLElement>(...reasons: unknown[]) {
 	const element = useRef<Element>(null);
-	useEffect(() => element.current?.focus({ preventScroll: true }), reasons);
+	useLayoutEffect(() => element.current?.focus({ preventScroll: true }), reasons);
 	return element;
 }
 

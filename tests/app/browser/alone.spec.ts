@@ -10,6 +10,7 @@ test("a first log takes three taps, and survives a refresh", async ({ page, site
 	await tap(page, "18 or over");
 	await expect(heading(page, "Did you poop today?")).toBeVisible();
 	await tap(page, "Yes, log it!");
+	await expect(heading(page, "What did it look like?")).toBeFocused();
 	await expect(page.getByRole("progressbar", { name: "Question 1 of 3" })).toBeVisible();
 	await answer(page, "Smooth snake", "Medium", "Brown");
 	await expect(heading(page, "Logged!")).toBeFocused();
