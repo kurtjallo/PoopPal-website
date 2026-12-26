@@ -430,6 +430,16 @@ test("the Tracker keeps the chosen day while the person visits another tab", asy
 	await expect(button(page, "Today, Thursday, June 11")).toHaveAttribute("aria-pressed", "true");
 });
 
+test("a browser that saves no settings still opens the app, and the note about the log closes", async ({ page, site }) => {
+	await page.addInitScript(() => { Storage.prototype.setItem = () => { throw new DOMException("full", "QuotaExceededError"); }; });
+	await openApp(page, site);
+	await expect(heading(page, "Did you poop today?")).toBeVisible();
+	await logPoop(page);
+	await expect(heading(page, "Your log is only in this browser")).toBeVisible();
+	await tap(page, "OK");
+	await expect(heading(page, "Your log is only in this browser")).toBeHidden();
+});
+
 test("a log that does not open says so, and deletes nothing", async ({ page, site }) => {
 	await openApp(page, site);
 	await logPoop(page);

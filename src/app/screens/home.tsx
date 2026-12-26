@@ -145,7 +145,12 @@ function WhereLogGoes() {
 		);
 	}
 	// Once, after the first log without an account.
-	const close = () => { settings.knowsWhereLogIs = true; setKnown(true); };
+	const close = () => {
+		setKnown(true);
+		try {
+			settings.knowsWhereLogIs = true;
+		} catch { /* The browser saves nothing, so the note comes back the next time. */ }
+	};
 	return (
 		<section class="card padded sun">
 			<h2 class="card-title">Your log is only in this browser</h2>

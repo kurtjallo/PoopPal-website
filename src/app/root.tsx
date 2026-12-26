@@ -48,9 +48,11 @@ export function Root(parts: Parts) {
 	// It counts for one sign-in. If it stayed, "Sign in again" after a sign-out would sign the last person in without asking.
 	const [google, setGoogle] = useState(parts.google);
 	const change = (group: AgeGroup | null) => {
-		settings.ageGroup = group;
 		setAgeGroup(group);
-		announce();
+		try {
+			settings.ageGroup = group;
+			announce();
+		} catch { /* The browser saves nothing. The answer then counts until this page closes. */ }
 	};
 	useEffect(() => { if (ageGroup === "teen") void account?.signOut(false); }, [ageGroup]);
 	if (!ageGroup) return <AgeQuestion onAnswer={change} />;
