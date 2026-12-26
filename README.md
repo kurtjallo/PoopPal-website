@@ -9,6 +9,51 @@ npm test         # Checks the site, and compares it with the app
 npm run check    # Finds mistakes in the TypeScript
 ```
 
+## The web app
+
+The web app at `/app/` does the same as the iPhone app, for people who want to try it before it is in the App Store. The iPhone app is the specification: change it there first.
+
+| Path | Purpose |
+|---|---|
+| `src/app/model`, `health`, `log`, `friends`, `account` | The rules and the data, without anything from a page. Node can run them |
+| `src/app/storage` | The log in the browser (IndexedDB), and a few settings |
+| `src/app/screens`, `ui` | The screens, with [Preact](https://preactjs.com) |
+| `src/headers.ts` | The security headers of `/app/`. It may contact only the Supabase address |
+| `tests/app/parity` | The iPhone app's own answers, and the test that compares them |
+
+The log is in the browser. With an account, a copy is on the same server as the iPhone app. The web app has no Sign in with Apple and no notifications.
+
+### Turn on accounts
+
+Without a way to sign in, the web app has no accounts, backup, or friends, and it contacts no server. `settings.txt` explains the values. Do these steps on the Supabase project of the iPhone app first, with [its server guide](https://github.com/kurtjallo/PoopPal/blob/main/supabase/README.md):
+
+- **Email and password:** set up the emails with codes (SMTP). Then write `EMAIL_SIGN_IN = on`.
+- **Google:** in the Google Cloud console, create a client of the type **Web application**. Under **Authorized redirect URIs**, add `https://<domain>/app/`. Add its ID to the client IDs of the Google provider in Supabase, and put it in `GOOGLE_WEB_CLIENT_ID`.
+- **Check for robots:** if Turnstile is on in Supabase, put its site key in `TURNSTILE_SITE_KEY`.
+
+Also deploy the two server functions from the `main` branch of the app, because older ones do not answer a browser.
+
+### Test the web app
+
+`npm test` compares the rules, words, and colors with the iPhone app, and tests storage, accounts, and friends with a fake server. For the screens in Chromium and WebKit:
+
+```sh
+npx playwright install chromium webkit   # Once
+npm run test:browser
+```
+
+The tests with accounts and friends need a complete Supabase on your computer, with Docker and [Deno](https://deno.com). Start it in another window, and wait until it says that it is ready. Without it, those tests are skipped.
+
+```sh
+tests/app/stack.sh <folder of the PoopPal repository>
+```
+
+If the iPhone app changes a rule, a word, or a color, ask it for new answers. This needs a Mac with Xcode. Then `npm test` shows what the web app must change:
+
+```sh
+tests/app/parity/generate.sh <folder of the PoopPal repository>
+```
+
 ## Add a page
 
 Make a text file in `src/content/guides/`. For example, `my-page.md` becomes `/guides/my-page/`:
@@ -35,13 +80,14 @@ The page gets the design, a place in the list at `/guides/`, and a place in the 
 |---|---|
 | `src/content/guides/` | The guides, one text file for each page |
 | `src/pages/` | The other pages: home, support, privacy, invite, and "not found" |
+| `src/app/` | The web app. See above |
 | `src/layouts/Page.astro` | The header, the footer, and everything that all pages share |
 | `public/` | The styles, pictures, font, and security headers |
 | `settings.txt` | Every value that only the owner knows, such as the app name and the domain |
 | `publish.sh` | Builds, runs every check, asks you, and puts the site online |
-| `check.ts` | Compares a running site with `dist/`: pages, links, headers, and the Apple link file |
+| `check.ts` | Compares a running site with `dist/`: pages, links, and headers |
 
-`/i/` opens when someone taps an invite link and does not have the app. `/.well-known/apple-app-site-association` tells iPhones that the app opens `/i/` links.
+`/i/` opens when someone taps an invite link and does not have the app. It offers the web app and the iPhone app. `/.well-known/apple-app-site-association` tells iPhones that the app opens `/i/` links. It is there only if `APPLE_TEAM_ID` has a value.
 
 ## Publish
 
@@ -59,7 +105,7 @@ The page gets the design, a place in the list at `/guides/`, and a place in the 
 6. Run `./publish.sh`. It works on a private copy, so later edits cannot change what goes online. It shows the target, and it uploads only after you type the domain.
 7. The first time, the last check fails, because the domain is not connected yet. In the Cloudflare dashboard, open the Pages project and add the domain under **Custom domains**. Keep Web Analytics off. If the domain is on Cloudflare, also turn off **Email Address Obfuscation**, because it changes the pages.
 8. When the domain is active, run `npm run build && node check.ts https://<domain>`.
-9. Add `INVITE_DOMAIN = <domain>` to `Config/Local.xcconfig`, and build the app again. On a real iPhone, tap an invite link in Messages, once with the app installed and once without it.
+9. For the iPhone app, add `INVITE_DOMAIN = <domain>` to `Config/Local.xcconfig`, and build the app again. On a real iPhone, tap an invite link in Messages, once with the app installed and once without it.
 
 For every later change, run `./publish.sh` again. Apple can take a day to notice a change in its link file.
 
@@ -72,7 +118,7 @@ App Store review needs a live privacy policy and support page, so the site goes 
 - **The name:** change `APP_NAME` in `settings.txt`. The bundle ID and the link type `com.kurtjallo.pooppal` stay the same.
 - **The pictures:** replace these files in `public/`, and keep the same names. If a new picture has another shape, change its `width` and `height` in the page.
 	- `logo.svg` is next to the name on every page. `favicon.svg`, `favicon.ico`, and `apple-touch-icon.png` are the icons.
-	- `pictures/*.webp` are the capybaras. The home page uses all of them except `oops.webp`, which is on the 404 page. `friends.webp` is also on the invite page, `privacy.webp` on the privacy policy, and `hello.webp` on the support page.
+	- `pictures/*.webp` are the capybaras. The home page uses all of them except `oops.webp`, which is on the 404 page, and `waiting.webp` and `google.webp`, which only the web app uses. The web app uses the others too. `friends.webp` is also on the invite page, `privacy.webp` on the privacy policy, and `hello.webp` on the support page.
 	- `pictures/tiles-*.svg` are the bathroom walls. Their colors match `--sky`, `--mint`, and `--purple` in `style.css`.
 	- `link-preview.jpg` appears when someone shares a link. **It has the app name in it,** so replace it if the name changes.
 - **The look:** `public/style.css` starts with the colors, which come from the app. As in the app, the capybara never appears next to health advice.
@@ -88,9 +134,11 @@ Some tests compare the site with the app. They run only if this folder is direct
 
 A link looks like `https://<domain>/i/#<code>`. Browsers do not send the part after `#`, so the code never reaches the server or its logs. Do not move it into the path or after a `?`.
 
-The app opens an invite in two ways:
+The iPhone app opens an invite in two ways:
 
 - **The link itself,** through the Associated Domains entry `applinks:<domain>`.
 - **The button on `/i/`,** which opens `com.kurtjallo.pooppal://i/#<code>`. The button cannot use the `https` link, because Safari keeps links to the same site in the browser.
+
+**Accept in the browser** on that page opens `/app/#/invite/<code>`. The web app removes the code from the address at once.
 
 Another app could register the same link type and receive the code. The code works once and expires after 48 hours, and the app asks before it accepts an invite.

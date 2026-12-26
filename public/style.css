@@ -227,7 +227,7 @@ summary+p{margin-top:0}
 
 /* Invite and "page not found" */
 .choices{display:grid;justify-items:stretch}
-.choices .second{margin-top:.5rem}
+.choices .second{margin-top:.875rem}
 .invite .wall{padding-top:1rem;text-align:center}
 .invite h1{font-size:clamp(2.75rem,9vw,4.5rem)}
 .invite .wall>div{max-width:34rem;margin-inline:auto}
