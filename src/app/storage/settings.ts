@@ -1,7 +1,7 @@
 // A few small values that are not the log. They are in localStorage, and none of them is ever uploaded.
 import { parseID } from "../model/logEntry.ts";
 
-/** Someone from 13 to 17 gets the log, the calendar, and the patterns, all in this browser only. */
+/** Without accounts, someone from 13 to 17 gets the same log. If the app needs an account, it is only for adults. */
 export type AgeGroup = "teen" | "adult";
 export type LoginKind = "apple" | "google" | "email";
 

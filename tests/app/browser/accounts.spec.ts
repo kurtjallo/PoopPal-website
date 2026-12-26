@@ -5,7 +5,7 @@ import { Person, backedUp, fakeGoogle, openSignIn, saveName, signIn, signUp, sql
 
 test("sign up with an email and a code, and get the log back in a second browser", async ({ device }) => {
 	const [alex, page] = [new Person("Alex"), await device()];
-	await logBeforeSignUp(page, { shape: "Cracked log", size: "Large", color: "Green" });
+	await logBeforeSignUp(page, { shape: 3, size: "large", color: "green" });
 	await openSignIn(page);
 	await expect(top(page).getByText("The log in this browser will be added to your account.")).toBeVisible();
 	await tap(page, "Not now");
@@ -232,7 +232,6 @@ test("signing out keeps or deletes the log, and nobody else can take it", async 
 	await expect(button(page, "Sign up")).toBeHidden();
 	// The next person at this computer cannot see or take the log.
 	await expect(button(page, "Export your log")).toBeHidden();
-	await expect(button(page, "Change your age")).toBeHidden();
 	await expect(page.getByRole("navigation", { name: "Tabs" })).toBeHidden();
 
 	// Bo uses the same browser.
@@ -246,6 +245,7 @@ test("signing out keeps or deletes the log, and nobody else can take it", async 
 	await top(page).getByLabel("Code").fill(await bo.code());
 	await tap(page, "Confirm the code");
 	await expect(heading(page, "Not your log")).toBeVisible();
+	await expect(button(page, "Export your log")).toHaveCount(0);
 	await tap(page, "Not now");
 	await expect(heading(page, "Welcome back!")).toBeVisible();
 	expect(await kept(page.context())).toContain("occurred_at");
@@ -394,16 +394,20 @@ test("a name can change, hostile names are only text, and offensive ones are ref
 	expect(await sql(`select display_name from profiles where id in (select id from auth.users where email = '${alex.email}')`)).toBe(hostile);
 });
 
-test("a teen has no account, and a login from before is dropped", async ({ device }) => {
+test("someone under 18 cannot use the app, also with an answer or a login from before", async ({ device }) => {
 	const [alex, page] = [new Person("Alex"), await device()];
 	await signUp(page, alex);
 	const calls: string[] = [];
 	await page.evaluate(() => localStorage.setItem("pooppal.ageGroup", "teen"));
 	page.on("request", (request) => { if (request.url().startsWith(stack!.url)) calls.push(new URL(request.url()).pathname); });
 	await page.reload();
+	await expect(heading(page, "How old are you?")).toBeVisible();
+	await expect(button(page, "13 to 17")).toHaveCount(0);
+	await tap(page, "Under 18");
+	await expect(heading(page, "PoopPal is for people who are 18 or over")).toBeVisible();
 	await expect.poll(() => kept(page.context())).not.toContain("access_token");
-	await openTab(page, "Settings");
-	await expect(top(page).getByText("Your log", { exact: true })).toBeVisible();
-	await expect(button(page, "Delete account")).toBeHidden();
+	await page.reload();
+	await expect(heading(page, "How old are you?")).toBeVisible();
+	await expect(page.getByRole("navigation", { name: "Tabs" })).toHaveCount(0);
 	expect(calls.filter((path) => path !== "/auth/v1/logout")).toEqual([]);
 });

@@ -21,7 +21,7 @@ export interface App {
 	readonly config: Config;
 	readonly store: EntryStore;
 	readonly settings: Settings;
-	/** Null if there are no accounts, and for someone from 13 to 17. If there is one, the app opens only while someone is signed in. */
+	/** Null if there are no accounts. If there is one, the app opens only while someone is signed in. */
 	readonly account: Account | null;
 	readonly friends: Friends | null;
 	readonly ageGroup: AgeGroup;

@@ -13,7 +13,7 @@ import { hasAccounts } from "../settings.ts";
 		<li>In <strong>Settings</strong>, tap <strong>Delete account</strong>. You must be signed in.</li>
 		<li>If you want a copy of your log, tap <strong>Export your log</strong> on that screen.</li>
 		<li>Tap <strong>Delete account</strong> again, and confirm. If your account uses Apple, the iPhone app asks you to sign in with Apple, so that it can also cancel its Apple login. If the Apple sign-in does not finish, tap <strong>Delete account anyway</strong>.</li>
-		<li>Choose <strong>Delete the log on this phone</strong> (in the web app: <strong>Delete the log in this browser</strong>), or keep it. If you are 18 or over and keep it, the web app shows it again after you make a new account.</li>
+		<li>Choose <strong>Delete the log on this phone</strong> (in the web app: <strong>Delete the log in this browser</strong>), or keep it. If you keep it, the web app shows it again after you make a new account.</li>
 	</ol>
 	<p>If the app says that the Apple login may not be cancelled, remove it yourself. Open the iPhone’s Settings app, tap your name, tap <strong>Sign in with Apple</strong>, and choose {settings.APP_NAME}. Then tap <strong>Delete</strong>, and confirm.</p>
 	<p>If you used Google, the app can stay in the list of your Google Account. It has no access to your Google Account. To remove it, open <strong>myaccount.google.com/connections</strong>, choose {settings.APP_NAME}, and delete the connection.</p>
@@ -29,11 +29,11 @@ import { hasAccounts } from "../settings.ts";
 	<details>
 		<summary>Where is my log in the web app?</summary>
 		<p>With an account, it is in your browser, and a copy is on our server. Sign in on another device to see the same log.</p>
-		<p>Without an account, for example from 13 to 17, it is only in the browser where you made it. If you clear the data of the browser, you lose the log. Safari, and other browsers on an iPhone, can also delete it if you do not open the web app for 7 days.</p>
+		<p>Without an account, it is only in the browser where you made it. If you clear the data of the browser, you lose the log. Safari, and other browsers on an iPhone, can also delete it if you do not open the web app for 7 days.</p>
 	</details>
 	<details>
 		<summary>Does the web app work without a connection?</summary>
-		<p>Yes, after you opened it once with a connection. If you are 18 or over, you must also be signed in. You can then see your log and add to it. With an account, your browser sends the changes when you open the web app with a connection again. Signing in and friends need a connection.</p>
+		<p>Yes, after you opened it once with a connection. {hasAccounts(settings) && "You must also be signed in. "}You can then see your log and add to it. With an account, your browser sends the changes when you open the web app with a connection again. Signing in and friends need a connection.</p>
 	</details>
 	<details>
 		<summary>Can I put the web app on my Home Screen?</summary>
@@ -45,7 +45,7 @@ import { hasAccounts } from "../settings.ts";
 	<details>
 		<summary>Do I need an account?</summary>
 		{hasAccounts(settings)
-			? <p>Yes, if you are 18 or over. The web app asks you to sign up before you start. From 13 to 17, there is no account, and your log stays in your browser.</p>
+			? <p>Yes. The web app asks you to sign up before you start. Accounts are for people aged 18 and over.</p>
 			: <p>No. This version has no accounts, and your log stays in your browser.</p>}
 	</details>
 	<details>

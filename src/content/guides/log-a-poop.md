@@ -3,7 +3,7 @@ title: Log a poop
 description: How to log a poop, add one for an earlier day, and fix a mistake.
 order: 1
 ---
-1. Open the app. If you are 18 or over, sign up first, or sign in.
+1. Open the app, and sign up or sign in.
 2. On the **Home** tab, tap **Yes, log it!**
 3. Choose what it looked like, how big it was, and what color it was.
 4. The time is set to now. To change it, tap your log before you tap **Done**.

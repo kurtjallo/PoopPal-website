@@ -177,8 +177,10 @@ const needsAccount = hasAccounts(settings);
 		<div class="words">
 			<h2>{needsAccount ? "You start with an account" : "Your log is yours"}</h2>
 			<ul class="points">
-				{needsAccount && <li><h3>18 or over</h3><p>You sign up first. Your account keeps a backup of your log, and lets you add friends. The copy is on our server, and our team could technically read it.</p></li>}
-				<li><h3>{needsAccount ? "13 to 17" : "No account"}</h3><p>There is no account, so your log stays only in your browser. If you lose the device or clear the data of the browser, you lose the log.</p></li>
+				{needsAccount ? <>
+				<li><h3>Sign up first</h3><p>The web app opens after you sign up. Your account keeps a backup of your log, and lets you add friends.</p></li>
+				<li><h3>Who can read it</h3><p>Friends see only what you choose. The copy of your log is on our server, and our team could technically read it.</p></li>
+				</> : <li><h3>No account</h3><p>Your log stays only in your browser. If you lose the device or clear the data of the browser, you lose the log.</p></li>}
 				<li><h3>Always</h3><p>No ads, and no advertising or analytics kits from other companies. <a href="/privacy/">Read the privacy policy</a>.</p></li>
 			</ul>
 		</div>
@@ -198,7 +200,7 @@ const needsAccount = hasAccounts(settings);
 	</> : <>
 	<h2>Coming soon to iPhone</h2>
 	</>}
-	<p>For people aged 13 and over. Backup and friends are for people aged 18 and over.</p>
+	<p>{needsAccount ? "The web app is for people aged 18 and over." : "For people aged 13 and over. Backup and friends are for people aged 18 and over."}</p>
 	<img class="mascot" src="/pictures/celebrating.webp" alt="" width="640" height="817" loading="lazy">
 </section>
 </Page>

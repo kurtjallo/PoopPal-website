@@ -15,11 +15,11 @@ const host = settings.HOST || "Cloudflare";
 	<p>{settings.APP_NAME} is a poop tracker. You can use it as an iPhone app, or as a web app in your browser. What you log is health information, so this page says exactly where it goes.</p>
 	{!hasAccounts(settings) && <p class="note"><strong>This version has no accounts yet.</strong> Your log stays in your browser, and we do not get it. The parts of this policy about accounts, our server, friends, notifications, and the iPhone app do not apply yet.</p>}
 	<ul>
-		{hasAccounts(settings) && <li>If you are 18 or over, the web app needs an account. It sends nothing to us before you sign up.</li>}
+		{hasAccounts(settings) && <li>The web app needs an account, and it is for people aged 18 and over. It sends nothing to us before you sign up.</li>}
 		<li>Without an account, your log stays on your phone or in your browser, unless you export it.</li>
 		<li>With an account, a copy of your log is on our server. <strong>Our team could technically read it.</strong></li>
 		<li>Friends see your name and only the level you choose for them.</li>
-		<li>From 13 to 17, there is no account, so your log stays on your phone or in your browser, unless you export it. <a href="#age">More about age</a>.</li>
+		<li>From 13 to 17, there is no account, so your log stays on your phone{!hasAccounts(settings) && " or in your browser"}, unless you export it. <a href="#age">More about age</a>.</li>
 		<li>There are no ads, and no advertising or analytics kits from other companies.</li>
 		<li>You can delete your account in the app. <a href="#remains">A few things can remain</a>.</li>
 	</ul>
@@ -81,7 +81,7 @@ const host = settings.HOST || "Cloudflare";
 
 	<h2>Who can read server data</h2>
 	<p>Friends see only what you share with them, as described below. However, our team and Supabase could technically read the data on the server. It is not end-to-end encrypted, which would mean that only you could read it.</p>
-	<p>If you do not want this, do not create an account.{hasAccounts(settings) && " The web app then does not open for you if you are 18 or over."}</p>
+	<p>If you do not want this, do not create an account.{hasAccounts(settings) && " The web app then does not open."}</p>
 
 	<h2>What friends see</h2>
 	<p>All your friends see your display name. You choose one level for each friend:</p>
@@ -143,7 +143,7 @@ const host = settings.HOST || "Cloudflare";
 	<p>You can change your display name in Settings. For any other request about your data, <a href={contact.href}>{contact.isPublic ? "contact us" : "email us"}</a>.</p>
 
 	<h2 id="age">Age</h2>
-	<p>{settings.APP_NAME} is for people aged 13 and over. From 13 to 17, you can log, see your patterns, and export your log. Accounts, friends, and notifications are for people aged 18 and over.</p>
+	<p>{settings.APP_NAME} is for people aged 13 and over. From 13 to 17, you can log, see your patterns, and export your log{hasAccounts(settings) && " in the iPhone app, but not in the web app"}. Accounts, friends, and notifications are for people aged 18 and over.</p>
 	<p>The app asks how old you are once on each phone and in each browser. If a law where you live asks for it, your iPhone also tells the app your age range. The app keeps your age group, and what your iPhone said about your age, on your phone or in your browser. It sends us neither.</p>
 
 	<h2>Changes to this policy</h2>

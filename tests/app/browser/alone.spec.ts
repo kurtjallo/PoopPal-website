@@ -388,7 +388,7 @@ test("a log that does not open says so, and deletes nothing", async ({ page, sit
 	await openApp(page, site);
 	await logPoop(page);
 	await page.addInitScript(() => { if (!sessionStorage.getItem("works")) IDBFactory.prototype.open = () => { throw new DOMException("broken", "UnknownError"); }; });
-	await page.reload();
+	await reload(page);
 	await expect(heading(page, "Your log did not open")).toBeVisible();
 	await page.evaluate(() => sessionStorage.setItem("works", "true"));
 	await page.reload();

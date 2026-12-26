@@ -14,7 +14,7 @@ npm run smoke    # Tries the web app of a real website. See "Publish"
 
 The web app at `/app/` does the same as the iPhone app, for people who want to try it before it is in the App Store. The iPhone app is the specification: change it there first.
 
-Two things are different on purpose. The web app has no symptoms, no health messages, and no questions about a color. It is only a log. And someone who is 18 or over must sign up before the app opens, if there is a way to sign in. From 13 to 17 there is no account, and the log stays in the browser. Logs with symptoms from the iPhone app or from an older version still open, and an edit keeps the symptoms.
+Two things are different on purpose. The web app has no symptoms, no health messages, and no questions about a color. It is only a log. And if there is a way to sign in, everyone must sign up before the app opens. Accounts are for adults, so nobody under 18 can use the web app then. Logs with symptoms from the iPhone app or from an older version still open, and an edit keeps the symptoms.
 
 | Path | Purpose |
 |---|---|
@@ -38,7 +38,7 @@ Also deploy the two server functions from the `main` branch of the app, because 
 
 ### Without a connection
 
-After one visit, the web app opens without a connection, and the log works for everyone who is signed in or has no account. Accounts and friends say that there is no connection. The build writes a small script, `/app/sw.js` (a service worker). The browser keeps it, and it answers for the pages in `/app/` with the files of one build: the page, the scripts, the styles, the fonts, the pictures, and the manifest. It leaves everything else alone, also our server, Google, and Cloudflare, and it stores nothing about a person. The security policy names this one script on the `DOMAIN` from `settings.txt`, so the address `<project>.pages.dev` has no offline version.
+After one visit, the web app opens without a connection, and the log works for everyone who is signed in. Accounts and friends say that there is no connection. The build writes a small script, `/app/sw.js` (a service worker). The browser keeps it, and it answers for the pages in `/app/` with the files of one build: the page, the scripts, the styles, the fonts, the pictures, and the manifest. It leaves everything else alone, also our server, Google, and Cloudflare, and it stores nothing about a person. The security policy names this one script on the `DOMAIN` from `settings.txt`, so the address `<project>.pages.dev` has no offline version.
 
 A new release arrives like this:
 
@@ -107,7 +107,7 @@ The page gets the design, a place in the list at `/guides/`, and a place in the 
 | `publish.sh` | Builds, runs every check, asks you, and puts the site online on Cloudflare |
 | `vercel.ts` | Prepares the finished site for Vercel |
 | `check.ts` | Compares a running site with `dist/`: pages, links, and headers |
-| `smoke.ts` | Tries the web app of a real website in two browsers, without an account |
+| `smoke.ts` | Tries the web app of a real website in two browsers, up to the page to sign up |
 
 `/i/` opens when someone taps an invite link and does not have the app. It offers the web app and the iPhone app. `/.well-known/apple-app-site-association` tells iPhones that the app opens `/i/` links, and that the app can save and fill in the password for this site. It is there only if `APPLE_TEAM_ID` has a value.
 

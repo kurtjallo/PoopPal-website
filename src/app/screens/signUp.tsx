@@ -1,5 +1,5 @@
-// What an adult sees until they are signed in. The app needs an account, so nothing else opens before that.
-// Only the web app has this page. Someone from 13 to 17 never sees it, because accounts are for adults.
+// What everyone sees until they are signed in. The app needs an account, so nothing else opens before that.
+// Only the web app has this page.
 import { useApp } from "../context.ts";
 import { Mascot } from "../ui/art.tsx";
 import { CardGroup } from "../ui/cards.tsx";
@@ -8,7 +8,7 @@ import { doctorReminder } from "../words.ts";
 import { ExportButton } from "./export.tsx";
 
 export function SignUpPage() {
-	const { account, store, openSignIn, askAgeAgain } = useApp();
+	const { account, store, openSignIn } = useApp();
 	const { isBackupPaused, lastLogin, accountDisappeared } = account!;
 	const wasHere = isBackupPaused || lastLogin !== null;
 	const heading = useFocus<HTMLHeadingElement>();
@@ -25,7 +25,6 @@ export function SignUpPage() {
 				{/* Not after a sign-out, because the next person at this computer could open the log of the last one. */}
 				{store.entries.length > 0 && !isBackupPaused && <CardGroup note="The log in this browser joins your account when you sign in."><ExportButton /></CardGroup>}
 				<p class="supporting center"><a class="action" href="/privacy/" target="_blank" rel="noopener">Privacy policy</a> · <a class="action" href="/support/" target="_blank" rel="noopener">Support</a></p>
-				{!isBackupPaused && <button type="button" class="btn quiet action" onClick={askAgeAgain}>Change your age</button>}
 				<p class="supporting center">{doctorReminder}</p>
 			</div>
 		</main>

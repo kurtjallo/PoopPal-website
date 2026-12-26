@@ -47,7 +47,7 @@ const onlyOnTheWeb = {
 	"The web app needs an account": [
 		"Sign up", "Sign up to start", "The log in this browser stays, but you need a new account to open it here again. You can delete it in the next step.",
 		"You are signed out. Sign in again, and then change your name.", "Welcome back!", "Sign in to open your log.", "Your account keeps a backup of your log, and lets you add friends.",
-		"The log in this browser joins your account when you sign in.", "Change your age", "What our server stores", "Your log is in this browser, and a copy is on our server.", "Your log stays in this browser.",
+		"The log in this browser joins your account when you sign in.", "PoopPal is for people who are 18 or over", "What our server stores", "Your log is in this browser, and a copy is on our server.", "Your log stays in this browser.",
 	],
 	"The server ends these links since the web app came, and the iPhone app does not say it yet": [
 		"is not told. To be friends again, one of you needs a new invite. Your other open invite links stop working.",

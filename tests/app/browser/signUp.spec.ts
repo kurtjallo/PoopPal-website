@@ -1,6 +1,6 @@
-// Someone who is 18 or over cannot use the app without an account. Nothing here needs a server.
+// Nobody can use the app without an account. Nothing here needs a server.
 import type { Page } from "@playwright/test";
-import { answer, button, expect, heading, kept, logBeforeSignUp, openApp, tap, test, top } from "./app.ts";
+import { button, expect, heading, kept, logBeforeSignUp, openApp, tap, test, top } from "./app.ts";
 
 test.use({ siteName: "robotCheck" });
 
@@ -32,6 +32,10 @@ test("the consent comes first, and closing it leads back to the page to sign up"
 	await expect(heading(page, "Sign up to start")).toBeVisible();
 	await tap(page, "I already have an account");
 	await expect(heading(page, "Sign in")).toBeVisible();
+	await tap(page, "Continue with email");
+	await expect(heading(page, "Sign in")).toBeVisible();
+	await expect(button(page, "Forgot password")).toBeVisible();
+	await tap(page, "Back");
 	await page.keyboard.press("Escape");
 	await expect(heading(page, "Sign up to start")).toBeVisible();
 	await expect(tabs(page)).toHaveCount(0);
@@ -46,15 +50,20 @@ test("a log from before waits for the account, and can be exported", async ({ pa
 	expect(await kept(context)).toContain("occurred_at");
 });
 
-test("someone from 13 to 17 gets the log at once, and is never asked for an account", async ({ page, site }) => {
-	await openApp(page, site, "13 to 17");
-	await expect(tabs(page).getByRole("link")).toHaveText(["Home", "Tracker", "Settings"]);
-	await tap(page, "Yes, log it!");
-	await answer(page, "Smooth snake", "Medium", "Brown");
-	await expect(heading(page, "Logged!")).toBeVisible();
-	await tap(page, "Done");
-	await expect(heading(page, "1 time today!")).toBeVisible();
-	await expect(page.getByRole("button", { name: /^Sign (up|in)/ })).toHaveCount(0);
+test("nobody under 18 gets in, also after an answer from an older version", async ({ page, site }) => {
+	await openApp(page, site, "Under 18");
+	await expect(heading(page, "PoopPal is for people who are 18 or over")).toBeFocused();
+	await expect(tabs(page)).toHaveCount(0);
+	await page.evaluate(() => localStorage.setItem("pooppal.ageGroup", "teen"));
+	for (const route of ["/", "/tracker", "/settings"]) {
+		await page.goto(`${site}/app/#${route}`);
+		await page.reload();
+		await expect(heading(page, "How old are you?")).toBeVisible();
+		await expect(page.getByRole("button")).toHaveText(["18 or over", "Under 18"]);
+		await expect(tabs(page)).toHaveCount(0);
+	}
+	await tap(page, "18 or over");
+	await expect(heading(page, "Sign up to start")).toBeVisible();
 });
 
 test("the page to sign up fits on every screen, also with text at 200%", async ({ page, site }) => {

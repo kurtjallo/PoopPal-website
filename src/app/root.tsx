@@ -43,10 +43,12 @@ export interface Parts {
 
 const tabNames: Record<Tab, string> = { home: "Home", tracker: "Tracker", friends: "Friends", settings: "Settings" };
 
-/** Shows the app only to someone who is 13 or over. */
+/** Shows the app only to someone who is 13 or over, and only to adults if it needs an account. */
 export function Root(parts: Parts) {
 	const { settings, account, announce } = parts;
-	const [ageGroup, setAgeGroup] = useState(settings.ageGroup);
+	const needsAccount = account !== null;
+	// An older version let someone from 13 to 17 in without an account.
+	const [ageGroup, setAgeGroup] = useState(needsAccount && settings.ageGroup === "teen" ? null : settings.ageGroup);
 	// It counts for one sign-in. If it stayed, "Sign in again" after a sign-out would sign the last person in without asking.
 	const [google, setGoogle] = useState(parts.google);
 	const change = (group: AgeGroup | null) => {
@@ -56,16 +58,13 @@ export function Root(parts: Parts) {
 			announce();
 		} catch { /* The browser saves nothing. The answer then counts until this page closes. */ }
 	};
-	useEffect(() => { if (ageGroup === "teen") void account?.signOut(false); }, [ageGroup]);
-	if (!ageGroup) return <AgeQuestion onAnswer={change} />;
+	if (!ageGroup) return <AgeQuestion needsAccount={needsAccount} onAnswer={change} onTooYoung={() => void account?.signOut(false)} />;
 	return <Tabs key={ageGroup} {...parts} google={google} forgetGoogle={() => setGoogle(null)} ageGroup={ageGroup} askAgeAgain={() => change(null)} />;
 }
 
-function Tabs({ config, store, settings, invite: openedInvite, google, forgetGoogle, ageGroup, askAgeAgain, ...server }: Parts & {
+function Tabs({ config, store, settings, invite: openedInvite, google, forgetGoogle, ageGroup, askAgeAgain, account, friends }: Parts & {
 	ageGroup: AgeGroup; forgetGoogle: () => void; askAgeAgain: () => void;
 }) {
-	// Friends, accounts, and backup are for adults.
-	const [account, friends] = ageGroup === "adult" ? [server.account, server.friends] : [null, null];
 	const [logRequest, setLogRequest] = useState<LogRequest | null>(null);
 	const [invite, setInvite] = useState(openedInvite);
 	const [signInTitle, setSignInTitle] = useState<SignInTitle | null>(account && google ? "Sign up" : null);
@@ -112,7 +111,7 @@ function Tabs({ config, store, settings, invite: openedInvite, google, forgetGoo
 	);
 }
 
-/** Keeps the backup and the friends up to date. It does nothing at all for someone from 13 to 17. */
+/** Keeps the backup and the friends up to date. */
 function useServerWork(store: EntryStore, account: Account | null, friends: Friends | null): void {
 	useEffect(() => {
 		if (!account || !friends) return;
