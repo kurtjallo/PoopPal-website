@@ -1,6 +1,7 @@
 // The log in one browser, without any server.
 import { readFileSync } from "node:fs";
-import { answer, button, expect, heading, kept, logPoop, openApp, openTab, tap, test, top } from "./app.ts";
+import type { Page } from "@playwright/test";
+import { answer, button, expect, heading, kept, logPoop, openApp, openTab, reload, tap, test, top } from "./app.ts";
 
 test.use({ siteName: "alone" });
 
@@ -265,6 +266,108 @@ test("a log that does not save keeps the answers, and works at the next try", as
 	await tap(page, "Try again");
 	await expect(heading(page, "Logged!")).toBeVisible();
 	await expect(button(page, /Mushy, large, brown/)).toBeVisible();
+});
+
+/** Each save then takes this long, one after the other. The last value counts for all later ones. */
+const slowSaves = (page: Page, delays: number[]) => page.evaluate((delays) => {
+	const { set } = Object.getOwnPropertyDescriptor(IDBTransaction.prototype, "oncomplete")!;
+	Object.defineProperty(IDBTransaction.prototype, "oncomplete", {
+		set(this: IDBTransaction, run: (event: Event) => void) {
+			const delay = this.mode === "readwrite" ? (delays.length > 1 ? delays.shift() : delays[0]) : 0;
+			set!.call(this, (event: Event) => setTimeout(() => run(event), delay));
+		},
+	});
+}, delays);
+
+/** Taps without a look at the screen in between, as a quick thumb does. */
+const quickly = (page: Page, names: string[], pause = 0) => page.evaluate(async ({ names, pause }) => {
+	for (const name of names) {
+		[...document.querySelectorAll<HTMLElement>("dialog button")].findLast((element) => element.textContent!.trim().startsWith(name))!.click();
+		if (pause) await new Promise((done) => setTimeout(done, pause));
+	}
+}, { names, pause });
+
+test("quick taps on symptoms are all saved, and shown, also while saving is slow", async ({ page, site }) => {
+	const allFour = /Smooth snake, medium, brown Straining, fever, vomiting,? and mild pain/;
+	await openApp(page, site);
+	await tap(page, "Yes, log it!");
+	await answer(page, "Smooth snake", "Medium", "Brown");
+	await tap(page, "Add symptoms");
+	await expect(heading(page, "Any symptoms?")).toBeVisible();
+	await slowSaves(page, [250]);
+	await quickly(page, ["Straining", "Fever", "Vomiting", "Mild pain"], 140);
+	await tap(page, "Done");
+	await expect(button(page, allFour)).toBeVisible();
+	await reload(page);
+	await expect(button(page, allFour)).toBeVisible();
+});
+
+test("two taps on symptoms before the first one is drawn both count", async ({ page, site }) => {
+	await openApp(page, site);
+	await tap(page, "Yes, log it!");
+	await answer(page, "Smooth snake", "Medium", "Brown");
+	await tap(page, "Add symptoms");
+	await expect(heading(page, "Any symptoms?")).toBeVisible();
+	await quickly(page, ["Straining", "Fever"]);
+	await tap(page, "Done");
+	await expect(button(page, /Smooth snake, medium, brown Straining and fever/)).toBeVisible();
+	await tap(page, "Done");
+	await tap(page, "Log symptoms only");
+	await quickly(page, ["Straining", "Fever"]);
+	await expect(button(page, "Straining")).toHaveAttribute("aria-pressed", "true");
+	await expect(button(page, "Fever")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("saves wait for each other, so a slow first one does not bring an old log back on the screen", async ({ page, site }) => {
+	await openApp(page, site);
+	await tap(page, "Yes, log it!");
+	await answer(page, "Smooth snake", "Medium", "Brown");
+	await tap(page, "Add symptoms");
+	await expect(heading(page, "Any symptoms?")).toBeVisible();
+	await slowSaves(page, [600, 0]);
+	await quickly(page, ["Straining", "Fever"], 50);
+	await tap(page, "Done");
+	await page.waitForTimeout(1000);
+	await expect(button(page, /Smooth snake, medium, brown Straining and fever/)).toBeVisible();
+});
+
+test("the answer about a red poop stays when a symptom follows quickly", async ({ page, site }) => {
+	await openApp(page, site);
+	await tap(page, "Yes, log it!");
+	await answer(page, "Smooth snake", "Medium", "Red");
+	await expect(button(page, /^I don't know/)).toBeVisible();
+	await slowSaves(page, [800]);
+	await quickly(page, ["I don't know", "Add symptoms"]);
+	await expect(heading(page, "Any symptoms?")).toBeVisible();
+	await quickly(page, ["Fever"]);
+	await page.waitForTimeout(2000);
+	await tap(page, "Done");
+	// The answer counts as a sign of blood, so the question must not come back.
+	await expect(heading(page, "What could the red color be?")).toBeHidden();
+	await expect(heading(page, "Important health information")).toBeVisible();
+	await expect(button(page, /Smooth snake, medium, red Fever/)).toBeVisible();
+	await reload(page);
+	await expect(heading(page, "What could the red color be?")).toBeHidden();
+	await expect(heading(page, "Important health information")).toBeVisible();
+});
+
+test("a log opens with the saved answers, also from a page that still shows the old ones", async ({ page, site }) => {
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await openApp(page, site);
+	await logPoop(page, { shape: "Pebbles" });
+	await tap(page, /Pebbles/);
+	await answer(page, "Mushy", "Large", "Green");
+	await expect(heading(page, "Changes saved")).toBeVisible();
+	// For a moment, Home still shows the log from before.
+	const shown = await page.evaluate(async () => {
+		[...document.querySelectorAll<HTMLElement>("dialog button")].find((element) => element.textContent === "Done")!.click();
+		while (document.querySelector("dialog")) await new Promise((done) => setTimeout(done, 5));
+		const card = document.querySelector<HTMLElement>("main .actions > .card.button")!;
+		card.click();
+		return card.textContent;
+	});
+	expect(shown).toMatch(/Pebbles/);
+	await expect(button(page, /^Mushy\./)).toHaveAttribute("aria-pressed", "true");
 });
 
 test("a log that does not open says so, and deletes nothing", async ({ page, site }) => {

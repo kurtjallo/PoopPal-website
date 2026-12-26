@@ -31,11 +31,14 @@ export function LogCover({ request, onClose }: { request: LogRequest; onClose: (
 	useChanges(store);
 	const [flow, setFlow] = useState(() => start(request, timeZone));
 	const [editor, setEditor] = useState<"time" | "symptoms" | null>(null);
+	/** The log with every answer so far. `flow.entry` is older while a save is still running. */
+	const newest = useRef(flow.entry);
 	/** Changes are saved one after the other, so quick taps cannot overtake each other. */
 	const saving = useRef<Promise<void>>(Promise.resolve());
 	const isAnswered = useRef(false);
 
 	function save(entry: LogEntry): Promise<void> {
+		newest.current = entry;
 		saving.current = saving.current.then(async () => {
 			try {
 				await store.save(entry);
@@ -49,6 +52,9 @@ export function LogCover({ request, onClose }: { request: LogRequest; onClose: (
 		});
 		return saving.current;
 	}
+
+	/** Changes one part of the saved log, and keeps what an earlier tap changed. */
+	const edit = (change: (entry: LogEntry) => LogEntry) => save(change(newest.current!));
 
 	/** For the last answer. A second quick tap must not make a second log. */
 	async function saveOnce(entry: LogEntry): Promise<void> {
@@ -84,18 +90,18 @@ export function LogCover({ request, onClose }: { request: LogRequest; onClose: (
 			<div class="cover-page" key={step}>
 				{step === "shape" && <ShapeQuestion selected={flow.shape} choose={(shape) => setFlow(chooseShape(flow, shape))} />}
 				{step === "size" && <SizeQuestion shape={flow.shape!} selected={flow.size} choose={(size) => setFlow(chooseSize(flow, size))} />}
-				{step === "color" && <ColorChoice shape={flow.shape!} selected={flow.color} choose={(color) => saveOnce(withColor(flow, color, Date.now(), timeZone))} />}
-				{step === "checkIn" && <CheckInQuestion saved={entry?.symptoms ?? []} isNew={!flow.savedEntry} save={(chosen) => saveOnce(withSymptoms(flow, chosen, Date.now(), timeZone))} />}
+				{step === "color" && <ColorChoice shape={flow.shape!} selected={flow.color} choose={(color) => saveOnce(withColor({ ...flow, entry: newest.current }, color, Date.now(), timeZone))} />}
+				{step === "checkIn" && <CheckInQuestion saved={newest.current?.symptoms ?? []} isNew={!flow.savedEntry} save={(chosen) => saveOnce(withSymptoms({ ...flow, entry: newest.current }, chosen, Date.now(), timeZone))} />}
 				{step === "notSaved" && <NotSaved isRepeat={flow.failedSaves > 1} showsMascot={entryAllowsMascot(entry!) && !followUp(entry!)} retry={() => saveOnce(entry!)} />}
 				{step === "done" && (
-					<Done entry={entry!} isEditing={flow.isEditing} isCovered={editor !== null} result={followUp(entry!)} save={save} close={onClose}
+					<Done entry={entry!} isEditing={flow.isEditing} isCovered={editor !== null} result={followUp(entry!)} edit={edit} close={onClose}
 						changeTime={() => setEditor("time")} changeSymptoms={() => entry!.poop ? setEditor("symptoms") : setFlow(goBack)} />
 				)}
 			</div>
-			{editor === "time" && <TimeSheet entry={entry!} onClose={(changed) => { setEditor(null); if (changed) void save(changed); }} />}
+			{editor === "time" && <TimeSheet entry={entry!} onClose={(time) => { setEditor(null); if (time !== null) void edit((entry) => withTime(entry, time, Date.now(), timeZone)); }} />}
 			{editor === "symptoms" && (
 				<Sheet title="Any symptoms?" onDismiss={() => setEditor(null)} bottom={<button type="button" class="btn main" onClick={() => setEditor(null)}>Done</button>}>
-					<SymptomChoices chosen={entry!.symptoms} onChange={(chosen) => save({ ...entry!, symptoms: chosen })} />
+					<SymptomChoices chosen={entry!.symptoms} onToggle={(symptom) => edit((entry) => ({ ...entry, symptoms: toggled(entry.symptoms, symptom) }))} />
 				</Sheet>
 			)}
 		</Dialog>
@@ -160,28 +166,22 @@ function CheckInQuestion({ saved, isNew, save }: {
 	const [chosen, setChosen] = useState(saved);
 	return (
 		<>
-			<Question title="How do you feel?"><SymptomChoices chosen={chosen} onChange={setChosen} /></Question>
+			<Question title="How do you feel?"><SymptomChoices chosen={chosen} onToggle={(symptom) => setChosen((chosen) => toggled(chosen, symptom))} /></Question>
 			<div class="bottom-bar"><button type="button" class="btn main" disabled={chosen.length === 0 && isNew} onClick={() => save(chosen)}>Save check-in</button></div>
 		</>
 	);
 }
 
-function SymptomChoices({ chosen, onChange }: { chosen: readonly Symptom[]; onChange: (symptoms: Symptom[]) => void }) {
-	// Two quick taps can come before the first one is drawn.
-	const latest = useRef(chosen);
-	latest.current = chosen;
-	const toggle = (symptom: Symptom) => {
-		const isChosen = latest.current.includes(symptom);
-		const next = symptoms.filter((other) => other === symptom ? !isChosen : latest.current.includes(other));
-		latest.current = next;
-		onChange(next);
-	};
+const toggled = (chosen: readonly Symptom[], symptom: Symptom): Symptom[] => symptoms.filter((other) => chosen.includes(other) !== (other === symptom));
+
+/** Two quick taps can come before the first one is drawn or saved, so a tap tells only which symptom it was. */
+function SymptomChoices({ chosen, onToggle }: { chosen: readonly Symptom[]; onToggle: (symptom: Symptom) => void }) {
 	return (
 		<div class="symptoms">
 			{symptoms.map((symptom) => {
 				const isChosen = chosen.includes(symptom);
 				return (
-					<button key={symptom} type="button" class="card button symptom" aria-pressed={isChosen} onClick={() => toggle(symptom)}>
+					<button key={symptom} type="button" class="card button symptom" aria-pressed={isChosen} onClick={() => onToggle(symptom)}>
 						<span class="grow">{symptomNames[symptom]}</span>{isChosen ? <CheckMark /> : <span class="circle" />}
 					</button>
 				);
@@ -192,12 +192,12 @@ function SymptomChoices({ chosen, onChange }: { chosen: readonly Symptom[]; onCh
 
 // The last pages
 
-function Done({ entry, isEditing, isCovered, result, save, close, changeTime, changeSymptoms }: {
+function Done({ entry, isEditing, isCovered, result, edit, close, changeTime, changeSymptoms }: {
 	entry: LogEntry;
 	isEditing: boolean;
 	isCovered: boolean;
 	result: Extract<LogResult, { kind: "calm" }> | null;
-	save: (entry: LogEntry) => void;
+	edit: (change: (entry: LogEntry) => LogEntry) => void;
 	close: () => void;
 	changeTime: () => void;
 	changeSymptoms: () => void;
@@ -215,7 +215,7 @@ function Done({ entry, isEditing, isCovered, result, save, close, changeTime, ch
 	return (
 		<div class={isParty ? "party" : "centered"}>
 			<div class="centered-content">
-				{result ? <CalmResult advice={result.advice} question={result.question} isCovered={isCovered} now={now} onAnswer={(answer) => save(answering(entry, answer))} />
+				{result ? <CalmResult advice={result.advice} question={result.question} isCovered={isCovered} now={now} onAnswer={(answer) => edit((entry) => answering(entry, answer))} />
 					: isCheckIn ? <><CheckMark size={84} /><h1 class="large-title" ref={heading} tabIndex={-1}>{title}</h1></>
 					: <><h1 class="party-title" ref={heading} tabIndex={-1}>{title}</h1><Mascot mood="celebrating" /></>}
 				{/* What you logged. A tap changes the time. */}
@@ -249,7 +249,7 @@ function NotSaved({ isRepeat, showsMascot, retry }: { isRepeat: boolean; showsMa
 }
 
 /** Closing it in any way keeps the time that it shows. */
-function TimeSheet({ entry, onClose }: { entry: LogEntry; onClose: (changed: LogEntry | null) => void }) {
+function TimeSheet({ entry, onClose }: { entry: LogEntry; onClose: (time: number | null) => void }) {
 	const { timeZone } = useApp();
 	const now = Date.now();
 	const text = (time: number) => new Date(wallTime(time, timeZone)).toISOString().slice(0, 16);
@@ -259,7 +259,7 @@ function TimeSheet({ entry, onClose }: { entry: LogEntry; onClose: (changed: Log
 		const wall = Date.parse(`${typed}Z`);
 		// A half-typed year is a real year, long ago.
 		const isUsable = typed !== shown && wall >= Date.UTC(1900);
-		onClose(isUsable ? withTime(entry, timeAt(wall, timeZone), now, timeZone) : null);
+		onClose(isUsable ? timeAt(wall, timeZone) : null);
 	};
 	return (
 		<Sheet title="When was it?" isShort onDismiss={close} bottom={<button type="button" class="btn main" onClick={close}>Done</button>}>
