@@ -44,6 +44,15 @@ export class Person {
 		Number(await sql(`select count(*) from ${table} where ${column} in (select id from auth.users where email = '${this.email}')`));
 }
 
+/** The server asks for a token of Cloudflare's check for robots. This script gives a new one each time, and nobody sees a box. */
+async function fakeRobotCheck(context: BrowserContext): Promise<void> {
+	await context.exposeFunction("robotToken", () => ask(`${stack!.google}/robot-token`, {}));
+	await context.route("https://challenges.cloudflare.com/**", (route) => route.fulfill({
+		contentType: "text/javascript",
+		body: `window.turnstile = { remove() {}, render(element, options) { robotToken().then(options.callback); return "id"; } };`,
+	}));
+}
+
 /** One browser of one person, with its own log and login. */
 export type Device = { page: Page; context: BrowserContext; problems: string[] };
 
@@ -64,6 +73,7 @@ export const test = base.extend<Fixtures>({
 		const open: { context: BrowserContext; problems: string[] }[] = [];
 		await use(async (options) => {
 			const context = await browser.newContext({ ...contextOptions, ...options });
+			await fakeRobotCheck(context);
 			const page = await context.newPage();
 			open.push({ context, problems: watch(page) });
 			await openApp(page, site);

@@ -1,8 +1,8 @@
 #!/bin/sh
 # Starts a complete Supabase on this computer for the browser tests, and keeps it open until Ctrl+C.
 # Needs Docker, Deno, and Node.js. Run: tests/app/stack.sh <folder of the PoopPal repository>
-# The app's own script does the work. It uses the real database, login service, and functions. Only Google and Apple are fake,
-# and every email stays here. Nothing here can reach the real project.
+# The app's own script does the work. It uses the real database, login service, and functions. Only Google, Apple, and
+# Cloudflare are fake, and every email stays here. Nothing here can reach the real project.
 set -eu
 here=$(cd "$(dirname "$0")/../.." && pwd)
 work=$(mktemp -d)
@@ -13,7 +13,11 @@ cp -R "$1/supabase" "$1/PoopPal" "$work"
 cd "$work"
 
 # The tests sign up many people from one address in a few minutes.
-sed -i.old -e 's/^email_sent = .*/email_sent = 1000/' -e 's/^token_verifications = .*/token_verifications = 1000\nsign_in_sign_ups = 1000\ntoken_refresh = 1000/' supabase/config.toml
+for limit in email_sent sign_in_sign_ups token_verifications; do
+	grep -q "^$limit = " supabase/config.toml
+	sed -i.old -e "s/^$limit = .*/$limit = 1000/" supabase/config.toml
+done
+sed -i.old -e 's/^\[auth\.rate_limit\]$/&\ntoken_refresh = 1000/' supabase/config.toml
 # A browser asks Google for an ID token alone. Google then leaves out the claim that ties it to an access token.
 sed -i.old -e 's/otherKey = false, age = 0 }/otherKey = false, age = 0, alone = false }/' \
 	-e 's/at_hash: encode(hash.slice(0, 16)),/...(alone ? {} : { at_hash: encode(hash.slice(0, 16)) }),/' supabase/tests/local/fake-apple.js

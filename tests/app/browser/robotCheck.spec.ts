@@ -1,4 +1,4 @@
-// The check for robots, with a fake Cloudflare and a fake server. The local Supabase does not ask for it yet.
+// The check for robots, with a fake Cloudflare and a fake server.
 import type { Page } from "@playwright/test";
 import { button, expect, heading, openApp, openTab, tap, test, top } from "./app.ts";
 
