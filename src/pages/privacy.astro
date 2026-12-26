@@ -14,6 +14,7 @@ import { settings, has, date } from "../site.ts";
 		<li>Without an account, your log stays on your phone, unless you export it.</li>
 		<li>With an account, a copy of your log is on our server. <strong>Our team could technically read it.</strong></li>
 		<li>Friends see your name and only the level you choose for them. They never see your symptoms.</li>
+		<li>From 13 to 17, there is no account, so your log stays on your phone, unless you export it. <a href="#age">More about age</a>.</li>
 		<li>There are no ads, and no advertising or analytics kits from other companies.</li>
 		<li>You can delete your account in the app. <a href="#remains">A few things can remain</a>.</li>
 	</ul>
@@ -36,7 +37,7 @@ import { settings, has, date } from "../site.ts";
 	<ul>
 		<li><strong>Your account ID and login,</strong> if you have an account. The login includes your email address. It is in the iPhone’s protected storage for passwords (the Keychain).</li>
 		<li><strong>The names of people you block,</strong> so that you can recognize them in the list. Our server sends the app only their IDs. The app keeps these names out of iCloud backup. If you unblock someone, their name goes away the next time you open the list.</li>
-		<li><strong>A few settings:</strong> that you confirmed you are 18 or over, whether your last sign-in used Apple, Google, or email, and your choice about notifications with this phone’s notification token. If you ask to delete your account, also your account ID, until our server confirms the deletion. These settings can be part of your iCloud backup.</li>
+		<li><strong>A few settings:</strong> your age group (13 to 17, or 18 or over), whether your last sign-in used Apple, Google, or email, and your choice about notifications with this phone’s notification token. If you ask to delete your account, also your account ID, until our server confirms the deletion. These settings can be part of your iCloud backup.</li>
 		<li><strong>The last day you tapped “Not yet”.</strong> The app keeps it with your log, out of iCloud backup.</li>
 	</ul>
 
@@ -126,8 +127,9 @@ import { settings, has, date } from "../site.ts";
 	<p>You can edit your logs in the app, and export them from Settings as a spreadsheet file. The file has your whole log, including symptoms, and it is not encrypted. Be careful where you save it.</p>
 	<p>You can change your display name in Settings. For any other request about your data, <a href={`mailto:${settings.CONTACT_EMAIL}`}>email us</a>.</p>
 
-	<h2>Age</h2>
-	<p>{settings.APP_NAME} is for people aged 18 and over. The app asks you to confirm this once on each phone. The answer is not sent to us.</p>
+	<h2 id="age">Age</h2>
+	<p>{settings.APP_NAME} is for people aged 13 and over. From 13 to 17, you can log, see your patterns, and export your log. Accounts, friends, notifications, and messages from health sources are for people aged 18 and over.</p>
+	<p>The app asks how old you are once on each phone. If a law where you live asks for it, your iPhone also tells the app your age range. The app keeps only your age group, on your phone. It is not sent to us.</p>
 
 	<h2>Changes to this policy</h2>
 	<p>If we change this policy, we will update this page and the date at the top.</p>
