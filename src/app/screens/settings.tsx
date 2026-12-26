@@ -55,7 +55,7 @@ function AccountCard() {
 	const note = account.accountDisappeared ? `Your account was deleted. ${onlyInThisBrowser}`
 		: account.isBackupPaused ? "You are signed out. New logs stay in this browser until you sign in again."
 		: onlyInThisBrowser;
-	return <button type="button" class="card button account-card" onClick={openSignIn}>{words(account.isBackupPaused ? "Sign in again" : "Back up your log", note)}<Chevron /></button>;
+	return <button type="button" class="card button account-card" onClick={() => openSignIn()}>{words(account.isBackupPaused ? "Sign in again" : "Back up your log", note)}<Chevron /></button>;
 }
 
 function backupTitle({ backup }: Account): string {

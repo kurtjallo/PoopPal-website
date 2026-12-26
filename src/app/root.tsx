@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "preact/hooks";
 import type { Account } from "./account/account.ts";
 import type { GoogleAnswer } from "./account/google.ts";
 import type { Config } from "./config.ts";
-import { type App, AppContext, type LogRequest } from "./context.ts";
+import { type App, AppContext, type LogRequest, type SignInTitle } from "./context.ts";
 import type { Friends } from "./friends/friends.ts";
 import type { OpenedInvite } from "./friends/invite.ts";
 import { currentLocale } from "./locale.ts";
@@ -64,7 +64,7 @@ function Tabs({ config, store, settings, invite: openedInvite, google, forgetGoo
 	const [account, friends] = ageGroup === "adult" ? [server.account, server.friends] : [null, null];
 	const [logRequest, setLogRequest] = useState<LogRequest | null>(null);
 	const [invite, setInvite] = useState(openedInvite);
-	const [isSigningIn, setSigningIn] = useState(account !== null && google !== null);
+	const [signInTitle, setSignInTitle] = useState<SignInTitle | null>(account && google ? "Backup" : null);
 	const [loggedEveryPoop, setLoggedEveryPoop] = useState<App["loggedEveryPoop"]>(null);
 	const locale = useMemo(() => currentLocale(), []);
 	useChanges(store);
@@ -81,7 +81,7 @@ function Tabs({ config, store, settings, invite: openedInvite, google, forgetGoo
 			const entry = request.kind === "edit" ? store.entries.find(({ id }) => id === request.entry.id) : null;
 			setLogRequest(entry ? { kind: "edit", entry } : request.kind === "edit" ? null : request);
 		},
-		openSignIn: () => setSigningIn(true),
+		openSignIn: (title = "Backup") => setSignInTitle(title),
 	};
 	const tabs = (Object.keys(tabNames) as Tab[]).filter((tab) => tab !== "friends" || ageGroup === "adult");
 	const { tab, page } = usePage(tabs, app);
@@ -96,7 +96,7 @@ function Tabs({ config, store, settings, invite: openedInvite, google, forgetGoo
 			{logRequest && <LogCover request={logRequest} onClose={() => setLogRequest(null)} />}
 			{/* An open log comes first, so the invite waits. */}
 			{invite && !logRequest && <AcceptInviteSheet invite={invite} onClose={() => setInvite(null)} />}
-			{isSigningIn && account && <SignInSheet account={account} google={google} inviteCode={invite?.kind === "code" ? invite.code : null} onClose={() => { setSigningIn(false); forgetGoogle(); }} />}
+			{signInTitle && account && <SignInSheet title={signInTitle} account={account} google={google} inviteCode={invite?.kind === "code" ? invite.code : null} onClose={() => { setSignInTitle(null); forgetGoogle(); }} />}
 		</AppContext.Provider>
 	);
 }

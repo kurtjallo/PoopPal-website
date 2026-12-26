@@ -138,7 +138,9 @@ function WhereLogGoes() {
 		return account && (
 			<div class="sign-up">
 				<p class="supporting center">Back up your log and add friends.</p>
-				<button type="button" class="btn outline" onClick={openSignIn}>{account.isBackupPaused ? "Sign in again" : "Sign up"}</button>
+				{account.isBackupPaused
+					? <button type="button" class="btn outline" onClick={() => openSignIn()}>Sign in again</button>
+					: <button type="button" class="btn outline" onClick={() => openSignIn("Sign up")}>Sign up</button>}
 			</div>
 		);
 	}
@@ -152,7 +154,7 @@ function WhereLogGoes() {
 				{mayBeForgotten() && " This browser can also delete it if you do not open PoopPal for 7 days."}
 			</p>
 			<div class="pair">
-				{account && <button type="button" class="btn quiet action" onClick={() => { close(); openSignIn(); }}>Sign up</button>}
+				{account && <button type="button" class="btn quiet action" onClick={() => { close(); openSignIn("Sign up"); }}>Sign up</button>}
 				<button type="button" class="btn quiet action" onClick={close}>OK</button>
 			</div>
 		</section>

@@ -10,6 +10,7 @@ test("Home has a button to sign up, and it opens the consent first", async ({ pa
 	await openApp(page, site);
 	await expect(top(page).getByText("Back up your log and add friends.")).toBeVisible();
 	await tap(page, "Sign up");
+	await expect(heading(page, "Sign up")).toBeFocused();
 	await expect(heading(page, "Nothing is sent until you continue.")).toBeVisible();
 	// Someone with an account finds the way in on the same page.
 	await expect(button(page, "I already have an account")).toBeInViewport();
@@ -26,6 +27,8 @@ test("Home has a button to sign up, and it opens the consent first", async ({ pa
 		await openTab(page, tab);
 		await expect(signUp(page)).toHaveCount(0);
 	}
+	await tap(page, /^Back up your log/);
+	await expect(heading(page, "Backup")).toBeVisible();
 });
 
 test("the page after the first log offers it once, and one button at a time is enough on Home", async ({ page, site }) => {
@@ -34,6 +37,7 @@ test("the page after the first log offers it once, and one button at a time is e
 	await answer(page, "Smooth snake", "Medium", "Brown");
 	await expect(heading(page, "Logged!")).toBeVisible();
 	await tap(page, "Sign up to back up your log");
+	await expect(heading(page, "Sign up")).toBeVisible();
 	await expect(heading(page, "Nothing is sent until you continue.")).toBeVisible();
 	await tap(page, "Not now");
 	await expect(heading(page, "1 time today!")).toBeVisible();

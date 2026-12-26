@@ -228,7 +228,7 @@ function Done({ entry, isEditing, isCovered, result, edit, close, changeTime, ch
 			<div class="buttons">
 				<button type="button" class="btn main" onClick={close}>Done</button>
 				<button type="button" class="btn quiet" onClick={changeSymptoms}>{entry.symptoms.length ? "Change symptoms" : "Add symptoms"}</button>
-				{offersAccount && <button type="button" class="btn quiet" onClick={() => { close(); openSignIn(); }}>Sign up to back up your log</button>}
+				{offersAccount && <button type="button" class="btn quiet" onClick={() => { close(); openSignIn("Sign up"); }}>Sign up to back up your log</button>}
 			</div>
 		</div>
 	);

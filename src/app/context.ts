@@ -14,6 +14,9 @@ export type LogRequest =
 	| { readonly kind: "poop" | "checkIn"; readonly day?: LocalDay }
 	| { readonly kind: "edit"; readonly entry: LogEntry };
 
+/** What the page about the account is called. Someone who tapped "Sign up" must find those words again. */
+export type SignInTitle = "Backup" | "Sign up";
+
 export interface App {
 	readonly config: Config;
 	readonly store: EntryStore;
@@ -31,7 +34,7 @@ export interface App {
 	openLog(request: LogRequest): void;
 	/** The log request that is open. */
 	readonly logRequest: LogRequest | null;
-	openSignIn(): void;
+	openSignIn(title?: SignInTitle): void;
 	/** For someone who has turned 18. */
 	askAgeAgain(): void;
 }

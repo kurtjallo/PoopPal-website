@@ -51,7 +51,7 @@ export function InviteSheet({ friends, onClose }: { friends: Friends; onClose: (
 		<Sheet title="Invite a friend" action={link ? "Done" : "Not now"} isBusy={isBusy} onDismiss={onClose} bottom={
 			!account!.owner ? <>
 				<p class="supporting center">You need an account to add a friend.</p>
-				<button type="button" class="btn main" onClick={openSignIn}>Sign in</button>
+				<button type="button" class="btn main" onClick={() => openSignIn()}>Sign in</button>
 			</> : link ? <>
 				<p class="supporting center" role="status">{isCopied ? "The link is copied. Paste it in a message to your friend." : "Your link is ready. Send it now, because the app cannot show it again."}</p>
 				<button type="button" class="btn main" onClick={() => send(link)}>{canShare ? "Send the link" : "Copy the link"}</button>
@@ -105,7 +105,7 @@ export function AcceptInviteSheet({ invite, onClose }: { invite: OpenedInvite; o
 		<Sheet title="Share with a friend?" action="Not now" isBusy={isBusy} onDismiss={onClose} bottom={
 			account!.owner ? <button type="button" class="btn main" onClick={onPurpose(accept)}>Add friend</button> : <>
 				<p class="supporting center">You need an account to add a friend. After you sign in, you can still say no.</p>
-				<button type="button" class="btn main" onClick={openSignIn}>Sign in</button>
+				<button type="button" class="btn main" onClick={() => openSignIn()}>Sign in</button>
 			</>
 		}>
 			<p>Someone sent you an invite. Accept it only if you know who it is from.</p>

@@ -7,7 +7,7 @@ import { type GoogleAnswer, startGoogle } from "../account/google.ts";
 import { cleanCode, cleanEmail, isPasswordAllowed, passwordRule } from "../account/names.ts";
 import { Cancelled, RobotCheck } from "../account/robotCheck.ts";
 import { type CodePurpose, type Login, ServerError, problemOf } from "../account/server.ts";
-import { useApp } from "../context.ts";
+import { type SignInTitle, useApp } from "../context.ts";
 import type { LoginKind } from "../storage/settings.ts";
 import { Mascot } from "../ui/art.tsx";
 import { CardGroup, TextRow } from "../ui/cards.tsx";
@@ -36,7 +36,8 @@ const titles: Record<EmailStep["kind"], string> = {
 /** The names of the kinds in a sentence. */
 const kindNames: Record<LoginKind, string> = { apple: "Apple", google: "Google", email: "email" };
 
-export function SignInSheet({ account, google, inviteCode, onClose }: {
+export function SignInSheet({ title, account, google, inviteCode, onClose }: {
+	title: SignInTitle;
 	account: Account;
 	/** What Google sent back, if this page just came from there. */
 	google: GoogleAnswer | null;
@@ -139,7 +140,7 @@ export function SignInSheet({ account, google, inviteCode, onClose }: {
 	const { lastLogin } = account;
 	const logCount = store.entries.length;
 	return (
-		<Sheet {...common} title="Backup" bottom={<>
+		<Sheet {...common} title={title} bottom={<>
 			<p class="supporting center">If you continue, you agree that we store this data for you.{lastLogin && <strong class="line">You used {kindNames[lastLogin]} last time.</strong>}</p>
 			{config.googleClientID && <button type="button" class="login google" onClick={continueWithGoogle}><img src="/pictures/google.webp" alt="" width="20" height="20" />Continue with Google</button>}
 			{config.hasEmail && <button type="button" class="login email" onClick={() => setEmailStep({ kind: lastLogin === "email" ? "signIn" : "signUp" })}><Icon name="envelope" size={20} />Continue with email</button>}
