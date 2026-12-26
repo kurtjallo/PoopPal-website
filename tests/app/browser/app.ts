@@ -24,8 +24,8 @@ export function watch(page: Page): string[] {
 	const problems: string[] = [];
 	page.on("pageerror", (error) => problems.push(error.message));
 	page.on("console", (message) => {
-		// Tests cut the connection on purpose.
-		if (["error", "warning"].includes(message.type()) && !/Failed to (load resource|fetch)|Load failed|access control checks|due to/.test(message.text())) problems.push(message.text());
+		// Tests cut the connection on purpose, and WebKit notes that it knows the page of Google.
+		if (["error", "warning"].includes(message.type()) && !/Failed to (load resource|fetch)|Load failed|access control checks|due to|Quirk/.test(message.text())) problems.push(message.text());
 	});
 	return problems;
 }
