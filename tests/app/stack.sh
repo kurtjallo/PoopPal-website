@@ -8,7 +8,8 @@ here=$(cd "$(dirname "$0")/../.." && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 trap 'exit 130' INT TERM
-cp -R "$1/supabase" "$work/supabase"
+# The privacy checks read the words of the consent page in the app.
+cp -R "$1/supabase" "$1/PoopPal" "$work"
 cd "$work"
 
 # The tests sign up many people from one address in a few minutes.
@@ -19,7 +20,7 @@ sed -i.old -e 's/otherKey = false, age = 0 }/otherKey = false, age = 0, alone = 
 grep -q 'alone ? {}' supabase/tests/local/fake-apple.js
 
 # The script starts Xcode's tests when everything runs. Here, this waits in their place and says where the parts are.
-mkdir bin "$here/.cache" 2>/dev/null || mkdir -p bin
+mkdir -p bin "$here/.cache"
 cat > bin/xcodebuild <<END
 #!/bin/sh
 printf '{"url":"%s","key":"%s","google":"%s","control":"%s"}\n' "\$TEST_RUNNER_LOCAL_STACK_URL" "\$TEST_RUNNER_LOCAL_STACK_KEY" \
