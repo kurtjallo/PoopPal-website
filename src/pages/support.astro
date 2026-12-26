@@ -1,6 +1,7 @@
 ---
 import Page from "../layouts/Page.astro";
 import { settings } from "../site.ts";
+import { hasAccounts } from "../settings.ts";
 ---
 <Page title={`Support – ${settings.APP_NAME}`} description="Answers to common questions, and how to delete your data." main="text">
 	<div class="wall"><h1>Support</h1><img class="mascot" src="/pictures/hello.webp" alt="" width="640" height="852"></div>
@@ -82,7 +83,7 @@ import { settings } from "../site.ts";
 	</details>
 	<details>
 		<summary>The link opens a web page and not the app</summary>
-		<p>That page has two buttons. <strong>Accept in the browser</strong> works without the app. If you have the app, tap <strong>Open in the iPhone app</strong>. If nothing opens, check that the app is installed on the iPhone you are using.</p>
+		<p>{hasAccounts(settings) && <>That page has two buttons. <strong>Accept in the browser</strong> works without the app. </>}If you have the app, tap <strong>Open in the iPhone app</strong>. If nothing opens, check that the app is installed on the iPhone you are using.</p>
 	</details>
 
 	<h2>Friends and sharing</h2>

@@ -139,6 +139,19 @@ test("without a way to sign in, the web app may contact nobody", (t) => {
 	assert.doesNotMatch(appPolicy(join(folder, "dist")), /https:/);
 });
 
+test("without a way to sign in, the invite page offers only the iPhone app", (t) => {
+	const pages = (changes) => {
+		const folder = copyWebsite(t, changes);
+		assert.equal(build(folder).status, 0);
+		return ["i", "support"].map((name) => readFileSync(join(folder, "dist", name, "index.html"), "utf8"));
+	};
+	const [[on], [off, support]] = [pages({}), pages({ EMAIL_SIGN_IN: "off", GOOGLE_WEB_CLIENT_ID: "", TURNSTILE_SITE_KEY: "" })];
+	assert.match(on, /Accept in the browser/);
+	assert.doesNotMatch(off, /in the browser|web app|id="browser"/);
+	assert.match(off, /class="btn" id="open"/);
+	assert.doesNotMatch(support, /Accept in the browser/);
+});
+
 test("the check for robots may load only from Cloudflare", (t) => {
 	const folder = copyWebsite(t, {});
 	assert.equal(build(folder).status, 0);

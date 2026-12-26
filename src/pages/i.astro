@@ -1,15 +1,19 @@
 ---
 import Page from "../layouts/Page.astro";
 import { settings, has } from "../site.ts";
+import { hasAccounts } from "../settings.ts";
+
+// Friends need an account, so without a way to sign in only the iPhone app can accept.
+const inBrowser = hasAccounts(settings);
 ---
-<Page title={`You have an invite – ${settings.APP_NAME}`} description="Accept it in the browser, or in the iPhone app." color="teal" listed={false} main="invite">
+<Page title={`You have an invite – ${settings.APP_NAME}`} description={inBrowser ? "Accept it in the browser, or in the iPhone app." : "Accept it in the iPhone app."} color="teal" listed={false} main="invite">
 	<div class="wall">
 		<div>
 			<h1>You have an invite</h1>
 			<p class="lead">Someone wants to share with you on {settings.APP_NAME}, a private poop tracker. Accept only if you know who sent the link.</p>
 			<div class="choices" id="choices" hidden>
-				<a class="btn" id="browser">Accept in the browser</a>
-				<a class="btn second" id="open">Open in the iPhone app</a>
+				{inBrowser && <a class="btn" id="browser">Accept in the browser</a>}
+				<a class={inBrowser ? "btn second" : "btn"} id="open">Open in the iPhone app</a>
 			</div>
 			<p class="note" id="missing" role="status" hidden>The invite code in this link is missing or damaged. Open the full link from your friend’s message, or ask them for a new one.</p>
 		</div>
@@ -18,7 +22,9 @@ import { settings, has } from "../site.ts";
 
 	<h2>How to accept</h2>
 	<ol>
-		<li><div><h3>Tap Accept in the browser</h3><p>The web app needs no installation. It first asks about your age, because friends are for people who are 18 or over.</p></div></li>
+		{inBrowser
+			? <li><div><h3>Tap Accept in the browser</h3><p>The web app needs no installation. It first asks about your age, because friends are for people who are 18 or over.</p></div></li>
+			: <li><div><h3>Tap Open in the iPhone app</h3><p>You need the app on your iPhone. Friends are for people who are 18 or over.</p></div></li>}
 		<li><div><h3>Sign in, and then tap Add friend</h3><p>You need an account to add a friend. After you sign in, you can still say no.</p></div></li>
 	</ol>
 	{has("APP_STORE_LINK") && <p>Do you want the iPhone app? <a href={settings.APP_STORE_LINK}>Get the app on the App Store</a>, open it once, and then tap your friend’s link again.</p>}
