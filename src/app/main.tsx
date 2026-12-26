@@ -2,6 +2,7 @@
 import { render } from "preact";
 import { Account, type SignInLock } from "./account/account.ts";
 import { finishGoogle } from "./account/google.ts";
+import { oneTabAtATime } from "./account/syncLock.ts";
 import { readConfig } from "./config.ts";
 import { Friends } from "./friends/friends.ts";
 import { openInvite } from "./friends/invite.ts";
@@ -53,7 +54,7 @@ async function start(): Promise<void> {
 		const settings = new Settings(localStorage);
 		const store = await EntryStore.open();
 		const server = config.server && await connect(config.server.url, config.server.key);
-		const account = server && new Account(store, server, settings, lock);
+		const account = server && new Account(store, server, settings, lock, oneTabAtATime(navigator.locks, new BroadcastChannel("pooppal-sync")));
 		const friends = server && account && new Friends(account, server, settings);
 
 		// The person can have the app open in two tabs. Both show the same log and the same account.

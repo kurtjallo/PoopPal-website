@@ -11,20 +11,22 @@ export interface Sync {
 	readonly owner: string;
 	readonly store: EntryStore;
 	readonly server: Server;
-	readonly signal: AbortSignal;
+	/** Call this after each answer. It throws `Stopped` if this sync must end, and tells the other tabs that this one still works. */
+	readonly goOn: () => void;
 }
 
-export const checkStopped = (signal: AbortSignal) => { if (signal.aborted) throw new Stopped(); };
-
 /** Returns how many changes the server refused. They keep waiting, and they do not stop the others. */
-export async function upload({ owner, store, server, signal }: Sync): Promise<number> {
+export async function upload({ owner, store, server, goOn }: Sync): Promise<number> {
 	const refused = new Set<string>();
 	for (;;) {
 		// Read again after each round, because you can log or edit while an upload runs.
 		const waiting = (await store.pendingChanges()).filter(({ token }) => !refused.has(token));
 		if (waiting.length === 0) return refused.size;
-		for (const change of waiting) {
-			checkStopped(signal);
+		for (const { id } of waiting) {
+			goOn();
+			// Another tab can have changed or sent it in the meantime.
+			const change = await store.pendingChange(id);
+			if (!change || refused.has(change.token)) continue;
 			try {
 				await send(change);
 			} catch (error) {
@@ -41,14 +43,17 @@ export async function upload({ owner, store, server, signal }: Sync): Promise<nu
 		}
 		await server.upload(owner, change.entry);
 		await store.markUploaded(change);
-		checkStopped(signal);
+		goOn();
 		// The server tells friends about poops from the last hour only.
 		if (change.entry.poop && change.entry.occurredAt > Date.now() - HOUR) await server.notifyFriends();
 	}
 }
 
 /** Returns false if the backup has logs that this version of the app cannot read. */
-export async function download({ owner, store, server, signal }: Sync): Promise<boolean> {
+export async function download({ owner, store, server, goOn }: Sync): Promise<boolean> {
+	// If a log changes here after this moment, the answers below can be older than that change, even if it is uploaded by then.
+	await store.reload();
+	const before = store.entries;
 	const entries: LogEntry[] = [];
 	const unreadable: string[] = [];
 	for (let last: string | null = null; ;) {
@@ -59,6 +64,7 @@ export async function download({ owner, store, server, signal }: Sync): Promise<
 			else unreadable.push(id);
 		}
 		last = page.at(-1)!.id;
+		goOn();
 	}
 	// Read after the entries, so an entry that another device deletes in between still goes away.
 	const deleted = new Set<string>();
@@ -67,9 +73,10 @@ export async function download({ owner, store, server, signal }: Sync): Promise<
 		if (page.length === 0) break;
 		for (const id of page) deleted.add(id);
 		last = page.at(-1)!;
+		goOn();
 	}
-	checkStopped(signal);
-	await store.importBackup(owner, entries, deleted);
-	checkStopped(signal);
+	goOn();
+	await store.importBackup(owner, before, entries, deleted);
+	goOn();
 	return unreadable.every((id) => deleted.has(id));
 }
