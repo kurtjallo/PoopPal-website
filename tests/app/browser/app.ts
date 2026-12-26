@@ -42,6 +42,23 @@ export async function openApp(page: Page, site: string, age = "18 or over"): Pro
 	await tap(page, age);
 }
 
+/** A log from before the account: someone from 13 to 17 has no account, and then turns 18. It ends on the page to sign up. */
+export async function logBeforeSignUp(page: Page, log?: Parameters<typeof logPoop>[1]): Promise<void> {
+	await tap(page, "Change your age");
+	await tap(page, "13 to 17");
+	await logPoop(page, log);
+	await openTab(page, "Settings");
+	await tap(page, "I am 18 or over now");
+	await tap(page, "18 or over");
+	await expect(signUpPage(page)).toBeVisible();
+}
+
+/** The app opens only after this page. */
+export const signUpPage = (page: Page) => page.getByRole("heading", { name: /^(Sign up to start|Welcome back!)$/ });
+
+/** After a sign-out that deletes the log here. This button comes back only when the log is gone. */
+export const isErased = (page: Page) => expect(button(page, "Change your age")).toBeVisible({ timeout: 3000 });
+
 /** The three questions, from the first one. */
 export async function answer(page: Page, shape: string, size: string, color: string): Promise<void> {
 	await tap(page, new RegExp(`^${shape}\\.`));

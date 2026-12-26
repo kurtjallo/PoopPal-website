@@ -6,7 +6,7 @@
 	color-scheme:light dark;
 	--screen:#FFFFFF;--cocoa:#3B2418;--muted:#7A665C;--line:#E9E1DB;--card:#FFFFFF;
 	--action:#0B6FA8;--action-fill:#1899D6;--action-edge:#0B6FA8;--action-soft:#D7F0FF;--action-soft-edge:#5EC4FF;
-	--advice-soft:#FFF3E6;--advice-edge:#F3C892;--advice-icon:#D9730D;--sun-soft:#FFF7D6;--sun-soft-edge:#F5E08A;--danger:#CF352B;
+	--sun-soft:#FFF7D6;--sun-soft-edge:#F5E08A;--danger:#CF352B;
 	--brown:#8A4B2A;--green:#5F8A2D;--yellow:#DDA823;--red:#B8362E;--black:#332B27;--black-edge:#332B27;--pale:#DDD2C1;--pale-edge:#94836F;
 	/* These stay the same in dark mode, and text on them is always --on-header. */
 	--on-header:#3B2418;--on-action:#FFFFFF;
@@ -20,7 +20,7 @@
 @media (prefers-color-scheme:dark){:root{
 	--screen:#1C1410;--cocoa:#F9EFE8;--muted:#C9B6AA;--line:#4B3B31;--card:#2B201A;
 	--action:#79CDFB;--action-edge:#0B5F90;--action-soft:#15394D;--action-soft-edge:#2E7FAA;
-	--advice-soft:#3D2716;--advice-edge:#8A5628;--sun-soft:#3A2D10;--sun-soft-edge:#77601C;--danger:#FF8F84;
+	--sun-soft:#3A2D10;--sun-soft-edge:#77601C;--danger:#FF8F84;
 	--brown:#B36D43;--green:#7FA944;--yellow:#E3B53F;--red:#D9574E;--black:#1B1513;--black-edge:#A8978C;--pale-edge:#DDD2C1;
 }}
 *{box-sizing:border-box}
@@ -59,7 +59,6 @@ fieldset{display:contents}
 .check-mark circle{stroke:none}
 .check-mark path{fill:none}
 .icon-tile{flex:none;display:grid;place-items:center;width:2.625rem;height:2.625rem;border-radius:.8125rem;color:#fff}
-.icon-tile.advice-icon{background:var(--advice-icon)}
 .icon-tile.action-fill{background:var(--action-fill)}
 .icon-tile.purple{background:var(--header-purple)}
 .icon-tile.tile-orange{background:var(--tile-orange)}
@@ -74,7 +73,6 @@ fieldset{display:contents}
 .card{display:block;width:100%}
 .card.padded{display:grid;gap:.75rem;padding:1.25rem}
 .card.sun{--face:var(--sun-soft);--outline:var(--sun-soft-edge);--edge:var(--sun-soft-edge)}
-.card.advice{--face:var(--advice-soft);--outline:var(--advice-edge);--edge:var(--advice-edge)}
 .card.selected,.card.button[aria-pressed=true]{--face:var(--action-soft);--outline:var(--action-soft-edge);--edge:var(--action-soft-edge);color:var(--action)}
 .card.button{font-size:1.25rem;font-weight:800;line-height:1.25;min-height:3.25rem}
 .card.button:active,.btn:not(.quiet):active:not(:disabled){transform:translateY(var(--depth));box-shadow:0 0 0 var(--edge)}
@@ -146,10 +144,7 @@ main{padding-bottom:var(--bar)}
 .home .column{flex:none}
 .bubble{position:relative;margin-bottom:.9375rem;padding:.5rem 1.125rem;border-radius:1.5rem;background:#fff;box-shadow:0 5px 0 rgb(59 36 24/.16);font-size:2rem;text-align:center}
 .bubble::after{content:"";position:absolute;top:calc(100% - 1px);left:50%;width:26px;height:17px;translate:-50%;background:#fff;clip-path:path("M0 0H26Q16 14 11 15 8 14 0 0z")}
-.sign-up{display:grid;gap:.5rem}
 .actions,.today-group{display:grid;grid-template-columns:minmax(0,1fr);gap:.875rem}
-.pair{display:flex;flex-wrap:wrap;justify-content:space-between}
-.pair .btn{width:auto;padding-inline:.5rem}
 
 /* The tabs */
 .tab-bar{position:fixed;inset:auto 0 0;z-index:3;display:flex;justify-content:center;height:var(--bar);padding:.5rem .875rem env(safe-area-inset-bottom);background:var(--screen);border-top:2.5px solid var(--line)}
@@ -182,19 +177,10 @@ main{padding-bottom:var(--bar)}
 .entry-row>.icon{color:var(--action)}
 .supporting.line{font-size:.9375rem;font-weight:600;line-height:1.35}
 
-.group,.card.padded,.tallies,.message,.health-question,.sheet form,.sheet-page,.question,.buttons,.symptoms,.size-list{grid-template-columns:minmax(0,1fr)}
+.group,.card.padded,.tallies,.age-question,.sheet form,.sheet-page,.question,.buttons,.size-list{grid-template-columns:minmax(0,1fr)}
 
-/* Health */
-.advice-title,.saved{display:flex;align-items:center;gap:.75rem}
-/* With very large text, the title goes below the icon. */
-.advice-title{flex-wrap:wrap}
-.advice-title .heading{flex:1 1 min(100%,7em);overflow-wrap:anywhere;hyphens:auto}
-.saved{justify-content:center}
-.message{display:grid;gap:.75rem}
-.source{display:inline-flex;align-items:center;min-height:2.75rem;color:var(--action);font-weight:800;text-decoration:underline;text-underline-offset:.2em}
-.health-question{display:grid;gap:.75rem}
-.answer{padding:.75rem 1rem}
-.answer .supporting{display:block;margin-top:.25rem}
+/* The question about the age */
+.age-question{display:grid;gap:.75rem}
 
 /* Tracker */
 .month{display:grid;grid-template-columns:minmax(0,1fr);gap:.375rem}
@@ -269,16 +255,13 @@ progress::-moz-progress-bar{background:var(--header-yellow);border-radius:.5625r
 .question{flex:1;display:grid;gap:.75rem;align-content:start;padding:.25rem 1.375rem 1rem}
 .picture-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));gap:.75rem}
 .picture-grid .wide{grid-column:1/-1}
-.size-list,.symptoms{display:grid;gap:.75rem}
-.symptoms{gap:.625rem}
+.size-list{display:grid;gap:.75rem}
 .picture{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;min-height:7.375rem;padding:.75rem;text-align:center}
 .picture .stool{width:6.5rem}
 .picture.wide{flex-flow:row wrap;gap:1.25rem;min-height:5.5rem}
 .size-list .picture{min-height:7.75rem}
 .size-list .stool{width:8.5rem}
 .picture>.check-mark{position:absolute;top:.5rem;right:.5rem}
-.symptom{display:flex;align-items:center;gap:.75rem;padding:.75rem 1rem}
-.circle{flex:none;width:1.625rem;height:1.625rem;border:2.6px solid var(--muted);border-radius:50%;opacity:.7}
 .bottom-bar{position:sticky;bottom:0;z-index:2;display:grid;gap:.625rem;padding:.75rem 1.375rem calc(.75rem + env(safe-area-inset-bottom));background:var(--screen)}
 .centered,.party{flex:1;display:flex;flex-direction:column;gap:1.5rem;padding:.75rem 1.375rem}
 .centered-content{flex:1;display:grid;gap:1.25rem;align-content:center;justify-items:center}
@@ -332,7 +315,7 @@ progress::-moz-progress-bar{background:var(--header-yellow);border-radius:.5625r
 @media (max-width:17em){
 	.entry-row,.friend,.their-poop,.account-card{flex-wrap:wrap}
 	.entry-row .grow,.friend .grow,.their-poop .grow,.account-card .grow{flex-basis:100%}
-	.row>.icon-tile,.advice-title .icon-tile,.paused .icon-tile,.mascot-face{display:none}
+	.row>.icon-tile,.paused .icon-tile,.mascot-face{display:none}
 	.page-bar .heading{font-size:1.0625rem}
 	.tallies li{flex-wrap:wrap}
 	.tab-bar{padding-inline:0}

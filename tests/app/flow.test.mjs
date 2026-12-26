@@ -2,11 +2,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-	chooseShape, chooseSize, failed, goBack, previousStep, questionNumber, saved, startCheckIn, startEditing, startPoop, withColor, withSymptoms, withTime,
+	chooseShape, chooseSize, failed, goBack, previousStep, questionNumber, saved, startEditing, startPoop, withColor, withTime,
 } from "../../src/app/log/flow.ts";
 import { todayCard } from "../../src/app/log/today.ts";
 import { timeAt, wallTime } from "../../src/app/model/localDay.ts";
-import { checkIn, poop } from "./fakes.mjs";
+import { poop } from "./fakes.mjs";
 
 const noon = 1_798_718_400_000; // 2026-12-31 12:00 UTC
 const old = { ...poop({ at: 1_798_675_200_000, symptoms: ["fever"] }), localDay: "2026-12-31", poop: { shape: 6, size: "large", color: "black", colorCause: "medicine" } };
@@ -56,7 +56,7 @@ test("the time can move to an earlier day but never to the future", () => {
 	assert.equal(withTime(old, noon, noon, "UTC").id, old.id);
 	let flow = answered(startPoop(noon - 7 * day), 4, "medium");
 	assert.deepEqual([color(flow, "brown").occurredAt, color(flow, "brown").localDay], [noon - 7 * day, "2026-12-24"]);
-	assert.equal(withSymptoms(startCheckIn(noon + 60_000), ["fever"], noon, "UTC").occurredAt, noon);
+	assert.equal(color(answered(startPoop(noon + 60_000), 4, "medium"), "brown").occurredAt, noon);
 });
 
 test("editing starts with the old answers and keeps what was not asked", () => {
@@ -70,17 +70,6 @@ test("a new color drops the reason for the old one, but a failed change does not
 	const red = color(flow, "red");
 	assert.equal(red.poop.colorCause, null);
 	assert.equal(color(goBack(failed(flow, red)), "black").poop.colorCause, "medicine");
-});
-
-test("a check-in saves symptoms without a poop, and can lose its only symptom", () => {
-	let flow = startCheckIn();
-	assert.deepEqual([previousStep(flow), flow.savedEntry], [null, null]);
-	const entry = withSymptoms(flow, ["severe_pain", "vomiting"], noon, "UTC");
-	assert.deepEqual([entry.poop, entry.symptoms], [null, ["vomiting", "severe_pain"]]);
-	flow = goBack(saved(flow, entry));
-	assert.equal(flow.step, "checkIn");
-	assert.deepEqual(withSymptoms(flow, [], noon, "UTC"), { ...entry, symptoms: [] });
-	assert.equal(startEditing(checkIn()).step, "checkIn");
 });
 
 test("a typed time that a clock change skips or repeats still becomes a real time", () => {

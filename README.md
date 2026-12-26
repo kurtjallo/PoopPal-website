@@ -14,9 +14,11 @@ npm run smoke    # Tries the web app of a real website. See "Publish"
 
 The web app at `/app/` does the same as the iPhone app, for people who want to try it before it is in the App Store. The iPhone app is the specification: change it there first.
 
+Two things are different on purpose. The web app has no symptoms, no health messages, and no questions about a color. It is only a log. And someone who is 18 or over must sign up before the app opens, if there is a way to sign in. From 13 to 17 there is no account, and the log stays in the browser. Logs with symptoms from the iPhone app or from an older version still open, and an edit keeps the symptoms.
+
 | Path | Purpose |
 |---|---|
-| `src/app/model`, `health`, `log`, `friends`, `account` | The rules and the data, without anything from a page. Node can run them |
+| `src/app/model`, `log`, `friends`, `account` | The rules and the data, without anything from a page. Node can run them |
 | `src/app/storage` | The log in the browser (IndexedDB), and a few settings |
 | `src/app/screens`, `ui` | The screens, with [Preact](https://preactjs.com) |
 | `src/headers.ts` | The security headers of `/app/`. It may contact only the Supabase address |
@@ -36,7 +38,7 @@ Also deploy the two server functions from the `main` branch of the app, because 
 
 ### Without a connection
 
-After one visit, the web app opens without a connection, and the log works. Accounts and friends say that there is no connection. The build writes a small script, `/app/sw.js` (a service worker). The browser keeps it, and it answers for the pages in `/app/` with the files of one build: the page, the scripts, the styles, the fonts, the pictures, and the manifest. It leaves everything else alone, also our server, Google, and Cloudflare, and it stores nothing about a person. The security policy names this one script on the `DOMAIN` from `settings.txt`, so the address `<project>.pages.dev` has no offline version.
+After one visit, the web app opens without a connection, and the log works for everyone who is signed in or has no account. Accounts and friends say that there is no connection. The build writes a small script, `/app/sw.js` (a service worker). The browser keeps it, and it answers for the pages in `/app/` with the files of one build: the page, the scripts, the styles, the fonts, the pictures, and the manifest. It leaves everything else alone, also our server, Google, and Cloudflare, and it stores nothing about a person. The security policy names this one script on the `DOMAIN` from `settings.txt`, so the address `<project>.pages.dev` has no offline version.
 
 A new release arrives like this:
 
@@ -102,13 +104,27 @@ The page gets the design, a place in the list at `/guides/`, and a place in the 
 | `src/layouts/Page.astro` | The header, the footer, and everything that all pages share |
 | `public/` | The styles, pictures, font, and security headers |
 | `settings.txt` | Every value that only the owner knows, such as the app name and the domain |
-| `publish.sh` | Builds, runs every check, asks you, and puts the site online |
+| `publish.sh` | Builds, runs every check, asks you, and puts the site online on Cloudflare |
+| `vercel.ts` | Prepares the finished site for Vercel |
 | `check.ts` | Compares a running site with `dist/`: pages, links, and headers |
 | `smoke.ts` | Tries the web app of a real website in two browsers, without an account |
 
 `/i/` opens when someone taps an invite link and does not have the app. It offers the web app and the iPhone app. `/.well-known/apple-app-site-association` tells iPhones that the app opens `/i/` links, and that the app can save and fill in the password for this site. It is there only if `APPLE_TEAM_ID` has a value.
 
 ## Publish
+
+The site is on Vercel now, at the free address in `settings.txt` (`HOST = Vercel`). `publish.sh` and the steps for Cloudflare below do not change it. To publish on Vercel:
+
+```sh
+npm run build && npm test && node vercel.ts
+npx vercel deploy .vercel-site --prod --project <PAGES_PROJECT>
+node check.ts https://<domain>
+npm run smoke -- https://<domain>
+```
+
+`vercel.ts` turns the security headers into the form that Vercel reads. `check.ts` compares them with the real site.
+
+### On Cloudflare
 
 1. Fill in `settings.txt`. Notes in the file explain each value.
 2. Run `npm run build`. It lists each missing or wrong value. Repeat until it says that the site is built.
@@ -146,7 +162,7 @@ App Store review needs a live privacy policy and support page, so the site goes 
 	- `pictures/*.webp` are the capybaras. The home page uses all of them except `oops.webp`, which is on the 404 page, and `waiting.webp` and `google.webp`, which only the web app uses. The web app uses the others too. `friends.webp` is also on the invite page, `privacy.webp` on the privacy policy, and `hello.webp` on the support page.
 	- `pictures/tiles-*.svg` are the bathroom walls. Their colors match `--sky`, `--mint`, and `--purple` in `style.css`.
 	- `link-preview.jpg` appears when someone shares a link. **It has the app name in it,** so replace it if the name changes.
-- **The look:** `public/style.css` starts with the colors, which come from the app. As in the app, the capybara never appears next to health advice.
+- **The look:** `public/style.css` starts with the colors, which come from the app. The capybara stays away from a red or black poop.
 - **The demo on the home page:** it uses radio buttons and CSS, without a script. It saves and sends nothing. If the app gets a new shape, size, or color, a test tells you to add it here too.
 - **The font:** all text uses Baloo 2: extra bold for titles, and lighter for everything else. `public/fonts/` has its Latin letters in one file with every weight from 400 to 800, and its license.
 - **The privacy policy:** compare it with the code each time the app or the server stores something new. Update `LAST_UPDATED`.

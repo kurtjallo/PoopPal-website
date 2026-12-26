@@ -51,7 +51,7 @@ test("after one visit the app opens and works without a connection, with every p
 	for (const color of ["Green", "Red"]) {
 		await tap(later, "Log another");
 		await answer(later, "Mushy", "Large", color);
-		await expect(heading(later, color === "Red" ? "Your log is saved" : "Logged!")).toBeVisible();
+		await expect(heading(later, "Logged!")).toBeVisible();
 		await tap(later, "Done");
 	}
 	for (const tab of ["Tracker", "Friends", "Settings", "Home"]) await openTab(later, tab);
@@ -75,8 +75,7 @@ test("without a connection, a sign-in and the friends say so, and only files of 
 	await openApp(page, web.url);
 	await isReady(page);
 	const signIn = async (page: Page) => {
-		await openTab(page, "Settings");
-		await tap(page, /^Back up your log/);
+		await tap(page, "Sign up");
 		await tap(page, "Continue with email");
 		await tap(page, "I already have an account");
 		await top(page).getByLabel("Email").fill(alex.email);
@@ -99,6 +98,7 @@ test("without a connection, a sign-in and the friends say so, and only files of 
 
 	await context.setOffline(false);
 	await signIn(page);
+	await openTab(page, "Settings");
 	await says(page, "Backed up");
 	await openTab(page, "Friends");
 	await expect(page.getByRole("link", { name: /Bo/ })).toBeVisible();

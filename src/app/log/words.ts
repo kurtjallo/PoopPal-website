@@ -10,6 +10,6 @@ export function summaryOf({ poop, symptoms }: LogEntry, locale: string): string 
 	return [poop && poopWords(poop), last].filter(Boolean).join("\n");
 }
 
-/** False if the log holds a health answer or leads to a health question. The character then stays away. */
+/** False for a red or black poop, and for a log with symptoms from an older version. The character then stays away. */
 export const entryAllowsMascot = ({ poop, symptoms }: LogEntry): boolean =>
 	poop !== null && symptoms.length === 0 && poop.colorCause === null && poop.color !== "red" && poop.color !== "black";

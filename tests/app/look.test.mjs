@@ -14,10 +14,10 @@ const onlyOnTheWeb = {
 		"Your log is only in this browser. If you clear the data of the browser or lose this device, you lose the log.",
 		"There is no connection. Your log is safe in this browser. Try again later.", "Something went wrong. Your log is safe in this browser. Try again later.",
 		"Your answer stays in this browser.", "The log in this browser was not deleted. Try again.", "Keep the log in this browser", "Delete the log in this browser",
-		"The log in this browser stays. You can decide about it in the next step.",
+		
 		"The app could not get your whole backup. Logs from another device may be missing here. If you delete your account now, those logs are gone for good.",
-		"Your log stays in this browser, and nobody else sees it.", "In this browser", "Your log stays in this browser. The app has no ads and no tracking.",
-		"You are signed out. New logs stay in this browser until you sign in again.", "safe in this browser and will be sent later.",
+		"Your log stays in this browser, and nobody else sees it.", "In this browser", 
+		"safe in this browser and will be sent later.",
 		"Your backup stays on the server. Delete the log here if someone else will use this browser.", "Name not in this browser",
 		"The names are saved only in the browser or on the phone where you blocked someone.", "in this browser will be added to your account.",
 		"The log in this browser belongs to an account that someone asked to delete in this browser. Add it to your account only if it is your log.",
@@ -43,12 +43,16 @@ const onlyOnTheWeb = {
 		"Your log is only in this browser", "If you clear the data of the browser or lose this device, you lose the log.",
 		"This browser can also delete it if you do not open PoopPal for 7 days.",
 	],
-	"Home offers an account, because someone with a link must find it. And people share browsers, so Home names the account": [
-		"Back up your log and add friends.", "Sign up", "Sign up to back up your log", "Your log goes to", "the signed-in",
+	"People share browsers, so Home names the account": ["Your log goes to", "the signed-in"],
+	"The web app needs an account": [
+		"Sign up", "Sign up to start", "The log in this browser stays, but you need a new account to open it here again. You can delete it in the next step.",
+		"You are signed out. Sign in again, and then change your name.", "Welcome back!", "Sign in to open your log.", "Your account keeps a backup of your log, and lets you add friends.",
+		"The log in this browser joins your account when you sign in.", "Change your age", "What our server stores", "Your log is in this browser, and a copy is on our server.", "Your log stays in this browser.",
 	],
 	"The server ends these links since the web app came, and the iPhone app does not say it yet": [
 		"is not told. To be friends again, one of you needs a new invite. Your other open invite links stop working.",
 	],
+	"The web app has no symptoms and no health messages": ["Every poop, with the time, shape, size, and color. A log from an older version can also have symptoms and the cause of a color. If you delete a log, only a random ID stays."],
 	"Names for screen readers that iOS gives by itself": ["Edit your log", ". Changes the time"],
 };
 
@@ -83,12 +87,12 @@ test("text has enough contrast in light and dark mode", () => {
 	for (const [mode, c] of [["light", light], ["dark", { ...light, ...dark }]]) {
 		const pairs = [
 			...[c.screen, c.card].flatMap((back) => [c.cocoa, c.muted, c.action, c.danger].map((text) => [text, back])),
-			...["sun-soft", "advice-soft", "action-soft"].flatMap((back) => [[c.cocoa, c[back]], [c.action, c[back]], [c.muted, c[back]]]),
+			...["sun-soft", "action-soft"].flatMap((back) => [[c.cocoa, c[back]], [c.action, c[back]], [c.muted, c[back]]]),
 			[c.cocoa, c.line], [c.screen, c.action],
 			...["header-blue", "header-teal", "header-yellow", "face-lilac", "face-pink"].map((back) => [c["on-header"], c[back]]),
 			["#FFFFFF", button], ["#FFFFFF", hover],
 			// Only icons are on these, and they need 3.
-			...["advice-icon", "tile-orange", "tile-pink", "tile-teal", "action-fill", "header-purple"].map((back) => ["#FFFFFF", c[back], 3]),
+			...["tile-orange", "tile-pink", "tile-teal", "action-fill", "header-purple"].map((back) => ["#FFFFFF", c[back], 3]),
 		];
 		for (const [text, back, least = 4.5] of pairs) {
 			const ratio = contrast(text, back);

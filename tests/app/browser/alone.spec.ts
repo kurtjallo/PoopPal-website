@@ -70,57 +70,62 @@ test("the Back button of the browser goes back one question, and then closes the
 	await expect(heading(page, "What did it look like?")).toBeHidden();
 });
 
-test("a red poop gets a question and then advice, never the celebration", async ({ page, site }) => {
+test("a red or black poop is saved on a calm page, without a question, advice, or the celebration", async ({ page, site }) => {
 	await openApp(page, site);
-	await tap(page, "Yes, log it!");
-	await answer(page, "Smooth snake", "Medium", "Red");
-	await expect(heading(page, "Your log is saved")).toBeVisible();
-	await expect(heading(page, "What could the red color be?")).toBeVisible();
-	await expect(page.locator("dialog img")).toHaveCount(0);
-	// The question waits on Home too.
-	await tap(page, "Done");
-	await expect(heading(page, "What could the red color be?")).toBeVisible();
-	await tap(page, /^It looked like blood/);
-	await expect(heading(page, "Important health information")).toBeVisible();
-	await expect(page.getByRole("link", { name: "Read more about bleeding from NIDDK" })).toHaveAttribute("href", /^https:\/\/www\.niddk\.nih\.gov\//);
-	await expect(button(page, /Visible blood/)).toBeVisible();
-	await expect(page.locator("main img")).toHaveCount(0);
-
-	// With a faint feeling it becomes an emergency, and the page shows the top of the new card.
-	await page.evaluate(() => scrollTo(0, 9999));
-	await tap(page, "Log symptoms only");
-	await expect(button(page, "Save check-in")).toBeDisabled();
-	await tap(page, "Feeling faint");
-	await tap(page, "Save check-in");
-	await expect(heading(page, "Get emergency help now")).toBeVisible();
-	await expect(top(page).getByText("Call your local emergency number now.")).toBeVisible();
-	await tap(page, "Done");
-	await expect(heading(page, "Home")).toBeFocused();
-	await expect(heading(page, "Get emergency help now")).toBeInViewport();
+	for (const [color, count] of [["Red", "1 time today"], ["Black", "2 times today"]]) {
+		await button(page, /^(Yes, log it!|Log another)$/).click();
+		await answer(page, "Smooth snake", "Medium", color);
+		await expect(heading(page, "Logged!")).toBeFocused();
+		await expect(page.locator("dialog img")).toHaveCount(0);
+		await expect(page.locator("dialog").getByRole("button", { name: /symptom|blood|know/i })).toHaveCount(0);
+		await tap(page, "Done");
+		await expect(heading(page, count)).toBeVisible();
+		await expect(page.locator("main img")).toHaveCount(0);
+	}
+	await expect(page.getByText(/symptom|emergency|health information/i)).toHaveCount(0);
 });
 
-test("a harmless reason for a black color stops the warning", async ({ page, site }) => {
+test("a log with symptoms from an older version still opens, and keeps them after an edit", async ({ page, site, context }) => {
+	await page.clock.install({ time: new Date("2026-06-10T15:00:00-04:00") });
 	await openApp(page, site);
-	await tap(page, "Yes, log it!");
-	await answer(page, "Smooth snake", "Medium", "Black");
-	await tap(page, /^Medicine or supplements/);
-	await expect(heading(page, "What could the black color be?")).toBeHidden();
-	await expect(heading(page, "Your log is saved")).toBeVisible();
-	await tap(page, "Done");
-	await expect(heading(page, "1 time today!")).toBeVisible();
+	await logPoop(page);
+	// As the older version saved them: one poop with a symptom, and one check-in.
+	await page.evaluate(async () => {
+		for (const { name } of await indexedDB.databases()) {
+			const database = await new Promise<IDBDatabase>((done) => { const open = indexedDB.open(name!); open.onsuccess = () => done(open.result); });
+			for (const table of [...database.objectStoreNames]) {
+				const store = database.transaction(table, "readwrite").objectStore(table);
+				const rows = await new Promise<any[]>((done) => { const all = store.getAll(); all.onsuccess = () => done(all.result); });
+				for (const row of rows) {
+					const text = JSON.stringify(row);
+					if (!text.includes('"symptoms":[]')) continue;
+					const old = JSON.parse(text.replace('"symptoms":[]', '"symptoms":["fever"]'));
+					const checkIn = JSON.parse(JSON.stringify(old).replaceAll(/"id":"[0-9a-f-]{36}"/g, `"id":"${crypto.randomUUID()}"`).replace('"kind":"poop"', '"kind":"check_in"')
+						.replace(/"shape":\d/, '"shape":null').replace(/"size":"\w+"/, '"size":null').replace(/"color":"\w+"/, '"color":null'));
+					store.put(old, ...(store.keyPath === null ? [old.id] : []));
+					store.put(checkIn, ...(store.keyPath === null ? [checkIn.id] : []));
+				}
+			}
+			database.close();
+		}
+	});
+	await reload(page);
+	await openTab(page, "Tracker");
+	await expect(button(page, "Today, Wednesday, June 10, 1 poop, 1 check-in")).toBeVisible();
+	await expect(top(page).getByText("Check-in, 3:00")).toBeVisible();
+	await expect(button(page, /^Delete the log from/)).toHaveCount(2);
+	await tap(page, /Smooth snake, medium, brown Fever/);
+	await answer(page, "Pebbles", "Small", "Brown");
+	await expect(button(page, /Pebbles, small, brown Fever/)).toBeVisible();
+	expect(await kept(context)).toContain("fever");
 });
 
-test("symptoms, the time, and the answers can change after the log", async ({ page, site }) => {
+test("the time and the answers can change after the log", async ({ page, site }) => {
 	await page.clock.install({ time: new Date("2026-06-10T15:00:00-04:00") });
 	await openApp(page, site);
 	await tap(page, "Yes, log it!");
 	await answer(page, "Soft blobs", "Small", "Brown");
-	await tap(page, "Add symptoms");
-	await tap(page, "Straining");
-	await tap(page, "Mild pain");
-	await tap(page, "Done");
-	await expect(button(page, "Change symptoms")).toBeVisible();
-	await tap(page, /Soft blobs, small, brown Straining and mild pain\. Time: Today at 3:00/);
+	await tap(page, /Soft blobs, small, brown\. Time: Today at 3:00/);
 	await page.getByLabel("Time", { exact: true }).fill("2026-06-08T09:30");
 	await tap(page, "Done");
 	await expect(button(page, /Jun 8, 2026 at 9:30/)).toBeVisible();
@@ -135,7 +140,7 @@ test("symptoms, the time, and the answers can change after the log", async ({ pa
 	await tap(page, "Green");
 	await expect(heading(page, "Changes saved")).toBeVisible();
 	await tap(page, "Done");
-	await expect(button(page, /Liquid, large, green Straining and mild pain/)).toBeVisible();
+	await expect(button(page, /Liquid, large, green/)).toBeVisible();
 });
 
 test("the calendar adds, shows, and deletes logs of past days", async ({ page, site }) => {
@@ -152,12 +157,10 @@ test("the calendar adds, shows, and deletes logs of past days", async ({ page, s
 	await expect(button(page, /May 15, 2026 at 12:00/)).toBeVisible();
 	await tap(page, "Done");
 	await expect(button(page, "Friday, May 15, 1 poop")).toHaveAttribute("aria-pressed", "true");
-	await tap(page, "Log symptoms only");
-	await tap(page, "Fever");
-	await tap(page, "Save check-in");
-	await expect(heading(page, "Saved")).toBeVisible();
+	await tap(page, "Add a poop");
+	await answer(page, "Mushy", "Large", "Green");
 	await tap(page, "Done");
-	await expect(button(page, "Friday, May 15, 1 poop, 1 check-in")).toBeVisible();
+	await expect(button(page, "Friday, May 15, 2 poops")).toBeVisible();
 	await button(page, /^Delete the log from/).first().click();
 	await expect(page.getByText("You cannot undo this.")).toBeVisible();
 	await tap(page, "Cancel");
@@ -220,7 +223,7 @@ test("a site without a way to sign in promises no accounts and contacts nobody",
 	expect(await kept(context)).not.toContain("0123abcd");
 });
 
-test("someone under 13 cannot open the app, and a teen gets the log and one card", async ({ page, site }) => {
+test("someone under 13 cannot open the app, and a teen gets only the log", async ({ page, site }) => {
 	await page.goto(`${site}/app/`);
 	await tap(page, "Under 13");
 	await expect(heading(page, "PoopPal is for people who are 13 or over")).toBeVisible();
@@ -230,15 +233,13 @@ test("someone under 13 cannot open the app, and a teen gets the log and one card
 	await expect(page.getByRole("navigation").getByRole("link")).toHaveText(["Home", "Tracker", "Settings"]);
 	await tap(page, "Yes, log it!");
 	await answer(page, "Smooth snake", "Medium", "Red");
-	await expect(heading(page, "Tell an adult you trust")).toBeVisible();
-	await expect(heading(page, "What could the red color be?")).toBeHidden();
+	await expect(heading(page, "Logged!")).toBeVisible();
 	await tap(page, "Done");
-	await expect(heading(page, "Tell an adult you trust")).toBeVisible();
+	await expect(heading(page, "1 time today")).toBeVisible();
 	await openTab(page, "Settings");
 	await tap(page, "I am 18 or over now");
 	await tap(page, "18 or over");
-	await openTab(page, "Home");
-	await expect(heading(page, "What could the red color be?")).toBeVisible();
+	await expect(page.getByRole("navigation").getByRole("link")).toHaveText(["Home", "Tracker", "Friends", "Settings"]);
 });
 
 test("two tabs show the same log", async ({ page, site, context }) => {
@@ -279,76 +280,19 @@ const slowSaves = (page: Page, delays: number[]) => page.evaluate((delays) => {
 	});
 }, delays);
 
-/** Taps without a look at the screen in between, as a quick thumb does. */
-const quickly = (page: Page, names: string[], pause = 0) => page.evaluate(async ({ names, pause }) => {
-	for (const name of names) {
-		[...document.querySelectorAll<HTMLElement>("dialog button")].findLast((element) => element.textContent!.trim().startsWith(name))!.click();
-		if (pause) await new Promise((done) => setTimeout(done, pause));
-	}
-}, { names, pause });
-
-test("quick taps on symptoms are all saved, and shown, also while saving is slow", async ({ page, site }) => {
-	const allFour = /Smooth snake, medium, brown Straining, fever, vomiting,? and mild pain/;
-	await openApp(page, site);
-	await tap(page, "Yes, log it!");
-	await answer(page, "Smooth snake", "Medium", "Brown");
-	await tap(page, "Add symptoms");
-	await expect(heading(page, "Any symptoms?")).toBeVisible();
-	await slowSaves(page, [250]);
-	await quickly(page, ["Straining", "Fever", "Vomiting", "Mild pain"], 140);
-	await tap(page, "Done");
-	await expect(button(page, allFour)).toBeVisible();
-	await reload(page);
-	await expect(button(page, allFour)).toBeVisible();
-});
-
-test("two taps on symptoms before the first one is drawn both count", async ({ page, site }) => {
-	await openApp(page, site);
-	await tap(page, "Yes, log it!");
-	await answer(page, "Smooth snake", "Medium", "Brown");
-	await tap(page, "Add symptoms");
-	await expect(heading(page, "Any symptoms?")).toBeVisible();
-	await quickly(page, ["Straining", "Fever"]);
-	await tap(page, "Done");
-	await expect(button(page, /Smooth snake, medium, brown Straining and fever/)).toBeVisible();
-	await tap(page, "Done");
-	await tap(page, "Log symptoms only");
-	await quickly(page, ["Straining", "Fever"]);
-	await expect(button(page, "Straining")).toHaveAttribute("aria-pressed", "true");
-	await expect(button(page, "Fever")).toHaveAttribute("aria-pressed", "true");
-});
-
 test("saves wait for each other, so a slow first one does not bring an old log back on the screen", async ({ page, site }) => {
+	await page.clock.install({ time: new Date("2026-06-10T15:00:00-04:00") });
 	await openApp(page, site);
 	await tap(page, "Yes, log it!");
 	await answer(page, "Smooth snake", "Medium", "Brown");
-	await tap(page, "Add symptoms");
-	await expect(heading(page, "Any symptoms?")).toBeVisible();
 	await slowSaves(page, [600, 0]);
-	await quickly(page, ["Straining", "Fever"], 50);
-	await tap(page, "Done");
+	for (const time of ["2026-06-10T09:30", "2026-06-10T10:45"]) {
+		await tap(page, /Changes the time/);
+		await page.getByLabel("Time", { exact: true }).fill(time);
+		await tap(page, "Done");
+	}
 	await page.waitForTimeout(1000);
-	await expect(button(page, /Smooth snake, medium, brown Straining and fever/)).toBeVisible();
-});
-
-test("the answer about a red poop stays when a symptom follows quickly", async ({ page, site }) => {
-	await openApp(page, site);
-	await tap(page, "Yes, log it!");
-	await answer(page, "Smooth snake", "Medium", "Red");
-	await expect(button(page, /^I don't know/)).toBeVisible();
-	await slowSaves(page, [800]);
-	await quickly(page, ["I don't know", "Add symptoms"]);
-	await expect(heading(page, "Any symptoms?")).toBeVisible();
-	await quickly(page, ["Fever"]);
-	await page.waitForTimeout(2000);
-	await tap(page, "Done");
-	// The answer counts as a sign of blood, so the question must not come back.
-	await expect(heading(page, "What could the red color be?")).toBeHidden();
-	await expect(heading(page, "Important health information")).toBeVisible();
-	await expect(button(page, /Smooth snake, medium, red Fever/)).toBeVisible();
-	await reload(page);
-	await expect(heading(page, "What could the red color be?")).toBeHidden();
-	await expect(heading(page, "Important health information")).toBeVisible();
+	await expect(button(page, /Today at 10:45/)).toBeVisible();
 });
 
 test("a log opens with the saved answers, also from a page that still shows the old ones", async ({ page, site }) => {
@@ -454,8 +398,6 @@ test("a log that does not open says so, and deletes nothing", async ({ page, sit
 test("nothing is wider than the screen, also with text at 200%, and every target is large enough", async ({ page, site }) => {
 	await openApp(page, site);
 	await logPoop(page, { color: "Red" });
-	// With a health message on Home.
-	await tap(page, /^It looked like blood/);
 	for (const [width, height, text = "100%"] of [[320, 640], [197, 380], [1360, 780], [390, 844, "200%"]] as [number, number, string?][]) {
 		await page.setViewportSize({ width, height });
 		for (const route of ["/", "/tracker", "/tracker/patterns", "/friends", "/settings", "/settings/privacy"]) {

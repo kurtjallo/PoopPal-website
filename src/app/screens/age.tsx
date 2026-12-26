@@ -10,7 +10,7 @@ export function AgeQuestion({ onAnswer }: { onAnswer: (group: AgeGroup) => void 
 	if (isTooYoung) {
 		return (
 			<main class="page calm no-tabs">
-				<div class="column health-question">
+				<div class="column age-question">
 					<h1 class="screen-title" ref={heading} tabIndex={-1}>PoopPal is for people who are 13 or over</h1>
 					<p class="muted">If you are worried about your poop, talk to a parent or another adult you trust.</p>
 					<button type="button" class="btn outline" onClick={() => setTooYoung(false)}>Go back</button>
@@ -21,7 +21,7 @@ export function AgeQuestion({ onAnswer }: { onAnswer: (group: AgeGroup) => void 
 	return (
 		<main class="page home blue no-tabs">
 			<header class="tiles"><h1 class="bubble" ref={heading} tabIndex={-1}>Welcome to PoopPal!</h1><Mascot mood="hello" /></header>
-			<div class="column health-question">
+			<div class="column age-question">
 				<h2 class="screen-title">How old are you?</h2>
 				<p class="muted">Your answer stays in this browser.</p>
 				{/* All three look the same, so none of them seems to be the right answer. */}

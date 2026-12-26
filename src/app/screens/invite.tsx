@@ -15,14 +15,14 @@ const InvitePoints = ({ isSharingPaused }: { isSharingPaused: boolean }) => (
 	<CardGroup>
 		<Row title="What they see" detail={`How many times you pooped today, and the time of each. If there are none today, they see the time of your last poop.${isSharingPaused ? " Sharing is paused now, so this starts when you turn it on again." : ""}`} />
 		<Row title="What you see" detail="The same about them." />
-		<Row title="What stays private" detail="Shape, size, and color, unless you choose to share them. Symptoms are never shared." />
+		<Row title="What stays private" detail="Shape, size, and color, unless you choose to share them." />
 		<Row title="How to stop" detail="You can share less, pause, or remove a friend at any time." />
 	</CardGroup>
 );
 
 /** Explains sharing, creates a link, and sends it. */
 export function InviteSheet({ friends, onClose }: { friends: Friends; onClose: () => void }) {
-	const { account, openSignIn } = useApp();
+	const { account } = useApp();
 	const [link, setLink] = useState<string | null>(null);
 	const [isCopied, setCopied] = useState(false);
 	const { isBusy, run, errorText, setErrorText, clearError } = useTask((error) => {
@@ -49,10 +49,7 @@ export function InviteSheet({ friends, onClose }: { friends: Friends; onClose: (
 
 	return (
 		<Sheet title="Invite a friend" action={link ? "Done" : "Not now"} isBusy={isBusy} onDismiss={onClose} bottom={
-			!account!.owner ? <>
-				<p class="supporting center">You need an account to add a friend.</p>
-				<button type="button" class="btn main" onClick={() => openSignIn()}>Sign in</button>
-			</> : link ? <>
+			link ? <>
 				<p class="supporting center" role="status">{isCopied ? "The link is copied. Paste it in a message to your friend." : "Your link is ready. Send it now, because the app cannot show it again."}</p>
 				<button type="button" class="btn main" onClick={() => send(link)}>{canShare ? "Send the link" : "Copy the link"}</button>
 			</> : <button type="button" class="btn main" onClick={create}>Create a link</button>

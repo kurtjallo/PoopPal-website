@@ -74,7 +74,8 @@ async function openInBrowser(name: string, engine: BrowserType): Promise<void> {
 
 	const works = await step(`${name}: a log can be saved and read back`, async () => {
 		await page.goto(`${site}/app/`);
-		await tap("18 or over");
+		// Someone who is 18 or over needs an account, and this check creates none.
+		await tap(hasEmail || hasGoogle ? "13 to 17" : "18 or over");
 		await tap("Yes, log it!");
 		await tap(/^Smooth snake\./);
 		await tap("Medium");
@@ -87,14 +88,26 @@ async function openInBrowser(name: string, engine: BrowserType): Promise<void> {
 	});
 	// Nothing after this can work.
 	if (!works) return browser.close();
-	await step(`${name}: ${hasEmail || hasGoogle ? "an account is offered" : "no account is promised"}`, async () => {
-		await page.goto(`${site}/app/#/settings`);
-		if (!hasEmail && !hasGoogle) return see("Accounts are not available yet");
-		await tap(/^Back up your log/);
-		if (hasGoogle) await page.getByRole("button", { name: "Continue with Google" }).waitFor();
-		if (!hasEmail) return;
-		await tap("Continue with email");
-		await page.getByRole("button", { name: "Create account" }).waitFor();
+	await step(`${name}: ${hasEmail || hasGoogle ? "an adult must sign up first" : "no account is promised"}`, async () => {
+		if (!hasEmail && !hasGoogle) {
+			await page.goto(`${site}/app/#/settings`);
+			return see("Accounts are not available yet");
+		}
+		const other = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "en-US" });
+		const adult = await other.newPage();
+		listen(adult);
+		const tapThere = (name: string) => adult.locator("main, dialog").last().getByRole("button", { name, exact: true }).click();
+		await adult.goto(`${site}/app/`);
+		await tapThere("18 or over");
+		await adult.getByRole("heading", { name: "Sign up to start" }).waitFor();
+		must(await adult.getByRole("navigation", { name: "Tabs" }).count() === 0, "the app opens without an account");
+		await tapThere("Sign up");
+		if (hasGoogle) await adult.getByRole("button", { name: "Continue with Google" }).waitFor();
+		if (hasEmail) {
+			await tapThere("Continue with email");
+			await adult.getByRole("button", { name: "Create account" }).waitFor();
+		}
+		await other.close();
 	});
 	await step(`${name}: no errors on the page`, async () => must(complaints.length === 0, complaints[0]));
 	if (isOffline) await step(`${name}: the app opens without a connection`, async () => {

@@ -1,9 +1,9 @@
-// The answers and the current screen while someone logs a poop or a check-in. Mirrors LogFlow/LogFlow.swift.
+// The answers and the current screen while someone logs a poop. Mirrors LogFlow/LogFlow.swift.
 // Each function returns a new flow. A step that saves returns the entry, and the caller reports back with `saved` or `failed`.
 import { dayOf } from "../model/localDay.ts";
-import { type LogEntry, type StoolColor, type StoolShape, type StoolSize, type Symptom, inOrder, newEntry } from "../model/logEntry.ts";
+import { type LogEntry, type StoolColor, type StoolShape, type StoolSize, newEntry } from "../model/logEntry.ts";
 
-export type Step = "shape" | "size" | "color" | "checkIn" | "notSaved" | "done";
+export type Step = "shape" | "size" | "color" | "notSaved" | "done";
 
 export interface LogFlow {
 	readonly step: Step;
@@ -23,9 +23,8 @@ export interface LogFlow {
 const empty = { shape: null, size: null, color: null, entry: null, savedEntry: null, failedSaves: 0, isEditing: false, newLogTime: null };
 
 export const startPoop = (at: number | null = null): LogFlow => ({ ...empty, step: "shape", newLogTime: at });
-export const startCheckIn = (at: number | null = null): LogFlow => ({ ...empty, step: "checkIn", newLogTime: at });
 export const startEditing = (entry: LogEntry): LogFlow => ({
-	...empty, step: entry.poop ? "shape" : "checkIn", isEditing: true, entry, savedEntry: entry,
+	...empty, step: "shape", isEditing: true, entry, savedEntry: entry,
 	shape: entry.poop?.shape ?? null, size: entry.poop?.size ?? null, color: entry.poop?.color ?? null,
 });
 
@@ -42,9 +41,6 @@ export function withColor(flow: LogFlow, color: StoolColor, now: number, timeZon
 	return flow.entry ? { ...flow.entry, poop } : newEntry(poop, timeOf(flow, now), timeZone);
 }
 
-export const withSymptoms = (flow: LogFlow, symptoms: Iterable<Symptom>, now: number, timeZone: string): LogEntry =>
-	flow.entry ? { ...flow.entry, symptoms: inOrder(symptoms) } : newEntry(null, timeOf(flow, now), timeZone, symptoms);
-
 /** Never in the future. */
 export function withTime(entry: LogEntry, time: number, now: number, timeZone: string): LogEntry {
 	const occurredAt = Math.min(time, now);
@@ -56,14 +52,13 @@ export const saved = (flow: LogFlow, entry: LogEntry): LogFlow =>
 export const failed = (flow: LogFlow, entry: LogEntry): LogFlow =>
 	({ ...flow, color: entry.poop?.color ?? null, entry, failedSaves: flow.failedSaves + 1, step: "notSaved" });
 
-export function previousStep({ step, entry }: LogFlow): Step | null {
+export function previousStep({ step }: LogFlow): Step | null {
 	switch (step) {
-		case "shape":
-		case "checkIn": return null;
+		case "shape": return null;
 		case "size": return "shape";
 		case "color": return "size";
 		case "notSaved":
-		case "done": return entry?.poop ? "color" : "checkIn";
+		case "done": return "color";
 	}
 }
 

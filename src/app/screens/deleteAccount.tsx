@@ -40,7 +40,7 @@ export function DeleteAccountSheet({ account, onClose }: { account: Account; onC
 			</> : <>
 				<CardGroup>
 					<TextRow>This deletes your account, your backup, your name, your friends, and everything else on the server, except reports that others made about you. It cannot be undone.</TextRow>
-					<TextRow>The log in this browser stays. You can decide about it in the next step.</TextRow>
+					<TextRow>The log in this browser stays, but you need a new account to open it here again. You can delete it in the next step.</TextRow>
 				</CardGroup>
 				<CardGroup note="Save a copy first if you want to keep one.">
 					{wholeLog === "downloading" ? <div class="row"><Spinner label="Getting your whole log" /><span>Getting your whole log</span></div> : <>

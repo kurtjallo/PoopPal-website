@@ -1,11 +1,11 @@
 ---
 import Page from "../layouts/Page.astro";
-import { settings } from "../site.ts";
+import { contact, settings } from "../site.ts";
 import { hasAccounts } from "../settings.ts";
 ---
 <Page title={`Support – ${settings.APP_NAME}`} description="Answers to common questions, and how to delete your data." main="text">
 	<div class="wall"><h1>Support</h1><img class="mascot" src="/pictures/hello.webp" alt="" width="640" height="852"></div>
-	<p>If your question is not here, email <a href={`mailto:${settings.CONTACT_EMAIL}`}>{settings.CONTACT_EMAIL}</a>. Please leave health details out of your email.</p>
+	<p>If your question is not here, {contact.isPublic ? "ask on" : "email"} <a href={contact.href}>{contact.name}</a>. {contact.isPublic ? "Everyone can read that page, so please leave out health details." : "Please leave health details out of your email."}</p>
 	<p class="note">We cannot give medical advice. If you are worried about your health, contact a doctor. In an emergency, call your local emergency number.</p>
 
 	<h2 id="delete">Delete your data</h2>
@@ -13,7 +13,7 @@ import { hasAccounts } from "../settings.ts";
 		<li>In <strong>Settings</strong>, tap <strong>Delete account</strong>. You must be signed in.</li>
 		<li>If you want a copy of your log, tap <strong>Export your log</strong> on that screen.</li>
 		<li>Tap <strong>Delete account</strong> again, and confirm. If your account uses Apple, the iPhone app asks you to sign in with Apple, so that it can also cancel its Apple login. If the Apple sign-in does not finish, tap <strong>Delete account anyway</strong>.</li>
-		<li>Choose <strong>Delete the log on this phone</strong> (in the web app: <strong>Delete the log in this browser</strong>), or keep it.</li>
+		<li>Choose <strong>Delete the log on this phone</strong> (in the web app: <strong>Delete the log in this browser</strong>), or keep it. If you are 18 or over and keep it, the web app shows it again after you make a new account.</li>
 	</ol>
 	<p>If the app says that the Apple login may not be cancelled, remove it yourself. Open the iPhone’s Settings app, tap your name, tap <strong>Sign in with Apple</strong>, and choose {settings.APP_NAME}. Then tap <strong>Delete</strong>, and confirm.</p>
 	<p>If you used Google, the app can stay in the list of your Google Account. It has no access to your Google Account. To remove it, open <strong>myaccount.google.com/connections</strong>, choose {settings.APP_NAME}, and delete the connection.</p>
@@ -24,16 +24,16 @@ import { hasAccounts } from "../settings.ts";
 	<h2 id="web-app">The web app</h2>
 	<details>
 		<summary>Is the web app the same as the iPhone app?</summary>
-		<p>It has the same log, patterns, health information, backup, and friends. With an account, you see the same log in both. The web app has no notifications and no Sign in with Apple.</p>
+		<p>It has the same patterns, backup, and friends. It does not ask about symptoms, and it shows no health information. With an account, you see the same log in both. The web app has no notifications and no Sign in with Apple.</p>
 	</details>
 	<details>
 		<summary>Where is my log in the web app?</summary>
-		<p>Without an account, it is only in the browser where you made it. Another browser, or a private window, starts with an empty log. If you clear the data of the browser, you lose the log.</p>
-		<p>Safari, and other browsers on an iPhone, can also delete it if you do not open the web app for 7 days. An account keeps a backup.</p>
+		<p>With an account, it is in your browser, and a copy is on our server. Sign in on another device to see the same log.</p>
+		<p>Without an account, for example from 13 to 17, it is only in the browser where you made it. If you clear the data of the browser, you lose the log. Safari, and other browsers on an iPhone, can also delete it if you do not open the web app for 7 days.</p>
 	</details>
 	<details>
 		<summary>Does the web app work without a connection?</summary>
-		<p>Yes, after you opened it once with a connection. You can see your log and add to it. With an account, your browser sends the changes when you open the web app with a connection again. Signing in and friends need a connection.</p>
+		<p>Yes, after you opened it once with a connection. If you are 18 or over, you must also be signed in. You can then see your log and add to it. With an account, your browser sends the changes when you open the web app with a connection again. Signing in and friends need a connection.</p>
 	</details>
 	<details>
 		<summary>Can I put the web app on my Home Screen?</summary>
@@ -44,17 +44,19 @@ import { hasAccounts } from "../settings.ts";
 	<h2>Your log</h2>
 	<details>
 		<summary>Do I need an account?</summary>
-		<p>No. You can track without one. You need an account to add a friend or to back up your log.</p>
+		{hasAccounts(settings)
+			? <p>Yes, if you are 18 or over. The web app asks you to sign up before you start. From 13 to 17, there is no account, and your log stays in your browser.</p>
+			: <p>No. This version has no accounts, and your log stays in your browser.</p>}
 	</details>
 	<details>
 		<summary>I lost my phone. Can I get my log back?</summary>
 		<p>Yes, if you had an account and your log was backed up. Sign in on the new phone, or in the web app, in the same way as before: with the same Apple Account, the same Google Account, or the same email and password. The web app has no Sign in with Apple.</p>
 		<p>Without an account, the log was only on the lost phone, and we cannot restore it.</p>
 	</details>
-	<details>
+	{settings.EMAIL_SIGN_IN === "on" && <details>
 		<summary>I forgot my password</summary>
-		<p>In <strong>Settings</strong>, tap <strong>Sign in again</strong> or <strong>Back up your log</strong>. Continue with email, and tap <strong>Forgot password</strong>. We send you a code, and with it you choose a new password. If no email comes, look in the spam folder. If you used Apple or Google before, choose that again.</p>
-	</details>
+		<p>Open the app, and tap <strong>Sign in again</strong> or <strong>I already have an account</strong>. Continue with email, and tap <strong>Forgot password</strong>. We send you a code, and with it you choose a new password. If no email comes, look in the spam folder. If you used Apple or Google before, choose that again.</p>
+	</details>}
 	<details>
 		<summary>I signed in, but my backup is empty</summary>
 		<p>You probably have a second account. This can happen if you hid your email with Apple before, and then used Google or an email. Sign out, and sign in the same way as the first time.</p>
@@ -63,10 +65,6 @@ import { hasAccounts } from "../settings.ts";
 		<summary>Can I fix a mistake?</summary>
 		<p>Yes. In <strong>Tracker</strong>, tap a log to edit it.</p>
 	</details>
-	<details>
-		<summary>Can I log symptoms without a poop?</summary>
-		<p>Yes. Tap <strong>Log symptoms only</strong> on the Home tab. This saves a check-in, which has symptoms but no poop.</p>
-	</details>
 
 	<details>
 		<summary>The app says that the log is not mine</summary>
@@ -74,7 +72,7 @@ import { hasAccounts } from "../settings.ts";
 	</details>
 	<details id="name">
 		<summary>Can I change my name?</summary>
-		<p>Yes. In <strong>Settings</strong>, tap your name at the top, and then tap <strong>Change name</strong>. The app refuses names with offensive words. If it refuses your real name, <a href={`mailto:${settings.CONTACT_EMAIL}`}>email us</a>.</p>
+		<p>Yes. In <strong>Settings</strong>, tap your name at the top, and then tap <strong>Change name</strong>. The app refuses names with offensive words. If it refuses your real name, <a href={contact.href}>{contact.isPublic ? "contact us" : "email us"}</a>.</p>
 		<p>Please do not delete your account just to change it. You would lose your friends, and you could lose logs that are only in your backup.</p>
 	</details>
 
@@ -94,7 +92,6 @@ import { hasAccounts } from "../settings.ts";
 	<details>
 		<summary>What can my friends see?</summary>
 		<p>They see your name. You also choose a level for each friend: <strong>Nothing</strong>, <strong>Yes or no</strong>, <strong>Times</strong>, or <strong>Times and details</strong>. New friends start with Times, which shows how many times you went today, and when. If there are none today, it shows the time of your last poop.</p>
-		<p>Friends never see your symptoms or health messages.</p>
 	</details>
 	<details>
 		<summary>Why does my friend’s card say “Nothing logged yet”?</summary>
