@@ -22,8 +22,9 @@ test("good settings build every page, with nothing left to fill in", (t) => {
 	assert.match(read("i/index.html"), /property="og:image" content="https:\/\/sample-pal\.pages\.dev\/link-preview\.jpg"/);
 	assert.match(read("robots.txt"), /Sitemap: https:\/\/sample-pal\.pages\.dev\/sitemap\.xml/);
 	assert.match(read("sitemap.xml"), /<loc>https:\/\/sample-pal\.pages\.dev\/privacy\/<\/loc>/);
-	const { applinks } = JSON.parse(read(".well-known/apple-app-site-association"));
+	const { applinks, webcredentials } = JSON.parse(read(".well-known/apple-app-site-association"));
 	assert.deepEqual(applinks.details[0].appIDs, ["Q7RT2M9XKD.com.kurtjallo.PoopPal"]);
+	assert.deepEqual(webcredentials, { apps: ["Q7RT2M9XKD.com.kurtjallo.PoopPal"] });
 });
 
 test("the App Store link replaces the notes about the download", (t) => {

@@ -3,7 +3,7 @@
 :root{
 	color-scheme:light dark;
 	--bg:#fff;--text:#3B2418;--mute:#7A665C;--line:#E9E1DB;--card:#fff;--soft:#FAF6F2;
-	--link:#0B6FA8;--button:#1277B0;--button-hover:#0F6A9E;--button-edge:#0B4F78;--note:#DDF4FF;--note-edge:#84D8FF;
+	--link:#0B6FA8;--button:#1277B0;--button-hover:#0F6A9E;--button-edge:#0B4F78;--note:#D7F0FF;--note-edge:#5EC4FF;
 	--sun-soft:#FFF7D6;--sun-edge:#F5E08A;
 	/* These stay the same in dark mode, as in the app. Text on them is always --ink. */
 	--ink:#3B2418;--sky:#5EC4FF;--sky-floor:#48AEF8;--mint:#15CFBE;--mint-floor:#0FBCAC;

@@ -87,7 +87,7 @@ The page gets the design, a place in the list at `/guides/`, and a place in the 
 | `publish.sh` | Builds, runs every check, asks you, and puts the site online |
 | `check.ts` | Compares a running site with `dist/`: pages, links, and headers |
 
-`/i/` opens when someone taps an invite link and does not have the app. It offers the web app and the iPhone app. `/.well-known/apple-app-site-association` tells iPhones that the app opens `/i/` links. It is there only if `APPLE_TEAM_ID` has a value.
+`/i/` opens when someone taps an invite link and does not have the app. It offers the web app and the iPhone app. `/.well-known/apple-app-site-association` tells iPhones that the app opens `/i/` links, and that the app can save and fill in the password for this site. It is there only if `APPLE_TEAM_ID` has a value.
 
 ## Publish
 
