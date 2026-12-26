@@ -31,7 +31,7 @@ test("sign up with an email and a code, and get the log back in a second browser
 	await expect(button(page, /Liquid, small, brown/)).toBeVisible();
 	await openTab(page, "Tracker");
 	await button(page, /^Delete the log from/).click();
-	await tap(page, "Delete");
+	await tapOnPurpose(page, "Delete");
 	await expect(button(page, /Liquid/)).toBeHidden();
 	await backedUp(page);
 	expect([await alex.count("entries"), await alex.count("deleted_entries")]).toEqual([0, 1]);

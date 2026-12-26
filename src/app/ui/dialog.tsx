@@ -95,16 +95,17 @@ export function Alert({ title, text, onClose }: { title: string; text: string; o
 
 export interface Choice { readonly title: string; readonly isDestructive?: boolean; readonly run: () => void }
 
-/** A question before something that cannot be undone. See clicks.ts for why it can ignore a click. */
+/** A question before something that cannot be undone. */
 export function Confirm({ title, text, choices, onCancel }: { title: string; text: string; choices: readonly Choice[]; onCancel: () => void }) {
 	const id = useId();
 	return (
 		<Dialog kind="alert" labelledBy={id} onDismiss={onCancel}>
 			<h2 id={id} class="heading">{title}</h2>
 			<p class="lines">{text}</p>
-			{choices.map(({ title, isDestructive, run }) => (
-				<button key={title} type="button" class={`btn outline${isDestructive ? " danger" : ""}`} onClick={onPurpose(() => { onCancel(); run(); })}>{title}</button>
-			))}
+			{choices.map(({ title, isDestructive, run }) => {
+				const choose = () => { onCancel(); run(); };
+				return <button key={title} type="button" class={`btn outline${isDestructive ? " danger" : ""}`} onClick={isDestructive ? onPurpose(choose) : choose}>{title}</button>;
+			})}
 			<button type="button" class="btn quiet" onClick={onCancel}>Cancel</button>
 		</Dialog>
 	);
