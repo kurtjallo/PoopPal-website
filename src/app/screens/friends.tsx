@@ -143,7 +143,7 @@ function FriendDetails({ friend, friends }: { friend: Friend; friends: Friends }
 				<TileButton title="Block" icon="hand" color="tile-pink" disabled={isBusy} onClick={() => setQuestion("block")} />
 			</CardGroup>
 			{question === "remove" && (
-				<Confirm title={`Remove ${name}?`} text={`You both stop seeing each other's poops. ${name} is not told. To be friends again, one of you needs a new invite.`}
+				<Confirm title={`Remove ${name}?`} text={`You both stop seeing each other's poops. ${name} is not told. To be friends again, one of you needs a new invite. Your other open invite links stop working.`}
 					choices={[{ title: "Remove friend", isDestructive: true, run: () => leave(`${name} was not removed.`, () => friends.remove(friend)) }]} onCancel={() => setQuestion(null)} />
 			)}
 			{question === "block" && (
