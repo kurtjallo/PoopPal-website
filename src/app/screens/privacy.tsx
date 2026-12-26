@@ -22,7 +22,7 @@ export function PrivacyPoints({ title }: { title?: string }) {
 	];
 	return (
 		<CardGroup title={title}>
-			<Row title="Your log" detail="Every poop, with the time, shape, size, and color. A log from an older version can also have symptoms and the cause of a color. If you delete a log, only a random ID stays." />
+			<Row title="Your log" detail="Every poop, with the time, shape, size, and color. If you delete a log, only a random ID stays." />
 			<Row title="Your account" detail={account.filter(Boolean).join(" ")} />
 			<Row title="Friends and safety" detail="Your friends, what you share with each of them, whether sharing is paused, your invites, who you block, and reports by you or about you, with the reported name." />
 			<Row title="Notifications" detail="Which new poops your friends have not been told about yet, and when our server last handled a notification about you. Friends with the iPhone app can get notifications. Apple delivers them, and they show your name to your friends." />

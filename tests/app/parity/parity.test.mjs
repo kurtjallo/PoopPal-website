@@ -123,8 +123,14 @@ test("names, emails, codes, passwords, and invite codes are cleaned and refused 
 	for (const [code, works] of answers.typed.invites) assert.equal(openInvite(encodeURI(decodeURI(code))).kind === "code", works, code);
 });
 
-test("the exported file is the same, byte for byte", () => {
-	for (const [zone, entries, csv] of answers.exports) assert.equal(csvOf(entries.map(long), zone), csv);
+test("the exported file is the same, byte for byte, without the two last columns if they are empty", () => {
+	for (const [zone, asked, csv] of answers.exports) {
+		const entries = asked.map(long);
+		const isKept = [entries.some(({ poop }) => poop?.colorCause), entries.some(({ symptoms }) => symptoms.length > 0)];
+		// No cell has a comma.
+		const lines = csv.split("\r\n").map((line) => line.split(",").filter((_, column) => column < 8 || isKept[column - 8]).join(","));
+		assert.equal(csvOf(entries, zone), lines.join("\r\n"));
+	}
 });
 
 test("one log has the same words", () => {

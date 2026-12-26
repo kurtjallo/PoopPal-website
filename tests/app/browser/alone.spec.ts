@@ -203,8 +203,8 @@ test("the export is a file with every log", async ({ page, site }) => {
 	const [download] = await Promise.all([page.waitForEvent("download"), tap(page, "Export your log")]);
 	expect(download.suggestedFilename()).toMatch(/^PoopPal[ _]log[ _]\d{4}-\d\d-\d\d\.csv$/);
 	const lines = readFileSync(await download.path(), "utf8").split("\r\n");
-	expect(lines[0]).toBe("Day,Time (America/New_York),Time (UTC),Kind,Shape type (1-7),Shape,Size,Color,Color cause,Symptoms");
-	expect(lines[1]).toMatch(/,poop,2,lumpy log,medium,brown,,$/);
+	expect(lines[0]).toBe("Day,Time (America/New_York),Time (UTC),Kind,Shape type (1-7),Shape,Size,Color");
+	expect(lines[1]).toMatch(/,poop,2,lumpy log,medium,brown$/);
 	expect(lines).toHaveLength(3);
 });
 
