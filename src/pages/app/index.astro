@@ -1,0 +1,34 @@
+---
+// The web app. Everything after this page is in src/app.
+import "../../app/app.css";
+import { settings } from "../../site.ts";
+
+const name = settings.APP_NAME;
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-title" content={name}>
+<title>{name}</title>
+<meta name="description" content="Log a poop in a few taps, in your browser.">
+<link rel="manifest" href="/app/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/baloo2.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+<div id="app" data-name={name} data-url={settings.SUPABASE_URL} data-key={settings.SUPABASE_KEY}
+	data-email={settings.EMAIL_SIGN_IN} data-google={settings.GOOGLE_WEB_CLIENT_ID} data-robot-check={settings.TURNSTILE_SITE_KEY}></div>
+<noscript><p class="no-script">The web app needs JavaScript. Turn it on for this website, and then load the page again.</p></noscript>
+<script>
+	import "../../app/main.tsx";
+</script>
+</body>
+</html>

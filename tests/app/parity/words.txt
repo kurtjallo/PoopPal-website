@@ -1,0 +1,665 @@
+%02x
+%04d-%02d-%02d
+. If that was you, tap Not now, and sign in the same way again.
+. The highest bar is
+. Time:
+. Try again when you have a connection.
+. Your symptoms are never shared.
+.csv
+.htm
+/i
+/i/
+/i/#
+/privacy/
+/support/
+/symptoms-causes
+1 change is
+1 change is not backed up yet. If you delete the log here, you lose that change.
+1 check-in
+1 poop
+1 time today
+12 weeks
+13 to 17
+14 days
+18 or over
+://i/#
+:/oauth2redirect
+</plist>
+<?xml
+A calm question goes here.
+A company called Supabase runs our server and stores all of this. The server is not locked with a key that only you have. Our team and Supabase could technically read your data.
+A notification says only “You have an update from” and your friend's name.
+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~
+About 200
+Accounts are not available yet
+Add a friend first.
+Add a poop
+Add friend
+Add symptoms
+All
+Any symptoms?
+Apple
+Apple asks you to sign in once more, so the app can also cancel its Apple login.
+Apple did not finish the sign-in. Check that you are signed in to your Apple Account in the Settings app, and then try again.
+Ask your friend for a new link. A link works once and expires after 48 hours.
+Back
+Back up now
+Back up your log
+Backed up
+Backing up
+Backup
+Baloo2-ExtraBold
+Before your first log
+Black
+Block
+Blocked
+Blocked people
+Bottom
+Brown
+Cancel
+Cannot pass gas
+Card
+Change name
+Change symptoms
+Changes saved
+Changes the time
+Check your email. If this address has an account, it gets a 10-digit code.
+Check your email. If this address is new here, it gets a 10-digit code.
+Check-in
+Check-in,
+Choose the first answer that fits.
+Cleveland Clinic
+Cleveland Clinic, a US non-profit medical center, says that poop color most often comes from something you ate, but can be a sign of a health condition. It says to contact a healthcare provider if your poop is any other shade than brown, especially if you have other symptoms, or if it does not go back to brown within a few days.
+Close
+Code
+Color
+Color cause
+Colors
+Confirm the code
+Confusion
+Content-Type
+Continue with Google
+Continue with email
+Could not load the list
+Cracked log
+Create a link
+Create a new account
+Create account
+Day
+Dehydration
+Delete
+Delete account
+Delete account anyway
+Delete account?
+Delete the log
+Delete the log from
+Delete the log on this phone
+Delete the log on this phone and continue
+Delete the log on this phone?
+Delete this log?
+Delete your account?
+Deleted
+Did you log every poop this week?
+Did you poop today?
+Done
+Edit
+Edits this log
+Email
+EmailSignIn
+Empty
+End
+Entitlements
+Every poop
+Every poop and check-in, with the time, shape, size, color and its cause, and symptoms. If you delete a log, only a random ID stays.
+Everything you logged here is backed up.
+Export your log
+Feeling faint
+Feels unfinished
+Fever
+Fluffy pieces with ragged edges
+Follow-up
+Forgot password
+Friend
+Friend updates
+Friends
+Friends and safety
+Friends are for people who are 18 or over
+Friends may be able to see your poops. Try again when you have a connection.
+Friends you add will see this name.
+Get emergency help now
+Getting your whole log
+Go back
+Google
+GoogleClientID
+GoogleSans-Medium
+Green
+Health information
+High fever
+Home
+How big was it?
+How do you feel?
+How many times you pooped today, and the time of each. If there are none today, they see the time of your last poop.
+How often you go
+How old are you?
+How to stop
+I already have an account
+I am 18 or over now
+I don't know
+If there are none today, they see the time of your last poop.
+If you are worried about your poop, talk to a parent or another adult you trust.
+If you back up your log
+If you continue, you agree that we store this data for you.
+If you delete the log now, there is no copy left unless you exported one.
+If you use Apple or Google, that company knows that you use this app. If you use an email and password, another company delivers our emails with your codes, and it sees your email address.
+Important health information
+Invite a friend
+InviteDomain
+Is it your log?
+Is this your log?
+It is my log. Add it to my account
+It looked like blood
+It was sticky, like tar
+Keep the log on this phone
+Kind
+Know when a friend has an update?
+Large
+Last time:
+Last updated:
+Liquid
+Loading friends
+Log
+Log a poop
+Log another
+Log symptoms only
+Logged!
+Look in the spam folder. If you already have an account, you get no code. Sign in, or choose a new password.
+Look in the spam folder. If you signed up with Apple and hid your email, go back and use Apple.
+Lower back pain
+Lumpy log
+Medicine or supplements
+Medium
+MedlinePlus
+MedlinePlus, from the US National Library of Medicine, describes feeling that you might faint as a kind of dizziness. It says to call your local emergency number or go to an emergency room if you are dizzy and have, for example, fainting with loss of alertness for more than a few minutes, chest pain, an irregular heart rate, shortness of breath, weakness, or trouble keeping fluids down. It says to contact your health care provider if you are dizzy for the first time, or if you have new or worsening symptoms.
+MedlinePlus, from the US National Library of Medicine, says that severe dehydration is a life-threatening emergency. It says to call the local emergency number if, for example, the person loses consciousness, has any other change in alertness, such as confusion, has a fever over 102°F (38.8°C), or does not get better with treatment.
+MedlinePlus, from the US National Library of Medicine, says to call the local emergency number if confusion has come on suddenly, if this is the first time someone becomes confused for no reason, or if there are other symptoms, such as fever, headache, or feeling faint. It says to contact your health care provider if you have been experiencing confusion.
+MedlinePlus, from the US National Library of Medicine, says to call the local emergency number if you have a fever and, for example, seem confused, have a seizure, difficulty breathing, a stiff neck, or a very bad headache. It says adults should contact their health care provider right away if, for example, a fever stays at or keeps rising above 103°F (39.4°C), lasts longer than 48 to 72 hours, or is 105°F (40.6°C) or higher, unless it comes down easily with treatment and you are comfortable.
+MedlinePlus, from the US National Library of Medicine, says to call the local emergency number or go to an emergency room if you think the vomiting is from poisoning, or if you notice blood or dark, coffee-colored material in the vomit. It says to contact your health care provider right away or seek medical care if, for example, you vomited 3 or more times in 1 day, have been vomiting for longer than 24 hours, could not keep any fluids down for 12 hours or more, or have severe belly pain.
+MedlinePlus, from the US National Library of Medicine, says to contact your health care provider if you have lost more than 10 pounds (4.5 kilograms) or 5% of your normal body weight over 6 to 12 months or less and do not know the reason, or if you have other symptoms in addition to the weight loss.
+Mild pain
+Most common in the last 30 days
+Mushy
+NIDDK
+NIDDK, part of the US National Institutes of Health, lists black or tarry stool, and dark or bright red blood mixed with stool, as symptoms of sudden (acute) bleeding in the digestive tract. It says to seek medical help right away if you have symptoms of acute or severe bleeding there.
+NIDDK, part of the US National Institutes of Health, lists fewer than three bowel movements a week, and hard, dry, or lumpy stools, as symptoms of constipation. It says you should see a doctor if your symptoms do not go away with self-care, or if you have a family history of colon or rectal cancer.
+NIDDK, part of the US National Institutes of Health, says adults with diarrhea that lasts more than 2 days should talk with a doctor right away.
+NIDDK, part of the US National Institutes of Health, says adults with six or more loose stools a day should talk with a doctor right away.
+NIDDK, part of the US National Institutes of Health, says that fainting or feeling lightheaded can be a symptom of sudden bleeding in the digestive tract, and that confusion can be a symptom of shock. It says to seek medical help right away for symptoms of sudden bleeding, and emergency medical help right away for symptoms of shock, because shock is life-threatening.
+NIDDK, part of the US National Institutes of Health, says you should see a doctor right away if you have constipation and any of these: bleeding from your rectum, blood in your stool, constant pain in your abdomen, inability to pass gas, vomiting, fever, lower back pain, or losing weight without trying.
+Name
+Name not on this phone
+New account
+New log
+New password
+Next month
+No connection.
+No email?
+No poops logged yet
+No rush!
+No symptoms
+No, some are missing
+Nobody is blocked
+Not a calendar day
+Not checked yet
+Not in your friend list
+Not now
+Not sharing
+Not unblocked
+Not yet
+Not your log
+Nothing
+Nothing is sent until you continue.
+Nothing logged at the last update
+Nothing logged yet
+Nothing was deleted. Try again, or restart your phone. Do not delete the app, because that deletes your log.
+Notifications
+OK
+On its page about a blocked bowel, MedlinePlus, from the US National Library of Medicine, says to contact your health care provider if you cannot pass stool or gas, have a swollen abdomen that does not go away, or keep vomiting.
+On its page about abdominal pain, MedlinePlus, from the US National Library of Medicine, says to get medical help right away or call the local emergency number if, for example, you have sudden, sharp abdominal pain, your belly is rigid and hard to the touch, you have blood in your stool, or you are unable to pass stool. It says to contact your health care provider if abdominal pain does not improve in 24 to 48 hours.
+On its page about diarrhea, NIDDK, part of the US National Institutes of Health, says adults with diarrhea should talk with a doctor right away if they have symptoms such as high fever, severe pain in the abdomen or rectum, frequent vomiting, a change in mental state, or symptoms of dehydration, which may include feeling lightheaded.
+On this phone
+Open iPhone settings
+Our team reads your report.
+Our team will look at it.
+P0001
+POST
+Pale
+Password
+Pause sharing
+Pebbles
+PoopPal is a tracker. It does not give medical advice. Talk to a doctor before you make a medical decision.
+PoopPal is for people who are 13 or over
+PoopPal log
+Pooped before the last update
+Pooped today
+Poops
+Poops per day
+Poops per week
+Previous month
+Privacy
+Privacy policy
+Pull down to try again.
+Question
+Read more about
+Red
+Remove
+Remove friend
+Report
+Report first
+Report sent
+S256
+Sausage shape with surface cracks
+Sausage shape, hard and lumpy
+Save a copy first if you want to keep one.
+Save and sign in
+Save check-in
+Save fails
+Save name
+Saved
+Selected card
+Send a new code
+Send a new code in
+Send a private link to someone you trust. You choose what they see.
+Send report
+Send the code
+Send the link
+Separate hard lumps
+Settings
+Severe pain
+Shape
+Shape type (1-7)
+Shape, size, and color, unless you choose to share them. Symptoms are never shared.
+Shapes
+Share with a friend?
+Sharing is on. Each friend sees what you chose for them.
+Sharing is paused now, so this starts when you turn it on again.
+Sharing is paused, so
+Sharing is paused. All friends see “Not sharing”, and they are not told why.
+Sharing is paused. You can change this in Settings.
+Sharing is still paused. Try again later.
+Shows your patterns
+Sign in
+Sign in again
+Sign out
+Sign out and delete the log here
+Sign out and keep the log here
+Sign out?
+Signed in with
+Size
+Sizes
+Small
+Smooth and soft
+Smooth snake
+Soft blobs
+Soft pieces with clear edges
+Someone sent you an invite. Accept it only if you know who it is from.
+Something I ate
+Something I ate or drank
+Something went wrong. Try again later.
+Something went wrong. Your log is safe on this phone. Try again later.
+Start
+Starting on
+Still not saved
+Straining
+Such as beets, cranberries, tomato juice, or red food coloring
+Such as blueberries or dark, leafy vegetables
+Such as iron pills or Pepto-Bismol
+SupabasePublishableKey
+SupabaseURL
+Support
+Symptoms
+Tap Not now to keep the log and stay signed out.
+Tap your friend on the Friends tab to change what you share.
+Tar-like poop
+Tell an adult you trust
+That did not save
+That did not work
+That was not deleted
+The Apple login may not be cancelled. To remove it, open the Settings app, tap your name, and tap Sign in with Apple. If PoopPal is there, choose it, tap Delete, and confirm.
+The Apple sign-in did not finish. You can still delete your account. You then remove the app from your Apple Account yourself.
+The app could not confirm that your account is deleted. Check your connection, and then try again.
+The app could not confirm that your password was saved. Go back, tap “Forgot password”, and choose it again.
+The app could not get your whole backup. Logs from another phone may be missing here. If you delete your account now, those logs are gone for good.
+The app needs a connection to check whether sharing is paused.
+The change was not confirmed
+The change was not confirmed.
+The email or the password is wrong. If you used Apple or Google before, go back and choose that.
+The examples are for a day with poops at
+The invite was not accepted. Try again later.
+The last backup did not finish
+The last sign-in on this phone used
+The law where you are says that this app must check it. Choose your age again to share it. If your iPhone does not ask, open the Settings app, and tap your name, Personal Information, and Age Range for Apps.
+The link was not created. Try again later.
+The link works once and expires after 48 hours. Anyone who has it can use it, so send it to one person.
+The log
+The log on this phone belongs to an account that someone asked to delete on this phone. Add it to your account only if it is your log.
+The log on this phone belongs to another account. To keep it private, the app will not add it to yours.
+The log on this phone stays. You can decide about it in the next step.
+The log on this phone was not deleted. Try again.
+The names are saved only on the phone where you blocked someone.
+The new name was not saved
+The other account's backup does not change.
+The same about them.
+There is no connection. Try again later.
+There is no connection. Try again.
+There is no connection. Your log is safe on this phone. Try again later.
+There is nothing to export yet.
+There were too many tries. Wait a few minutes, and then try again.
+They also see the shape, size, and color of each poop today. If there are none today, they see the time of your last poop.
+They do not see how many or when.
+This cannot be undone.
+This code is wrong or too old. Use the code from the newest email, or send a new one.
+This deletes your account, your backup, your name, your friends, and everything else on the server, except reports that others made about you. It cannot be undone.
+This email address does not work. Check it, and then try again.
+This invite does not work
+This name is not allowed, because it has a word that can offend people. Choose another name.
+This password is too easy to guess. Choose a different one.
+This password is too long. Letters such as é count as two, and an emoji counts as four or more.
+This phone is not connected yet. The app tries again when you open it.
+This version of the app cannot add friends yet.
+This version of the app has no accounts.
+Time
+Time (
+Time (UTC)
+Time shown
+Times
+Times and details
+Today
+Today,
+Tracker
+Try again
+Try again later.
+Try again when you have a connection.
+Try the Apple sign-in again
+Turn on notifications
+Unblock
+Under 13
+Use 8 to 72 characters.
+Use at most
+Visible blood
+Vomiting
+Waiting for a connection
+Watery, with no solid pieces
+Weight loss
+Welcome to PoopPal!
+What
+What color was it?
+What could the black color be?
+What could the red color be?
+What did it look like?
+What friends see
+What happened?
+What stays private
+What they see
+What you see
+What you share with
+When was it?
+Which new poops your friends have not been told about yet, and when our server last handled a notification about you. If you turn on notifications, also the address that Apple gives this phone for them. Apple delivers them, and they show your name to your friends.
+Who else could see it
+Who helps you sign in
+YES
+Yellow
+Yes or no
+Yes, log it!
+Yes, that is all of them
+You already have 10 open invites. Wait until one is used or expires.
+You and
+You are friends
+You are signed out. New logs stay on this phone until you sign in again.
+You are signed out. Sign in again in Settings, and then change your name.
+You are still signed in. Try again.
+You both stop seeing each other's poops, and you cannot add each other again.
+You both stop seeing each other's poops.
+You can delete your account in Settings at any time. This deletes your data from the server, except reports about you, which can stay for up to a year. Backups and technical logs can stay for a limited time.
+You can send 10 reports a day. Try again tomorrow.
+You can share less, pause, or remove a friend at any time.
+You cannot add friends yet
+You cannot undo this.
+You do not become friends again. One of you needs a new invite for that.
+You have not logged a brown poop for more than 3 days.
+You logged a high fever.
+You logged a mushy or liquid poop, and one or more of these: high fever, severe pain, vomiting, dehydration, or feeling faint or confused.
+You logged a red, black, tarry, or bloody poop, and you logged feeling faint or confused. Call your local emergency number now.
+You logged confusion.
+You logged dehydration.
+You logged feeling faint.
+You logged few or hard poops this week, and one or more of these: severe pain, vomiting, fever, blood, lower back pain, weight loss, or not passing gas.
+You logged few or hard poops this week.
+You logged mushy or liquid poops on 3 days in a row.
+You logged not passing gas.
+You logged severe pain.
+You logged six or more mushy or liquid poops within 24 hours.
+You logged something that can need a doctor. Show it to a parent or another adult you trust today. If you feel very ill, tell them now, or call your local emergency number.
+You logged visible blood, a tarry poop, or a red or black color without a known cause.
+You logged vomiting.
+You logged weight loss.
+You need an account to add a friend.
+You need an account to add a friend. After you sign in, you can still say no.
+You need an account to add friends.
+You used
+You usually go
+Your account
+Your account is deleted. If others made reports about you, those can stay on the server for up to a year.
+Your account was deleted.
+Your age range was not shared
+Your answer stays on this phone.
+Your answers are still here. Keep this screen open and try again.
+Your backup stays on the server. Delete the log here if someone else will use this phone.
+Your code
+Your friends could not be loaded.
+Your friends see this name.
+Your friends will show here later.
+Your friends, what you share with each of them, whether sharing is paused, your invites, who you block, and reports by you or about you, with the reported name.
+Your iPhone settings do not allow notifications from this app.
+Your link is ready. Send it now, because the app cannot show it again.
+Your log
+Your log could not be deleted
+Your log did not change. Try again.
+Your log did not open
+Your log is only on this phone. If you lose the phone or delete the app, you lose the log.
+Your log is saved
+Your log shows fewer than 3 in the last 7 days.
+Your log stays on this phone, and nobody else sees it.
+Your log stays on this phone. It is not part of your iCloud backup. The app has no ads and no tracking.
+Your login ended, so the app could not delete your account. Sign in again, and then delete it. If the app then asks for your name, your account was already deleted.
+Your login expired. Sign in again, and then accept the invite.
+Your name
+Your name, and only what you choose for each friend. Friends never see your symptoms.
+Your name, your time zone, and your email. With Apple or Google, also an ID from Apple or Google. Apple lets you hide your real email. Google also gives us the name on your Google Account and a link to its picture. If you choose a password, we keep only a scrambled copy (a hash), not the password itself. Each login also saves the time, your IP address, and what kind of app connected.
+Your patterns
+Your report was not sent.
+Your rhythm shows after
+a blocked bowel
+abdominal pain
+about
+about every
+about once a day
+about twice a day
+accept_invite
+access_denied
+ageFromApple
+ageGroup
+and
+apple_authorization_code
+application/x-www-form-urlencoded
+aps-environment
+are friends
+arrow.clockwise
+at
+authorization_code
+bell.fill
+bleeding
+block_user
+blocked_id
+blocker_id
+blocks
+calendar
+cannot_pass_gas
+changes are
+changes are not backed up yet. If you delete the log here, you lose those changes.
+characters.
+characters. You have
+chart.bar
+check-in
+check-ins
+checkIn
+check_in
+checkmark.circle.fill
+chevron.forward
+chevron.left
+chevron.right
+circle
+client_id
+code
+code_challenge
+code_challenge_method
+code_verifier
+color
+com.kurtjallo.pooppal
+confusion
+constipation
+create_invite
+day
+days
+dehydration
+delete-account
+delete_entry
+deleted_entries
+deletionAsked
+development
+device_token
+diarrhea
+display_name
+display_name,time_zone,sharing_paused
+display_name_is_polite
+dizziness
+doc.text.fill
+done
+email
+email_address_invalid
+embedded
+entries
+entry_id
+envelope.fill
+error
+exclamationmark.bubble.fill
+exclamationmark.triangle.fill
+fever
+friend_links
+friends_today
+from
+gastrointestinal-bleeding
+gearshape.fill
+grant_type
+hand.raised
+hand.raised.fill
+hasUnfinishedSignIn
+high_fever
+https
+https://
+https://accounts.google.com/o/oauth2/v2/auth
+https://medlineplus.gov/ency/article/
+https://my.clevelandclinic.org/health/symptoms/stool-poop-color
+https://oauth2.googleapis.com/token
+https://www.niddk.nih.gov/health-information/digestive-diseases/
+i
+id
+id,owner_id,kind,occurred_at,local_day,shape,size,color,color_cause,symptoms
+info.circle.fill
+is not told. After a block, you cannot report them here.
+is not told. If someone is in danger, contact the police first.
+is not told. To be friends again, one of you needs a new invite.
+is still in your friend list.
+last time.
+lastLogin
+level
+list.clipboard.fill
+lock.fill
+log.store
+logs
+lower_back_pain
+may still see this level:
+mild_pain
+mobileprovision
+more
+names.json
+nonce
+not in the other account's backup yet.
+not-yet.txt
+notSaved
+notYetDay
+notifications
+notify-friends
+of 3
+on this phone will be added to your account.
+openid email profile
+other
+owner_id
+owner_id,id
+pause.fill
+pencil
+person.fill.badge.minus
+person.slash
+phone.fill
+poop
+poop color
+poops
+poops on
+profile_required
+profiles
+prompt
+questionmark.bubble.fill
+r
+reason
+rectangle.portrait.and.arrow.right
+redirect_uri
+register_push_token
+remove_friend
+remove_push_token
+report_user
+response_type
+s
+safe on this phone and will be sent later.
+scope
+seconds
+sees “Not sharing” for now.
+sees: “
+select_account
+severe_pain
+shape
+shares with you
+sharing_paused
+since
+size
+square.and.arrow.up.fill
+square.dashed
+state
+stethoscope
+time
+time_zone
+times
+times a day
+times today
+today at
+too
+trash.fill
+viewer_id
+visible_blood
+vomiting
+was not blocked.
+was not removed.
+weight loss
+weight_loss
+wifi.slash
+xmark
+yes_no
+yesterday at

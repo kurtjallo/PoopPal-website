@@ -1,6 +1,7 @@
 ---
 import Page from "../layouts/Page.astro";
 import { settings } from "../site.ts";
+import { hasAccounts } from "../settings.ts";
 ---
 <Page title={`Support – ${settings.APP_NAME}`} description="Answers to common questions, and how to delete your data." main="text">
 	<div class="wall"><h1>Support</h1><img class="mascot" src="/pictures/hello.webp" alt="" width="640" height="852"></div>
@@ -11,14 +12,30 @@ import { settings } from "../site.ts";
 	<ol>
 		<li>In <strong>Settings</strong>, tap <strong>Delete account</strong>. You must be signed in.</li>
 		<li>If you want a copy of your log, tap <strong>Export your log</strong> on that screen.</li>
-		<li>Tap <strong>Delete account</strong> again, and confirm. If your account uses Apple, the app asks you to sign in with Apple, so that it can also cancel its Apple login. If the Apple sign-in does not finish, tap <strong>Delete account anyway</strong>.</li>
-		<li>Choose <strong>Delete the log on this phone</strong>, or keep it.</li>
+		<li>Tap <strong>Delete account</strong> again, and confirm. If your account uses Apple, the iPhone app asks you to sign in with Apple, so that it can also cancel its Apple login. If the Apple sign-in does not finish, tap <strong>Delete account anyway</strong>.</li>
+		<li>Choose <strong>Delete the log on this phone</strong> (in the web app: <strong>Delete the log in this browser</strong>), or keep it.</li>
 	</ol>
 	<p>If the app says that the Apple login may not be cancelled, remove it yourself. Open the iPhone’s Settings app, tap your name, tap <strong>Sign in with Apple</strong>, and choose {settings.APP_NAME}. Then tap <strong>Delete</strong>, and confirm.</p>
 	<p>If you used Google, the app can stay in the list of your Google Account. It has no access to your Google Account. To remove it, open <strong>myaccount.google.com/connections</strong>, choose {settings.APP_NAME}, and delete the connection.</p>
-	<p>If you only delete the app, your account and its data stay on our server. If you never made an account, delete the app to delete your log.</p>
+	<p>If you only delete the app, your account and its data stay on our server. If you never made an account, delete the app to delete your log. For the web app, delete the data of this website in the settings of your browser.</p>
 	<p>To delete one log, find it in <strong>Tracker</strong> and tap the trash button next to it.</p>
 	<p>A few things can remain after you delete your account. The <a href="/privacy/#remains">privacy policy</a> lists them.</p>
+
+	<h2 id="web-app">The web app</h2>
+	<details>
+		<summary>Is the web app the same as the iPhone app?</summary>
+		<p>It has the same log, patterns, health information, backup, and friends. With an account, you see the same log in both. The web app has no notifications and no Sign in with Apple.</p>
+	</details>
+	<details>
+		<summary>Where is my log in the web app?</summary>
+		<p>Without an account, it is only in the browser where you made it. Another browser, or a private window, starts with an empty log. If you clear the data of the browser, you lose the log.</p>
+		<p>Safari, and other browsers on an iPhone, can also delete it if you do not open the web app for 7 days. An account keeps a backup.</p>
+	</details>
+	<details>
+		<summary>Can I put the web app on my Home Screen?</summary>
+		<p>Yes. In Safari, tap the share button, and then <strong>Add to Home Screen</strong>. In Chrome, open the menu and tap <strong>Add to Home screen</strong> or <strong>Install app</strong>.</p>
+		<p>On an iPhone, do this before your first log. The icon there has a log of its own, so it starts empty. With an account, sign in there, and your log comes back.</p>
+	</details>
 
 	<h2>Your log</h2>
 	<details>
@@ -27,7 +44,7 @@ import { settings } from "../site.ts";
 	</details>
 	<details>
 		<summary>I lost my phone. Can I get my log back?</summary>
-		<p>Yes, if you had an account and your log was backed up. Sign in on the new phone in the same way as before: with the same Apple Account, the same Google Account, or the same email and password.</p>
+		<p>Yes, if you had an account and your log was backed up. Sign in on the new phone, or in the web app, in the same way as before: with the same Apple Account, the same Google Account, or the same email and password. The web app has no Sign in with Apple.</p>
 		<p>Without an account, the log was only on the lost phone, and we cannot restore it.</p>
 	</details>
 	<details>
@@ -49,7 +66,7 @@ import { settings } from "../site.ts";
 
 	<details>
 		<summary>The app says that the log is not mine</summary>
-		<p>The log on that phone belongs to another account, so the app does not add it to yours. If it is your log, you probably signed in another way before. Go back, and use that one. If it is not yours, you can stay signed out and keep it. Or you can delete it from the phone and continue with your own account.</p>
+		<p>The log on that phone or in that browser belongs to another account, so the app does not add it to yours. If it is your log, you probably signed in another way before. Go back, and use that one. If it is not yours, you can stay signed out and keep it. Or you can delete it there and continue with your own account.</p>
 	</details>
 	<details id="name">
 		<summary>Can I change my name?</summary>
@@ -61,12 +78,12 @@ import { settings } from "../site.ts";
 	<details>
 		<summary>My invite link does not work</summary>
 		<p>A link works once and expires after 48 hours. Ask your friend for a new one. The app does not say why a link failed.</p>
-		<p>A new link does not cancel an older one. Each unused link works until its own 48 hours end.</p>
+		<p>A new link does not cancel an older one. Each unused link works until its own 48 hours end. But if you remove a friend, or a friend removes you, all your unused links stop working.</p>
 		<p>Check that you opened the full link. If the message app cut off the end, the code is missing.</p>
 	</details>
 	<details>
 		<summary>The link opens a web page and not the app</summary>
-		<p>If you have the app, tap <strong>Open in {settings.APP_NAME}</strong> on that page. If nothing opens, check that the app is installed on the iPhone you are using.</p>
+		<p>{hasAccounts(settings) && <>That page has two buttons. <strong>Accept in the browser</strong> works without the app. </>}If you have the app, tap <strong>Open in the iPhone app</strong>. If nothing opens, check that the app is installed on the iPhone you are using.</p>
 	</details>
 
 	<h2>Friends and sharing</h2>
@@ -96,7 +113,7 @@ import { settings } from "../site.ts";
 	</details>
 	<details>
 		<summary>How do I turn notifications on or off?</summary>
-		<p>Use <strong>Friend updates</strong> in Settings. You need at least one friend to turn it on. If your iPhone does not allow notifications from the app, that screen has a button that opens your iPhone settings.</p>
+		<p>Only the iPhone app has them. Use <strong>Friend updates</strong> in Settings. You need at least one friend to turn it on. If your iPhone does not allow notifications from the app, that screen has a button that opens your iPhone settings.</p>
 	</details>
 	<details>
 		<summary>I did not get a notification</summary>

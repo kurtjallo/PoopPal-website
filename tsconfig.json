@@ -2,5 +2,6 @@
 	"extends": "astro/tsconfigs/strict",
 	"include": [".astro/types.d.ts", "**/*"],
 	"exclude": ["dist", ".cache", "tests"],
-	"compilerOptions": { "allowImportingTsExtensions": true, "noEmit": true, "types": ["node"] }
+	"compilerOptions": { "allowImportingTsExtensions": true, "noEmit": true, "types": ["node"],
+		"erasableSyntaxOnly": true, "jsx": "react-jsx", "jsxImportSource": "preact" }
 }

@@ -3,7 +3,8 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { parseSettings } from "../src/settings.ts";
-import { build, copyWebsite, good, settingsText } from "./helpers.mjs";
+import { checkSite, headersFor } from "../check.ts";
+import { build, copyWebsite, good, serve, settingsText } from "./helpers.mjs";
 
 const problems = (changes) => parseSettings(settingsText({ ...good, ...changes })).problems;
 
@@ -55,8 +56,9 @@ test("empty settings stop the build, name each value, and remove an old build", 
 	writeFileSync(join(folder, "settings.txt"), settingsText(Object.fromEntries(Object.keys(good).map((name) => [name, ""]))));
 	const result = build(folder);
 	assert.equal(result.status, 1);
-	for (const name of Object.keys(good).filter((name) => name !== "APP_STORE_LINK")) assert.match(result.stderr, new RegExp(`${name} is missing`));
-	assert.doesNotMatch(result.stderr, /APP_STORE_LINK/);
+	const optional = ["APPLE_TEAM_ID", "APP_STORE_LINK", "GOOGLE_WEB_CLIENT_ID", "TURNSTILE_SITE_KEY"];
+	for (const name of Object.keys(good).filter((name) => !optional.includes(name))) assert.match(result.stderr, new RegExp(`${name} is missing`));
+	for (const name of optional) assert.ok(!result.stderr.includes(name), name);
 	assert.ok(!existsSync(join(folder, "dist")));
 });
 
@@ -73,6 +75,12 @@ test("wrong values are refused", () => {
 		LAST_UPDATED: ["2099-01-01"],
 		LOG_RETENTION: ["a while", "0 days", "7"],
 		BACKUP_RETENTION: ["no", "0 days"],
+		SUPABASE_URL: ["http://sampleprojectsamples.supabase.co", "https://sampleprojectsamples.supabase.co/", "https://evil.app", "https://sampleprojectsamples.supabase.co.evil.app", "https://x.supabase.co; script-src *"],
+		// A secret key or an old key that can do everything must never get into the web app.
+		SUPABASE_KEY: ["sb_secret_sampleSampleSampleSample", "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoic2VydmljZV9yb2xlIn0.c2ln", "sb_publishable_", "sb_publishable_sampleSampleSample\"><x"],
+		EMAIL_SIGN_IN: ["yes", "ON", "true"],
+		GOOGLE_WEB_CLIENT_ID: ["123-abc", "123-abc.apps.googleusercontent.com.evil.app", "GOCSPX-sampleSecret"],
+		TURNSTILE_SITE_KEY: ["1x00000000000000000000AA", "key", "0x4 script-src *"],
 		APP_STORE_LINK: ["https://apps.apple.com/app/idAPP_ID", "https://evil.app/id1234567890", "javascript:alert(1)"],
 	};
 	for (const [name, values] of Object.entries(wrong)) {
@@ -85,12 +93,76 @@ test("wrong values are refused", () => {
 	assert.deepEqual(problems({}), []);
 });
 
+test("an email sign-in needs the check for robots", () => {
+	assert.deepEqual(problems({ TURNSTILE_SITE_KEY: "" }).map((problem) => problem.split(" ")[0]), ["TURNSTILE_SITE_KEY"]);
+	assert.deepEqual(problems({ TURNSTILE_SITE_KEY: "", EMAIL_SIGN_IN: "off" }), []);
+});
+
 test("mistakes in the file itself are reported", () => {
 	const { problems } = parseSettings(`${settingsText(good)}DOMIAN = pal.app\nDOMAIN = pal.app\nhello\n`);
 	assert.equal(problems.length, 3);
 	const windows = parseSettings("\uFEFF" + settingsText(good).replaceAll("\n", "\r\n"));
 	assert.deepEqual(windows.problems, []);
 	assert.equal(windows.values.DOMAIN, good.DOMAIN);
+});
+
+const appPolicy = (dist) => headersFor("/app/", readFileSync(join(dist, "_headers"), "utf8"))["content-security-policy"];
+
+test("without an Apple team there is no link file, and the site still works", async (t) => {
+	const folder = copyWebsite(t, { APPLE_TEAM_ID: "" });
+	assert.equal(build(folder).status, 0);
+	const dist = join(folder, "dist");
+	assert.ok(!existsSync(join(dist, ".well-known/apple-app-site-association")));
+	assert.deepEqual(await checkSite(await serve(t, dist), dist), []);
+});
+
+test("the web app gets its settings, and may talk only to our server", (t) => {
+	const folder = copyWebsite(t, { EMAIL_SIGN_IN: "off", TURNSTILE_SITE_KEY: "" });
+	assert.equal(build(folder).status, 0);
+	const dist = join(folder, "dist");
+	const html = readFileSync(join(dist, "app/index.html"), "utf8");
+	for (const value of [good.SUPABASE_URL, good.SUPABASE_KEY, good.GOOGLE_WEB_CLIENT_ID]) assert.ok(html.includes(`"${value}"`), value);
+	assert.equal(JSON.parse(readFileSync(join(dist, "app/manifest.webmanifest"), "utf8")).name, good.APP_NAME);
+	const policy = appPolicy(dist);
+	assert.match(policy, new RegExp(`connect-src ${good.SUPABASE_URL};`));
+	assert.doesNotMatch(policy, /unsafe|cloudflare|\*|,/);
+	// Every other page may still contact nobody.
+	const other = headersFor("/privacy/", readFileSync(join(dist, "_headers"), "utf8"))["content-security-policy"];
+	assert.match(other, /default-src 'none'/);
+	assert.doesNotMatch(other, /connect-src/);
+});
+
+test("without a way to sign in, the web app may contact nobody", (t) => {
+	const folder = copyWebsite(t, { EMAIL_SIGN_IN: "off", GOOGLE_WEB_CLIENT_ID: "" });
+	assert.equal(build(folder).status, 0);
+	assert.match(appPolicy(join(folder, "dist")), /connect-src 'none'/);
+	assert.doesNotMatch(appPolicy(join(folder, "dist")), /https:/);
+});
+
+test("without a way to sign in, the invite page offers only the iPhone app", (t) => {
+	const pages = (changes) => {
+		const folder = copyWebsite(t, changes);
+		assert.equal(build(folder).status, 0);
+		return ["i", "support"].map((name) => readFileSync(join(folder, "dist", name, "index.html"), "utf8"));
+	};
+	const [[on], [off, support]] = [pages({}), pages({ EMAIL_SIGN_IN: "off", GOOGLE_WEB_CLIENT_ID: "", TURNSTILE_SITE_KEY: "" })];
+	assert.match(on, /Accept in the browser/);
+	assert.doesNotMatch(off, /in the browser|web app|id="browser"/);
+	assert.match(off, /class="btn" id="open"/);
+	assert.doesNotMatch(support, /Accept in the browser/);
+});
+
+test("the check for robots may load only from Cloudflare", (t) => {
+	const folder = copyWebsite(t, {});
+	assert.equal(build(folder).status, 0);
+	const policy = appPolicy(join(folder, "dist"));
+	assert.match(policy, /script-src 'self' https:\/\/challenges\.cloudflare\.com;/);
+	assert.match(policy, /frame-src https:\/\/challenges\.cloudflare\.com;/);
+});
+
+test("the key in settings.txt is publishable", () => {
+	const { values } = parseSettings(readFileSync(new URL("../settings.txt", import.meta.url), "utf8"));
+	assert.match(values.SUPABASE_KEY, /^sb_publishable_/);
 });
 
 test("hostile text is shown as text and cannot use the page's own features", (t) => {

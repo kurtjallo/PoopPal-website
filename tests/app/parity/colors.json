@@ -1,0 +1,143 @@
+{
+	"Action": [
+		"#0B6FA8",
+		"#79CDFB"
+	],
+	"ActionEdge": [
+		"#0B6FA8",
+		"#0B5F90"
+	],
+	"ActionFill": [
+		"#1899D6"
+	],
+	"ActionSoft": [
+		"#D7F0FF",
+		"#15394D"
+	],
+	"ActionSoftEdge": [
+		"#5EC4FF",
+		"#2E7FAA"
+	],
+	"AdviceEdge": [
+		"#F3C892",
+		"#8A5628"
+	],
+	"AdviceIcon": [
+		"#D9730D"
+	],
+	"AdviceSoft": [
+		"#FFF3E6",
+		"#3D2716"
+	],
+	"Card": [
+		"#FFFFFF",
+		"#2B201A"
+	],
+	"Cocoa": [
+		"#3B2418",
+		"#F9EFE8"
+	],
+	"Danger": [
+		"#CF352B",
+		"#FF8F84"
+	],
+	"FaceLilac": [
+		"#CFC2FF"
+	],
+	"FacePink": [
+		"#FFB3D6"
+	],
+	"HeaderBlue": [
+		"#5EC4FF"
+	],
+	"HeaderBlueShade": [
+		"#2C93F0"
+	],
+	"HeaderPurple": [
+		"#8C71FC"
+	],
+	"HeaderPurpleShade": [
+		"#6A4DE4"
+	],
+	"HeaderTeal": [
+		"#15CFBE"
+	],
+	"HeaderTealShade": [
+		"#08A496"
+	],
+	"HeaderYellow": [
+		"#FDD62E"
+	],
+	"HeaderYellowEdge": [
+		"#DDB20A"
+	],
+	"HeaderYellowShade": [
+		"#E9A60E"
+	],
+	"Line": [
+		"#E9E1DB",
+		"#4B3B31"
+	],
+	"MutedText": [
+		"#7A665C",
+		"#C9B6AA"
+	],
+	"OnAction": [
+		"#FFFFFF"
+	],
+	"OnHeader": [
+		"#3B2418"
+	],
+	"Screen": [
+		"#FFFFFF",
+		"#1C1410"
+	],
+	"StoolBlack": [
+		"#332B27",
+		"#1B1513"
+	],
+	"StoolBlackEdge": [
+		"#332B27",
+		"#A8978C"
+	],
+	"StoolBrown": [
+		"#8A4B2A",
+		"#B36D43"
+	],
+	"StoolGreen": [
+		"#5F8A2D",
+		"#7FA944"
+	],
+	"StoolPale": [
+		"#DDD2C1"
+	],
+	"StoolPaleEdge": [
+		"#94836F",
+		"#DDD2C1"
+	],
+	"StoolRed": [
+		"#B8362E",
+		"#D9574E"
+	],
+	"StoolYellow": [
+		"#DDA823",
+		"#E3B53F"
+	],
+	"SunSoft": [
+		"#FFF7D6",
+		"#3A2D10"
+	],
+	"SunSoftEdge": [
+		"#F5E08A",
+		"#77601C"
+	],
+	"TileOrange": [
+		"#CF7A00"
+	],
+	"TilePink": [
+		"#E84B83"
+	],
+	"TileTeal": [
+		"#0B9E90"
+	]
+}

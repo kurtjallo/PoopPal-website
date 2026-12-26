@@ -15,6 +15,7 @@ DOMAIN =
 PAGES_PROJECT =
 
 # 10 letters and digits, from "Membership details" in the Apple Developer account. It is not a key ID.
+# Leave it empty until you have a paid account. Invite links then open the website, and not the iPhone app.
 APPLE_TEAM_ID =
 
 # The person or company that runs the app
@@ -41,3 +42,27 @@ BACKUP_RETENTION =
 
 # Leave this empty until people can download the app. Then use the https://apps.apple.com/... address.
 APP_STORE_LINK =
+
+# The web app at /app/
+
+# The server that holds accounts: the same project as the iPhone app.
+SUPABASE_URL = https://tzcvihqzoagghfswmpem.supabase.co
+
+# The publishable key of that project, from Settings > API Keys. It is public: everyone who opens the web app gets it.
+# Never put the secret key here.
+SUPABASE_KEY = sb_publishable_S327aPVU_mZLTUoG3ChiKw_JACp_tWP
+
+# Write on when the server can send emails with codes (SMTP) and checks for robots. "Turn on Google and email" in the
+# server guide explains it. It needs TURNSTILE_SITE_KEY below.
+# While this is off and there is no Google client below, the web app works without accounts, backup, and friends.
+EMAIL_SIGN_IN = off
+
+# Shows "Continue with Google". Leave it empty to hide it. It is the ID of a Google client of the type
+# "Web application", and it is not a secret. In that client, add https://<domain>/app/ under "Authorized redirect URIs".
+# The server must know the ID too: in Supabase, add it to the client IDs of the Google provider.
+GOOGLE_WEB_CLIENT_ID =
+
+# The site key of Cloudflare Turnstile, which checks that a person asks for an email and not a robot. It is not a secret.
+# EMAIL_SIGN_IN = on needs it. Without the check, a robot could use up the emails, or ask which addresses have an account.
+# The check must be on in Supabase too. Sign-ups with an email fail if the two differ.
+TURNSTILE_SITE_KEY =

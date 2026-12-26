@@ -1,30 +1,33 @@
 ---
 import Page from "../layouts/Page.astro";
 import { settings, has } from "../site.ts";
+import { hasAccounts } from "../settings.ts";
+
+// Friends need an account, so without a way to sign in only the iPhone app can accept.
+const inBrowser = hasAccounts(settings);
 ---
-<Page title={`You have an invite – ${settings.APP_NAME}`} description="Open this link on your iPhone to accept it." color="teal" listed={false} main="invite">
+<Page title={`You have an invite – ${settings.APP_NAME}`} description={inBrowser ? "Accept it in the browser, or in the iPhone app." : "Accept it in the iPhone app."} color="teal" listed={false} main="invite">
 	<div class="wall">
 		<div>
 			<h1>You have an invite</h1>
-			<p class="lead">Someone wants to share with you on {settings.APP_NAME}, a private poop tracker for iPhone. Accept only if you know who sent the link.</p>
-			<a class="btn" id="open" hidden>Open in {settings.APP_NAME}</a>
+			<p class="lead">Someone wants to share with you on {settings.APP_NAME}, a private poop tracker. Accept only if you know who sent the link.</p>
+			<div class="choices" id="choices" hidden>
+				{inBrowser && <a class="btn" id="browser">Accept in the browser</a>}
+				<a class={inBrowser ? "btn second" : "btn"} id="open">Open in the iPhone app</a>
+			</div>
 			<p class="note" id="missing" role="status" hidden>The invite code in this link is missing or damaged. Open the full link from your friend’s message, or ask them for a new one.</p>
 		</div>
 		<img class="mascot" src="/pictures/friends.webp" alt="Two capybaras on toilets laugh together" width="760" height="632">
 	</div>
 
-	<h2>If you do not have the app</h2>
+	<h2>How to accept</h2>
 	<ol>
-		<li><div><h3>Get {settings.APP_NAME} on your iPhone</h3>
-			{has("APP_STORE_LINK") ? <>
-			<p><a href={settings.APP_STORE_LINK}>Get the app on the App Store</a>. Open it once, and answer the question about your age. Friends are for people who are 18 or over.</p>
-			</> : <>
-			<p>{settings.APP_NAME} is coming soon to the App Store.</p>
-			</>}
-			</div></li>
-		<li><div><h3>Tap your friend’s link again</h3><p>Go back to their message and tap the link. It opens the app.</p></div></li>
+		{inBrowser
+			? <li><div><h3>Tap Accept in the browser</h3><p>The web app needs no installation. It first asks about your age, because friends are for people who are 18 or over.</p></div></li>
+			: <li><div><h3>Tap Open in the iPhone app</h3><p>You need the app on your iPhone. Friends are for people who are 18 or over.</p></div></li>}
 		<li><div><h3>Sign in, and then tap Add friend</h3><p>You need an account to add a friend. After you sign in, you can still say no.</p></div></li>
 	</ol>
+	{has("APP_STORE_LINK") && <p>Do you want the iPhone app? <a href={settings.APP_STORE_LINK}>Get the app on the App Store</a>, open it once, and then tap your friend’s link again.</p>}
 
 	<h2>What you share</h2>
 	<ul>
@@ -36,8 +39,8 @@ import { settings, has } from "../site.ts";
 
 	<h2>About this link</h2>
 	<p>It works once and expires after 48 hours. Keep it to yourself, because anyone who has it can use it.</p>
-	<p>This page does not send or save your invite code. <a href="/support/#invites">Get help with invites</a>.</p>
-	<noscript><p class="note">The button on this page needs JavaScript. You do not need the button: with the app installed, tap the link in your friend’s message.</p></noscript>
+	<p>This page does not send your invite code to us. <a href="/support/#invites">Get help with invites</a>.</p>
+	<noscript><p class="note">The buttons on this page need JavaScript. With the iPhone app, you do not need them: tap the link in your friend’s message.</p></noscript>
 </Page>
 <script>
 	import "../scripts/invite.ts";

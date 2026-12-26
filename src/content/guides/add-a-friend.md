@@ -6,8 +6,8 @@ order: 2
 You need an account to add a friend. Your friend needs one too.
 
 1. On the **Friends** tab, tap **Invite a friend**.
-2. Tap **Create a link**, and then **Send the link**.
-3. Your friend taps the link and signs in, and then taps **Add friend**.
+2. Tap **Create a link**, and then **Send the link**. On a computer, tap **Copy the link**, and paste it in a message.
+3. Your friend taps the link, opens it in the browser or in the iPhone app, and signs in. Then they tap **Add friend**.
 
 The link works once and expires after 48 hours. Anyone who has it can use it, so send it to one person.
 
