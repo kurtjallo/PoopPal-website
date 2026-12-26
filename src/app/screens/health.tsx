@@ -1,9 +1,10 @@
 // Health messages and questions. Mirrors AdviceCard, HealthQuestionViews, CalmResult, and TellAnAdult in the iPhone app.
+import { useEffect } from "preact/hooks";
 import { useApp } from "../context.ts";
 import { type ColorAnswer, type ColorQuestion, colorAnswers } from "../health/facts.ts";
 import { type Advice, Urgency } from "../health/rules.ts";
 import { relativeTime } from "../model/dates.ts";
-import { useFocus } from "../ui/hooks.ts";
+import { useFocus, useSeen } from "../ui/hooks.ts";
 import { CheckMark, type IconName, IconTile } from "../ui/icons.tsx";
 
 /** Only the emergency title gives an order, because its source says to get emergency help right away. */
@@ -84,14 +85,18 @@ const AnswerButton = ({ title, detail, onClick }: { title: string; detail?: stri
 	<button type="button" class="card button answer" onClick={onClick}>{title}{detail && <span class="supporting">{detail}</span>}</button>;
 
 /** Replaces the celebration after a log that needs a question or advice. */
-export function CalmResult({ advice, question, now, onAnswer }: {
+export function CalmResult({ advice, question, isCovered, now, onAnswer }: {
 	advice: readonly Advice[];
 	question: ColorQuestion | null;
+	/** True while a sheet is on top. A change under it counts when the sheet is gone. */
+	isCovered: boolean;
 	now: number;
 	onAnswer: (answer: ColorAnswer) => void;
 }) {
 	const { ageGroup } = useApp();
-	const title = useFocus<HTMLHeadingElement>(question);
+	const content = useSeen(JSON.stringify([advice, question]), isCovered);
+	const title = useFocus<HTMLHeadingElement>(content);
+	useEffect(() => title.current?.closest(".dialog-body")?.scrollTo(0, 0), [content]);
 	return (
 		<>
 			<h1 class="heading saved" ref={title} tabIndex={-1}><CheckMark />Your log is saved</h1>

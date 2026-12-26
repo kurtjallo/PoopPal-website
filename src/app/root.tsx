@@ -143,5 +143,6 @@ function usePage(tabs: readonly Tab[], { friends, account, config }: App) {
 		if (route !== expected) replaceRoute(expected);
 		document.title = `${tabNames[tab]} – ${config.appName}`;
 	}, [route, expected]);
+	useEffect(() => scrollTo(0, 0), [expected]);
 	return { tab, page: page ?? screens[tab]() };
 }

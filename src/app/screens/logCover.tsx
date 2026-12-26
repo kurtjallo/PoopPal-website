@@ -88,7 +88,7 @@ export function LogCover({ request, onClose }: { request: LogRequest; onClose: (
 				{step === "checkIn" && <CheckInQuestion saved={entry?.symptoms ?? []} isNew={!flow.savedEntry} save={(chosen) => saveOnce(withSymptoms(flow, chosen, Date.now(), timeZone))} />}
 				{step === "notSaved" && <NotSaved isRepeat={flow.failedSaves > 1} showsMascot={entryAllowsMascot(entry!) && !followUp(entry!)} retry={() => saveOnce(entry!)} />}
 				{step === "done" && (
-					<Done entry={entry!} isEditing={flow.isEditing} result={followUp(entry!)} save={save} close={onClose}
+					<Done entry={entry!} isEditing={flow.isEditing} isCovered={editor !== null} result={followUp(entry!)} save={save} close={onClose}
 						changeTime={() => setEditor("time")} changeSymptoms={() => entry!.poop ? setEditor("symptoms") : setFlow(goBack)} />
 				)}
 			</div>
@@ -192,9 +192,10 @@ function SymptomChoices({ chosen, onChange }: { chosen: readonly Symptom[]; onCh
 
 // The last pages
 
-function Done({ entry, isEditing, result, save, close, changeTime, changeSymptoms }: {
+function Done({ entry, isEditing, isCovered, result, save, close, changeTime, changeSymptoms }: {
 	entry: LogEntry;
 	isEditing: boolean;
+	isCovered: boolean;
 	result: Extract<LogResult, { kind: "calm" }> | null;
 	save: (entry: LogEntry) => void;
 	close: () => void;
@@ -212,7 +213,7 @@ function Done({ entry, isEditing, result, save, close, changeTime, changeSymptom
 	return (
 		<div class={isParty ? "party" : "centered"}>
 			<div class="centered-content">
-				{result ? <CalmResult advice={result.advice} question={result.question} now={now} onAnswer={(answer) => save(answering(entry, answer))} />
+				{result ? <CalmResult advice={result.advice} question={result.question} isCovered={isCovered} now={now} onAnswer={(answer) => save(answering(entry, answer))} />
 					: isCheckIn ? <><CheckMark size={84} /><h1 class="large-title" ref={heading} tabIndex={-1}>{title}</h1></>
 					: <><h1 class="party-title" ref={heading} tabIndex={-1}>{title}</h1><Mascot mood="celebrating" /></>}
 				{/* What you logged. A tap changes the time. */}

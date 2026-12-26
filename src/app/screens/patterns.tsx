@@ -18,7 +18,6 @@ export function Patterns() {
 	return (
 		<Page title="Your patterns" color="yellow" back="/tracker">
 			{hasPoops ? <>
-				<h2 class="screen-title">{headline(rhythm)}</h2>
 				<Frequency summary={summary} />
 				{/* Every poop has a shape, a size, and a color, so all three lists are empty together. */}
 				{summary.shapes.length > 0 && (

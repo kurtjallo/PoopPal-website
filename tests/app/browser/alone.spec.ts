@@ -82,13 +82,17 @@ test("a red poop gets a question and then advice, never the celebration", async 
 	await expect(button(page, /Visible blood/)).toBeVisible();
 	await expect(page.locator("main img")).toHaveCount(0);
 
-	// With a faint feeling it becomes an emergency.
+	// With a faint feeling it becomes an emergency, and the page shows the top of the new card.
+	await page.evaluate(() => scrollTo(0, 9999));
 	await tap(page, "Log symptoms only");
 	await expect(button(page, "Save check-in")).toBeDisabled();
 	await tap(page, "Feeling faint");
 	await tap(page, "Save check-in");
 	await expect(heading(page, "Get emergency help now")).toBeVisible();
 	await expect(top(page).getByText("Call your local emergency number now.")).toBeVisible();
+	await tap(page, "Done");
+	await expect(heading(page, "Home")).toBeFocused();
+	await expect(heading(page, "Get emergency help now")).toBeInViewport();
 });
 
 test("a harmless reason for a black color stops the warning", async ({ page, site }) => {
@@ -172,7 +176,6 @@ test("the patterns count, and their page survives a refresh", async ({ page, sit
 	await logPoop(page);
 	await logPoop(page, { shape: "Pebbles", size: "Small", color: "Green" });
 	await page.goto(`${site}/app/#/tracker/patterns`);
-	await expect(heading(page, "Your rhythm shows after 8 more poops")).toBeVisible();
 	await page.reload();
 	await expect(page.getByRole("img", { name: /Poops per day\. 2 poops since .* The highest bar is 2\./ })).toBeVisible();
 	await tap(page, "12 weeks");

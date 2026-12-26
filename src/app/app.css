@@ -5,7 +5,7 @@
 :root{
 	color-scheme:light dark;
 	--screen:#FFFFFF;--cocoa:#3B2418;--muted:#7A665C;--line:#E9E1DB;--card:#FFFFFF;
-	--action:#0B6FA8;--action-fill:#1899D6;--action-edge:#0B6FA8;--action-soft:#DDF4FF;--action-soft-edge:#84D8FF;
+	--action:#0B6FA8;--action-fill:#1899D6;--action-edge:#0B6FA8;--action-soft:#D7F0FF;--action-soft-edge:#5EC4FF;
 	--advice-soft:#FFF3E6;--advice-edge:#F3C892;--advice-icon:#D9730D;--sun-soft:#FFF7D6;--sun-soft-edge:#F5E08A;--danger:#CF352B;
 	--brown:#8A4B2A;--green:#5F8A2D;--yellow:#DDA823;--red:#B8362E;--black:#332B27;--black-edge:#332B27;--pale:#DDD2C1;--pale-edge:#94836F;
 	/* These stay the same in dark mode, and text on them is always --on-header. */

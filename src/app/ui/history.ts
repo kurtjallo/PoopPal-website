@@ -2,6 +2,9 @@
 // The Back button of the browser closes an open dialog first.
 import { useEffect, useRef, useState } from "preact/hooks";
 
+// The entries of closed dialogs would bring an old place on the page back.
+history.scrollRestoration = "manual";
+
 const listeners = new Set<() => void>();
 const path = () => location.hash.slice(1) || "/";
 

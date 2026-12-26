@@ -1,5 +1,5 @@
 // Home is about today. Mirrors Today/HomeView.swift.
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { type App, loggedEveryPoopOn, useApp } from "../context.ts";
 import { answering, type HealthQuestion } from "../health/facts.ts";
 import { allowsMascot, checkHealth, needsAnAdult } from "../health/rules.ts";
@@ -8,7 +8,7 @@ import { type LocalDay, dayOf } from "../model/localDay.ts";
 import { Mascot, type Mood } from "../ui/art.tsx";
 import { EntryRow } from "../ui/cards.tsx";
 import { Alert } from "../ui/dialog.tsx";
-import { useNow } from "../ui/hooks.ts";
+import { useNow, useSeen } from "../ui/hooks.ts";
 import { doctorReminder } from "../words.ts";
 import { AdviceCard, ColorQuestionView, LoggedEveryPoopView, TellAnAdultCard } from "./health.tsx";
 
@@ -31,12 +31,22 @@ export function Home() {
 	const health = checkHealth(store.entries, now, timeZone, loggedEveryPoopOn(app, today));
 	const card = useCardBehindLog(todayCard(store.entries, now, timeZone, store.notYetDay), app);
 	const isCalm = ageGroup === "adult" ? !allowsMascot(health) : needsAnAdult(health);
+	const title = useRef<HTMLHeadingElement>(null);
+	// Starts at the top again when a card or the question changes. A change behind the log screen counts when that is gone.
+	const seenHealth = useSeen(JSON.stringify(health), app.logRequest !== null);
+	const firstHealth = useRef(seenHealth);
+	useEffect(() => {
+		if (seenHealth === firstHealth.current) return;
+		firstHealth.current = "";
+		scrollTo(0, 0);
+		title.current?.focus({ preventScroll: true });
+	}, [seenHealth]);
 	const actions = <Actions card={card} today={today} showsWhereLogIs={!isCalm} />;
 
 	if (isCalm) {
 		return (
 			<div class="page calm">
-				<h1 class="large-title tab-title">Home</h1>
+				<h1 class="large-title tab-title" ref={title} tabIndex={-1}>Home</h1>
 				<div class="column">
 					{ageGroup === "teen" ? <TellAnAdultCard /> : <>
 						{health.advice.map((advice) => <AdviceCard key={advice.id} advice={advice} />)}
