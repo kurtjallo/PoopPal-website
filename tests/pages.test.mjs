@@ -31,8 +31,11 @@ test("links and IDs match the app", { skip: !hasApp }, () => {
 	assert.ok(script.includes(`/^${codeRule}$/`));
 
 	const bundle = read("../../PoopPal.xcodeproj/project.pbxproj").match(/PRODUCT_BUNDLE_IDENTIFIER = (.+);/)[1];
-	const [details] = JSON.parse(site(".well-known/apple-app-site-association")).applinks.details;
+	const { applinks: { details: [details] }, webcredentials } = JSON.parse(site(".well-known/apple-app-site-association"));
 	assert.deepEqual(details, { appIDs: [`Q7RT2M9XKD.${bundle}`], components: [{ "/": "/i" }, { "/": "/i/*" }] });
+	// Lets the iPhone save and fill in the password of an email account.
+	assert.match(read("../../Config/PoopPal.entitlements"), /<string>webcredentials:\$\(INVITE_DOMAIN[:)]/);
+	assert.deepEqual(webcredentials, { apps: details.appIDs });
 });
 
 test("words that the site quotes are still in the app", { skip: !hasApp }, () => {
