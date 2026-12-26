@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
 import { finishGoogle, startGoogle } from "../../src/app/account/google.ts";
+import { laterServer } from "../../src/app/account/login.ts";
 import { SupabaseServer } from "../../src/app/account/supabase.ts";
 import { MemoryStorage, poop } from "./fakes.mjs";
 
@@ -118,6 +119,92 @@ test("a login that the server ended is gone, and one that nobody could renew sta
 	await answer;
 	assert.equal(offline.server.signedInUser(), me);
 	t.mock.timers.reset();
+});
+
+/** Moves the clock while the library waits before it tries again. */
+async function hurry(t, work) {
+	t.mock.timers.enable({ apis: ["setTimeout"] });
+	let isDone = false;
+	const answer = work().finally(() => { isDone = true; });
+	while (!isDone) { t.mock.timers.tick(30_000); await new Promise((done) => setImmediate(done)); }
+	t.mock.timers.reset();
+	return answer;
+}
+
+test("only an answer that says that the login is gone ends it", async (t) => {
+	for (const error_code of ["refresh_token_not_found", "refresh_token_already_used", "session_not_found", "session_expired", "user_banned"]) {
+		const { server } = client(t, () => [400, { code: 400, error_code, msg: "secret" }], { expiresIn: -60 });
+		await rejects(server.profile(me), "signedOut");
+		assert.equal(server.signedInUser(), null, error_code);
+	}
+	for (const answer of [[429, { error_code: "over_request_rate_limit" }], [400, { error_code: "unexpected" }], [400, "<html>"], [403, {}], [540, {}]]) {
+		const { server, requests } = client(t, () => answer, { expiresIn: -60 });
+		await hurry(t, () => rejects(server.profile(me), "unavailable"));
+		assert.equal(server.signedInUser(), me, `${answer[0]}`);
+		// Someone who is told that there were too many requests must not send more at once.
+		if (answer[0] === 429) assert.equal(requests.length, 1);
+	}
+});
+
+test("a login that the server calls expired is renewed once, and the call goes again", async (t) => {
+	const expired = [401, { code: "PGRST303", message: "JWT expired" }];
+	const isRenewal = (path) => path.includes("grant_type=refresh_token");
+	const { server, requests } = client(t, ({ path, headers }) => isRenewal(path) ? renewed(me) : headers.authorization === "Bearer e30.e30.bmV3" ? [201] : expired);
+	await server.upload(me, poop());
+	assert.deepEqual(requests.map(({ path }) => isRenewal(path)), [false, true, false]);
+	const broken = client(t, ({ path }) => isRenewal(path) ? renewed(me) : expired);
+	await rejects(broken.server.upload(me, poop()), "unavailable");
+	assert.equal(broken.requests.length, 3);
+	// Not into the account of someone else.
+	const theirs = client(t, ({ path }) => isRenewal(path) ? renewed(other) : expired);
+	await rejects(theirs.server.upload(me, poop()), "signedOut");
+	assert.equal(theirs.requests.length, 2);
+});
+
+test("a login lasts for its time on the clock of this device, also if that clock is wrong", async (t) => {
+	for (const hours of [-2, 2]) {
+		const end = Math.floor(Date.now() / 1000) + 3600 + hours * 3600;
+		const { server, storage, requests } = client(t, ({ path }) => path.startsWith("/auth/") ? [200, { ...renewed(me)[1], expires_at: end }] : [201], { user: null });
+		await server.signIn({ kind: "google", idToken: token, nonce: "n", name: "Alex" });
+		const { expires_at } = JSON.parse(storage.getItem("pooppal.login"));
+		assert.ok(Math.abs(expires_at - Date.now() / 1000 - 3600) < 60, `${hours} hours`);
+		for (let count = 0; count < 3; count++) await server.upload(me, poop());
+		assert.equal(requests.length, 4);
+	}
+});
+
+// The code that talks to the server comes later than the log
+
+/** `load` is the download of that code. */
+function later(t, load, options) {
+	const { server, storage, requests } = client(t, () => [200, []], options);
+	return { server: laterServer(storage, () => load(server)), storage, requests };
+}
+
+test("the login is known, and goes away, before the code for the server is there", async (t) => {
+	let arrive;
+	const { server, storage, requests } = later(t, (real) => new Promise((done) => { arrive = () => done(real); }));
+	assert.equal(server.signedInUser(), me);
+	const profile = server.profile(me);
+	const ended = server.signOut();
+	assert.equal(storage.getItem("pooppal.login"), null);
+	assert.equal(server.signedInUser(), null);
+	arrive();
+	await rejects(profile, "signedOut");
+	await ended;
+	assert.deepEqual(requests.map(({ path, headers }) => [path, headers.authorization]), [["/auth/v1/logout?scope=local", "Bearer e30.e30.c2ln"]]);
+});
+
+test("a download of that code that fails or hangs counts as no connection, and the next call tries again", async (t) => {
+	let tries = 0;
+	const { server } = later(t, async (real) => { if (++tries < 3) throw new TypeError("Failed to fetch"); return real; });
+	await rejects(server.profile(me), "noConnection");
+	await server.signOut();
+	assert.equal(tries, 2);
+	await rejects(server.profile(me), "signedOut");
+	assert.equal(tries, 3);
+	const slow = later(t, () => new Promise(() => {}));
+	await hurry(t, () => rejects(slow.server.profile(me), "noConnection"));
 });
 
 test("signing out removes the login at once, and tells the server afterwards", async (t) => {
