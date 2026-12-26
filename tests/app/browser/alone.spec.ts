@@ -14,11 +14,13 @@ test("a first log takes three taps, and survives a refresh", async ({ page, site
 	await expect(page.getByRole("progressbar", { name: "Question 1 of 3" })).toBeVisible();
 	await answer(page, "Smooth snake", "Medium", "Brown");
 	await expect(heading(page, "Logged!")).toBeFocused();
+	await expect(page.getByRole("button", { name: /^Sign up/ })).toHaveCount(0);
 	await tap(page, "Done");
 	await expect(heading(page, "1 time today!")).toBeVisible();
 	// Says it once.
 	await expect(heading(page, "Your log is only in this browser")).toBeVisible();
 	await tap(page, "OK");
+	await expect(page.getByRole("button", { name: /^Sign up/ })).toHaveCount(0);
 	await page.reload();
 	await expect(heading(page, "1 time today!")).toBeVisible();
 	await expect(heading(page, "Your log is only in this browser")).toBeHidden();

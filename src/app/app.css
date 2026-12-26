@@ -146,6 +146,7 @@ main{padding-bottom:var(--bar)}
 .home .column{flex:none}
 .bubble{position:relative;margin-bottom:.9375rem;padding:.5rem 1.125rem;border-radius:1.5rem;background:#fff;box-shadow:0 5px 0 rgb(59 36 24/.16);font-size:2rem;text-align:center}
 .bubble::after{content:"";position:absolute;top:calc(100% - 1px);left:50%;width:26px;height:17px;translate:-50%;background:#fff;clip-path:path("M0 0H26Q16 14 11 15 8 14 0 0z")}
+.sign-up{display:grid;gap:.5rem}
 .actions,.today-group{display:grid;grid-template-columns:minmax(0,1fr);gap:.875rem}
 .pair{display:flex;flex-wrap:wrap;justify-content:space-between}
 .pair .btn{width:auto;padding-inline:.5rem}

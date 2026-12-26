@@ -202,7 +202,7 @@ function Done({ entry, isEditing, isCovered, result, save, close, changeTime, ch
 	changeTime: () => void;
 	changeSymptoms: () => void;
 }) {
-	const { locale, timeZone } = useApp();
+	const { locale, timeZone, store, settings, account, openSignIn } = useApp();
 	const isCheckIn = entry.poop === null;
 	const title = isEditing ? "Changes saved" : isCheckIn ? "Saved" : "Logged!";
 	const heading = useFocus<HTMLHeadingElement>();
@@ -210,6 +210,8 @@ function Done({ entry, isEditing, isCovered, result, save, close, changeTime, ch
 	const time = relativeTime(entry.occurredAt, now, timeZone, locale);
 	const summary = summaryOf(entry, locale);
 	const isParty = !result && !isCheckIn;
+	const isFirst = !isEditing && store.entries.length === 1 && !settings.knowsWhereLogIs;
+	const offersAccount = isFirst && !result && account?.phase === "signedOut" && !account.isBackupPaused;
 	return (
 		<div class={isParty ? "party" : "centered"}>
 			<div class="centered-content">
@@ -226,6 +228,7 @@ function Done({ entry, isEditing, isCovered, result, save, close, changeTime, ch
 			<div class="buttons">
 				<button type="button" class="btn main" onClick={close}>Done</button>
 				<button type="button" class="btn quiet" onClick={changeSymptoms}>{entry.symptoms.length ? "Change symptoms" : "Add symptoms"}</button>
+				{offersAccount && <button type="button" class="btn quiet" onClick={() => { close(); openSignIn(); }}>Sign up to back up your log</button>}
 			</div>
 		</div>
 	);

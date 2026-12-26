@@ -228,6 +228,9 @@ test("signing out keeps or deletes the log, and nobody else can take it", async 
 	};
 	await signOut("Sign out and keep the log here");
 	await expect(button(page, /^Sign in again/)).toBeVisible();
+	await openTab(page, "Home");
+	await expect(button(page, "Sign in again")).toBeVisible();
+	await expect(button(page, "Sign up")).toBeHidden();
 
 	// Bo uses the same browser.
 	await openSignIn(page);
@@ -299,6 +302,23 @@ test("an expired login goes away at once too, with no connection", async ({ devi
 	await signOutAndDelete(page, alex);
 	await expect(button(page, /^Back up your log/)).toBeVisible({ timeout: 3000 });
 	expect(await kept(page.context())).not.toMatch(/occurred_at|access_token/);
+});
+
+test("Home says whose account gets the log, also to the next person at this computer", async ({ device, site }) => {
+	const [eve, page] = [new Person("Eve"), await device()];
+	await signUp(page, eve);
+	const next = await page.context().newPage();
+	await page.close();
+	await next.goto(`${site}/app/`);
+	await expect(top(next).getByText(`Your log goes to ${eve.name}'s account.`)).toBeVisible();
+	await expect(button(next, "Sign up")).toBeHidden();
+	await openTab(next, "Settings");
+	await top(next).getByRole("link", { name: new RegExp(eve.name) }).click();
+	await tap(next, "Sign out");
+	await tap(next, "Sign out and delete the log here");
+	await openTab(next, "Home");
+	await expect(button(next, "Sign up")).toBeVisible();
+	await expect(top(next).getByText(/^Your log goes to/)).toBeHidden();
 });
 
 test("a tab that closes while the account is being deleted leaves nobody signed in", async ({ device, site }) => {

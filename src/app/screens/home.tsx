@@ -41,7 +41,7 @@ export function Home() {
 		scrollTo(0, 0);
 		title.current?.focus({ preventScroll: true });
 	}, [seenHealth]);
-	const actions = <Actions card={card} today={today} showsWhereLogIs={!isCalm} />;
+	const actions = <Actions card={card} today={today} isCalm={isCalm} />;
 
 	if (isCalm) {
 		return (
@@ -101,7 +101,7 @@ function OpenQuestion({ question, today, now }: { question: HealthQuestion; toda
 }
 
 /** What you can do on Home, and today's poops. */
-function Actions({ card, today, showsWhereLogIs }: { card: TodayCard; today: LocalDay; showsWhereLogIs: boolean }) {
+function Actions({ card, today, isCalm }: { card: TodayCard; today: LocalDay; isCalm: boolean }) {
 	const { store, openLog } = useApp();
 	const logPoop = () => openLog({ kind: "poop" });
 	return (
@@ -118,7 +118,8 @@ function Actions({ card, today, showsWhereLogIs }: { card: TodayCard; today: Loc
 				<button type="button" class="btn main" onClick={logPoop}>Log another</button>
 			</>}
 			<button type="button" class="btn quiet" onClick={() => openLog({ kind: "checkIn" })}>Log symptoms only</button>
-			{showsWhereLogIs && <WhereLogIs />}
+			{/* Never next to a health message or a question about a color. */}
+			{!isCalm && <WhereLogGoes />}
 			{/* Last, so the buttons are between it and the capybara. */}
 			<p class="supporting center">{doctorReminder}</p>
 		</div>
@@ -128,11 +129,20 @@ function Actions({ card, today, showsWhereLogIs }: { card: TodayCard; today: Loc
 /** Safari and every other browser of an iPhone delete the data of a website after 7 days without a visit. An icon on the Home Screen prevents it. */
 const mayBeForgotten = () => "GestureEvent" in window && !matchMedia("(display-mode: standalone)").matches;
 
-/** Shown once, after the first log without an account. */
-function WhereLogIs() {
+/** Whose account gets the log, because people share browsers. Or how to get an account. */
+function WhereLogGoes() {
 	const { store, settings, account, openSignIn } = useApp();
 	const [isKnown, setKnown] = useState(settings.knowsWhereLogIs);
-	if (isKnown || store.entries.length === 0 || store.owner) return null;
+	if (account?.owner) return <p class="supporting center">Your log goes to {account.profile ? `${account.profile.name}'s` : "the signed-in"} account.</p>;
+	if (isKnown || store.entries.length === 0 || store.owner) {
+		return account && (
+			<div class="sign-up">
+				<p class="supporting center">Back up your log and add friends.</p>
+				<button type="button" class="btn outline" onClick={openSignIn}>{account.isBackupPaused ? "Sign in again" : "Sign up"}</button>
+			</div>
+		);
+	}
+	// Once, after the first log without an account.
 	const close = () => { settings.knowsWhereLogIs = true; setKnown(true); };
 	return (
 		<section class="card padded sun">
@@ -142,7 +152,7 @@ function WhereLogIs() {
 				{mayBeForgotten() && " This browser can also delete it if you do not open PoopPal for 7 days."}
 			</p>
 			<div class="pair">
-				{account && <button type="button" class="btn quiet action" onClick={() => { close(); openSignIn(); }}>Back up your log</button>}
+				{account && <button type="button" class="btn quiet action" onClick={() => { close(); openSignIn(); }}>Sign up</button>}
 				<button type="button" class="btn quiet action" onClick={close}>OK</button>
 			</div>
 		</section>

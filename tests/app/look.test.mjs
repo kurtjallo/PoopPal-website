@@ -41,6 +41,12 @@ const onlyOnTheWeb = {
 		"Your log is only in this browser", "If you clear the data of the browser or lose this device, you lose the log.",
 		"This browser can also delete it if you do not open PoopPal for 7 days.",
 	],
+	"Home offers an account, because someone with a link must find it. And people share browsers, so Home names the account": [
+		"Back up your log and add friends.", "Sign up", "Sign up to back up your log", "Your log goes to", "the signed-in",
+	],
+	"The server ends these links since the web app came, and the iPhone app does not say it yet": [
+		"is not told. To be friends again, one of you needs a new invite. Your other open invite links stop working.",
+	],
 	"Names for screen readers that iOS gives by itself": ["Edit your log", ". Changes the time"],
 };
 

@@ -143,6 +143,7 @@ export function SignInSheet({ account, google, inviteCode, onClose }: {
 			<p class="supporting center">If you continue, you agree that we store this data for you.{lastLogin && <strong class="line">You used {kindNames[lastLogin]} last time.</strong>}</p>
 			{config.googleClientID && <button type="button" class="login google" onClick={continueWithGoogle}><img src="/pictures/google.webp" alt="" width="20" height="20" />Continue with Google</button>}
 			{config.hasEmail && <button type="button" class="login email" onClick={() => setEmailStep({ kind: lastLogin === "email" ? "signIn" : "signUp" })}><Icon name="envelope" size={20} />Continue with email</button>}
+			{config.hasEmail && lastLogin !== "email" && <button type="button" class="btn quiet action" onClick={() => setEmailStep({ kind: "signIn" })}>I already have an account</button>}
 		</>}>
 			<Mascot mood="privacy" />
 			<h3 class="heading">Nothing is sent until you continue.</h3>
