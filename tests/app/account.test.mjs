@@ -481,6 +481,19 @@ test("one refused log does not stop the others", async () => {
 	assert.deepEqual(app.store.entries, [good, bad]);
 });
 
+test("an edit that the server refuses stays here, also after a download of the old log", async () => {
+	const server = new FakeServer();
+	const entry = poop();
+	const app = await browser(server, entry);
+	await signIn(app);
+	server.refused.add(entry.id);
+	const edited = poop({ id: entry.id, color: "green" });
+	await app.store.save(edited);
+	await sync(app, true);
+	assert.deepEqual(app.store.entries, [edited]);
+	assert.equal(app.store.waitingCount, 1);
+});
+
 test("friends hear about a new poop, but not about old ones or check-ins", async () => {
 	const server = new FakeServer();
 	const app = await browser(server, poop({ at: Date.now() - 7_200_000 }), checkIn(["fever"], { at: Date.now() }));
