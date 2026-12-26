@@ -57,20 +57,21 @@ export class FriendWords {
 	readonly #now: number;
 	readonly #timeZone: string;
 	readonly #locale: string;
-	readonly #isFromToday: boolean;
+	/** False if the answer of the server is from an earlier day. */
+	readonly isFromToday: boolean;
 
 	/** `loadedAt` is when the server gave the answer. */
 	constructor(now: number, loadedAt: number, timeZone: string, locale: string) {
 		this.#now = now;
 		this.#timeZone = timeZone;
 		this.#locale = locale;
-		this.#isFromToday = this.#isToday(loadedAt);
+		this.isFromToday = this.#isToday(loadedAt);
 	}
 
 	summary(sharing: Sharing): string {
 		if (sharing.kind === "nothing") return "Not sharing";
-		if (sharing.kind === "yesNo" && sharing.poopedToday) return this.#isFromToday ? "Pooped today" : "Pooped before the last update";
-		if (sharing.kind === "yesNo" || sharing.poops.length === 0) return this.#isFromToday ? "Nothing logged yet" : "Nothing logged at the last update";
+		if (sharing.kind === "yesNo" && sharing.poopedToday) return this.isFromToday ? "Pooped today" : "Pooped before the last update";
+		if (sharing.kind === "yesNo" || sharing.poops.length === 0) return this.isFromToday ? "Nothing logged yet" : "Nothing logged at the last update";
 		return `${timesCount(sharing.poops)}: ${this.#times(sharing.poops)}`;
 	}
 
@@ -100,13 +101,6 @@ export class FriendWords {
 }
 
 export const levelTitles: Record<ShareLevel, string> = { off: "Nothing", yes_no: "Yes or no", times: "Times", details: "Times and details" };
-
-export const levelNotes: Record<ShareLevel, string | null> = {
-	off: null,
-	yes_no: "They do not see how many or when.",
-	times: "If there are none today, they see the time of your last poop.",
-	details: "They also see the shape, size, and color of each poop today. If there are none today, they see the time of your last poop.",
-};
 
 /** What a friend would see on a day with poops at 8:10 AM and 1:45 PM. */
 export function levelExample(level: ShareLevel, locale: string): string {

@@ -97,7 +97,7 @@ fieldset{display:contents}
 .rows{overflow:hidden}
 .rows>*+*,.rows>.field+.field{border-top:2.5px solid var(--line)}
 .row{display:flex;align-items:center;gap:.875rem;width:100%;min-height:3.5rem;padding:.75rem 1rem}
-.row:not(button,a,label):not(:has(>.icon-tile,>.spinner,>.their-poop)){display:block}
+.row:not(button,a,label,.their-poop):not(:has(>.icon-tile,>.spinner)){display:block}
 p.row{font-size:1.0625rem;font-weight:600;line-height:1.4}
 .row:disabled{opacity:.45}
 .row .supporting{margin-top:.125rem}
@@ -107,6 +107,14 @@ button.row:active:not(:disabled),a.row:active{background:var(--action-soft)}
 .level[aria-pressed=true] .line:first-child{color:var(--action)}
 .level:disabled{opacity:1}
 .level .spinner{position:static}
+.level .examples{display:flex}
+.level .examples .stool{width:2.375rem}
+.circle{flex:none;width:1.625rem;height:1.625rem;border:2.6px solid var(--muted);border-radius:50%;opacity:.7}
+/* Rare, so they are small. */
+.small-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.small-actions button{display:grid;justify-items:center;align-content:start;gap:.25rem;min-height:4rem;padding:.5rem .25rem;border-radius:1rem;text-align:center;font-weight:700;color:var(--muted);overflow-wrap:anywhere}
+.small-actions button:hover{background:var(--line)}
+.small-actions button:disabled{opacity:.45}
 .field{display:block;border-width:0;background:none;border-radius:0;outline-offset:-5px;resize:none}
 .field::placeholder{color:var(--muted);opacity:1}
 textarea.field{font-size:1.0625rem;font-weight:600;line-height:1.4}
@@ -139,6 +147,7 @@ main{padding-bottom:var(--bar)}
 .tiles::after{content:"";position:absolute;inset:auto 0 0;z-index:-1;height:2.75rem;background:color-mix(in oklab,var(--header),var(--shade) 45%);border-top:6px solid color-mix(in oklab,var(--header),var(--shade) 62%)}
 .mascot{display:block;width:100%;max-width:26rem;height:10.625rem;margin-inline:auto;object-fit:contain;object-position:bottom}
 .tiles .mascot{flex:1 1 0;height:0;min-height:8rem;max-height:32rem}
+.tiles.low{flex:none;min-height:0;padding-block:.75rem .5rem}
 .has-poops .tiles{flex:none;height:max(17.5rem,48dvh)}
 .friends .tiles{flex:none;height:max(17.5rem,38dvh)}
 .home .column{flex:none}
@@ -229,14 +238,13 @@ main{padding-bottom:var(--bar)}
 .friend,.account-card,.paused{display:flex;align-items:center;gap:.875rem;padding:.75rem 1rem}
 .paused p{flex:1;color:var(--cocoa)}
 .face{flex:none;display:grid;place-items:center;width:3.375rem;height:3.375rem;border-radius:50%;font:800 1.5rem/1 var(--title);color:var(--on-header);overflow:hidden}
+.face.large{width:6.5rem;height:6.5rem;border:.3125rem solid #fff;font-size:3rem}
 .face.yellow{background:var(--header-yellow)}
 .face.pink{background:var(--face-pink)}
 .face.lilac{background:var(--face-lilac)}
 .face.blue,.mascot-face{background:var(--header-blue)}
 .mascot-face{position:relative;width:3.875rem;height:3.875rem}
 .mascot-face img{position:absolute;top:.125rem;left:-2.3125rem;width:8.125rem;max-width:none}
-.their-poops{display:grid;gap:.625rem}
-.their-poop{display:flex;align-items:center;gap:.875rem}
 .their-poop .stool{width:3.375rem}
 
 /* Dialogs */
@@ -315,7 +323,8 @@ progress::-moz-progress-bar{background:var(--header-yellow);border-radius:.5625r
 @media (max-width:17em){
 	.entry-row,.friend,.their-poop,.account-card{flex-wrap:wrap}
 	.entry-row .grow,.friend .grow,.their-poop .grow,.account-card .grow{flex-basis:100%}
-	.row>.icon-tile,.paused .icon-tile,.mascot-face{display:none}
+	.row>.icon-tile,.paused .icon-tile,.mascot-face,.level .examples{display:none}
+	.small-actions{grid-template-columns:minmax(0,1fr)}
 	.page-bar .heading{font-size:1.0625rem}
 	.tallies li{flex-wrap:wrap}
 	.tab-bar{padding-inline:0}

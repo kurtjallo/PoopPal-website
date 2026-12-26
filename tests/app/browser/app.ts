@@ -84,9 +84,9 @@ export async function logPoop(page: Page, { shape = "Smooth snake", size = "Medi
 }
 
 /** Loads the page again, but only after the history knows how many dialogs are open. That happens a moment after one opens or closes. */
-export async function reload(page: Page): Promise<void> {
+export async function reload(page: Page, options?: Parameters<Page["reload"]>[0]): Promise<void> {
 	await expect.poll(() => page.evaluate(() => (history.state?.dialogs ?? 0) === document.querySelectorAll("dialog").length)).toBe(true);
-	await page.reload();
+	await page.reload(options);
 }
 
 /** Everything that this browser keeps for the website, as text. */

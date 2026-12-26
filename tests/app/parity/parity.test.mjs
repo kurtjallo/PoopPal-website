@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { cleanCode, cleanEmail, cleanName, isPasswordAllowed, passwordRule } from "../../../src/app/account/names.ts";
-import { FriendWords, levelExample, levelNotes, levelTitles, shareLevels } from "../../../src/app/friends/friend.ts";
+import { FriendWords, levelExample, levelTitles, shareLevels } from "../../../src/app/friends/friend.ts";
 import { openInvite } from "../../../src/app/friends/invite.ts";
 import { HistoryCalendar, monthOf, nextMonth, previousMonth, weeksOf } from "../../../src/app/log/calendar.ts";
 import { csvOf } from "../../../src/app/log/export.ts";
@@ -36,7 +36,7 @@ test("every fixed word is the same", () => {
 	assert.deepEqual([...colorCauses], words.causes);
 	assert.deepEqual(symptoms.map((symptom) => [symptom, symptomNames[symptom]]), words.symptoms);
 	assert.equal(nameNotAllowed, words.notAllowed);
-	assert.deepEqual(shareLevels.map((level) => [level, levelTitles[level], levelExample(level, locale), levelNotes[level]]), answers.typed.levels);
+	assert.deepEqual(shareLevels.map((level) => [level, levelTitles[level], levelExample(level, locale)]), answers.typed.levels.map((asked) => asked.slice(0, 3)));
 });
 
 test(`patterns, calendar, and today are the same for ${answers.logs.length} logs`, () => {

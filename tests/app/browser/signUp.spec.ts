@@ -1,6 +1,6 @@
 // Nobody can use the app without an account. Nothing here needs a server.
 import type { Page } from "@playwright/test";
-import { button, expect, heading, kept, logBeforeSignUp, openApp, tap, test, top } from "./app.ts";
+import { button, expect, heading, kept, logBeforeSignUp, openApp, reload, tap, test, top } from "./app.ts";
 
 test.use({ siteName: "robotCheck" });
 
@@ -12,7 +12,7 @@ test("an adult sees only the page to sign up, at every address and after a refre
 	await expect(page).toHaveTitle("Sign up – PoopPal");
 	for (const route of ["/", "/tracker", "/tracker/patterns", "/friends", "/settings", "/settings/account"]) {
 		await page.goto(`${site}/app/#${route}`);
-		await page.reload();
+		await reload(page);
 		await expect(heading(page, "Sign up to start")).toBeVisible();
 		await expect(tabs(page)).toHaveCount(0);
 		await expect(page.getByRole("button", { name: /log it|Log a poop|Add a poop/ })).toHaveCount(0);
@@ -57,7 +57,7 @@ test("nobody under 18 gets in, also after an answer from an older version", asyn
 	await page.evaluate(() => localStorage.setItem("pooppal.ageGroup", "teen"));
 	for (const route of ["/", "/tracker", "/settings"]) {
 		await page.goto(`${site}/app/#${route}`);
-		await page.reload();
+		await reload(page);
 		await expect(heading(page, "How old are you?")).toBeVisible();
 		await expect(page.getByRole("button")).toHaveText(["18 or over", "Under 18"]);
 		await expect(tabs(page)).toHaveCount(0);
