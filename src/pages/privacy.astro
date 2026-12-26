@@ -101,7 +101,7 @@ import { settings, has, date } from "../site.ts";
 		<li><strong>Apple</strong> provides Sign in with Apple, delivers the app, and delivers notifications. To deliver a notification, Apple gets its text, which includes your display name, and the token of your friend’s phone.</li>
 		<li><strong>Google</strong> signs you in, if you choose Google. Google then knows that you use {settings.APP_NAME}, and when you sign in with it. It gets nothing from your log.</li>
 		<li><strong>Our email service</strong> delivers the emails with codes, if you use an email and password. It gets your email address and the text of the email, with the code. It gets nothing from your log.</li>
-		<li><strong>Cloudflare</strong> hosts this website and the web app.{settings.TURNSTILE_SITE_KEY && " If you use an email and password, Cloudflare also checks that you are not a robot. It then gets your IP address and technical details about your phone or browser, but not your email address or your log."}</li>
+		<li><strong>Cloudflare</strong> hosts this website and the web app.{settings.TURNSTILE_SITE_KEY && <> If you use an email and password, it also checks that you are not a robot, before we send a code and each time you sign in with the password. This check (Cloudflare Turnstile) gets your IP address and technical details about your phone and its browser. It does not get your email address, your password, or anything from your log. Cloudflare also uses these details to get better at finding robots. Its <a href="https://www.cloudflare.com/turnstile-privacy-policy/">privacy notice for Turnstile</a> explains this. The iPhone app deletes any cookies of the check when it ends. In a browser, only you can delete what the check stores.</>}</li>
 	</ul>
 	<p>Supabase and Cloudflare receive your IP address when your device connects to them, and may keep it in technical logs. Supabase’s logs can also show your account ID, your email address, your iOS version or browser, what kind of request the app made, and when. These logs are kept for up to {settings.LOG_RETENTION}.</p>
 	<p>If you allow it in your iPhone settings, Apple also sends app developers crash reports and usage statistics. We did not add any other code that collects these.</p>
@@ -140,7 +140,7 @@ import { settings, has, date } from "../site.ts";
 
 	<h2 id="age">Age</h2>
 	<p>{settings.APP_NAME} is for people aged 13 and over. From 13 to 17, you can log, see your patterns, and export your log. Accounts, friends, notifications, and messages from health sources are for people aged 18 and over.</p>
-	<p>The app asks how old you are once on each phone and in each browser. If a law where you live asks for it, your iPhone also tells the app your age range. The app keeps only your age group, on your phone or in your browser. It is not sent to us.</p>
+	<p>The app asks how old you are once on each phone and in each browser. If a law where you live asks for it, your iPhone also tells the app your age range. The app keeps your age group, and what your iPhone said about your age, on your phone or in your browser. It sends us neither.</p>
 
 	<h2>Changes to this policy</h2>
 	<p>If we change this policy, we will update this page and the date at the top.</p>
