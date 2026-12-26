@@ -454,18 +454,21 @@ test("a log that does not open says so, and deletes nothing", async ({ page, sit
 test("nothing is wider than the screen, also with text at 200%, and every target is large enough", async ({ page, site }) => {
 	await openApp(page, site);
 	await logPoop(page, { color: "Red" });
-	for (const [width, height] of [[320, 640], [197, 380], [1360, 780]]) {
+	// With a health message on Home.
+	await tap(page, /^It looked like blood/);
+	for (const [width, height, text = "100%"] of [[320, 640], [197, 380], [1360, 780], [390, 844, "200%"]] as [number, number, string?][]) {
 		await page.setViewportSize({ width, height });
 		for (const route of ["/", "/tracker", "/tracker/patterns", "/friends", "/settings", "/settings/privacy"]) {
 			await page.goto(`${site}/app/#${route}`);
 			await expect(page.locator("main h1").first()).toBeAttached();
+			await page.evaluate((text) => { document.documentElement.style.fontSize = text; }, text);
 			const found = await page.evaluate(() => {
 				const tooSmall = [...document.querySelectorAll<HTMLElement>("main button, main a, nav a")]
 					.map((element) => ({ text: element.ariaLabel ?? element.textContent, box: element.getBoundingClientRect() }))
 					.filter(({ box }) => box.height < 44 || (box.width < 44 && innerWidth > 319)).map(({ text, box }) => `${text} ${box.width}x${box.height}`);
 				return { overflow: document.documentElement.scrollWidth - innerWidth, tooSmall };
 			});
-			expect(found.overflow, `${route} at ${width}`).toBeLessThanOrEqual(0);
+			expect(found.overflow, `${route} at ${width}, text at ${text}`).toBeLessThanOrEqual(0);
 			expect(found.tooSmall.filter((text) => width >= 393 || !/^\w+day, |Today, |month/.test(text)), `${route} at ${width}`).toEqual([]);
 		}
 	}
