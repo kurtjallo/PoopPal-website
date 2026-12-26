@@ -303,7 +303,7 @@ progress::-moz-progress-bar{background:var(--header-yellow);border-radius:.5625r
 .sheet-page>.mascot{height:9.375rem}
 .sheet.short{height:fit-content}
 .sheet .bottom-bar{position:static;border-top:2.5px solid var(--line)}
-.alert{width:min(calc(100% - 2.75rem),24rem);max-height:calc(100dvh - 2rem);border-radius:1.75rem;overflow-y:auto}
+.alert{background:var(--card);width:min(calc(100% - 2.75rem),24rem);max-height:calc(100dvh - 2rem);border-radius:1.75rem;overflow-y:auto}
 .alert .dialog-body{display:grid;gap:.875rem;padding:1.5rem 1.25rem 1.25rem;text-align:center}
 .alert .heading{overflow-wrap:anywhere}
 .spinner{position:absolute;inset:0;margin:auto;width:2.75rem;height:2.75rem;border:.3125rem solid var(--line);border-top-color:var(--action);border-radius:50%;animation:spin .8s linear infinite}
