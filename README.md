@@ -138,6 +138,6 @@ The iPhone app opens an invite in two ways:
 - **The link itself,** through the Associated Domains entry `applinks:<domain>`.
 - **The button on `/i/`,** which opens `com.kurtjallo.pooppal://i/#<code>`. The button cannot use the `https` link, because Safari keeps links to the same site in the browser.
 
-**Accept in the browser** on that page opens `/app/#/invite/<code>`. The web app removes the code from the address at once.
+**Accept in the browser** on that page opens `/app/`, and hands over the code in the storage of the tab. A new tab gets `/app/#/invite/<code>` instead, and the web app removes the code from the address at once. The history of the browser still keeps each address that had the code.
 
 Another app could register the same link type and receive the code. The code works once and expires after 48 hours, and the app asks before it accepts an invite.

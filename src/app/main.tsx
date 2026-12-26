@@ -12,11 +12,14 @@ import { Settings } from "./storage/settings.ts";
 
 /**
  * The address can hold a login from Google or the code of an invite. Both must be gone from it before anything else
- * runs, so that they are not in the history, in a bookmark, or on a picture of the screen.
+ * runs, so that they are not in a bookmark, in a copied address, or on a picture of the screen.
+ * The history of the browser can still keep the address that opened this page, and no page can change that. So the invite
+ * page hands over the code in the storage of the tab. Google can answer only in the address.
  */
 function takeSecrets() {
 	const fragment = location.hash.slice(1);
-	const code = fragment.match(/^\/invite\/?(.*)$/)?.[1];
+	const code = fragment.match(/^\/invite\/?(.*)$/)?.[1] ?? sessionStorage.getItem("pooppal.invite") ?? undefined;
+	sessionStorage.removeItem("pooppal.invite");
 	const isAnswer = /(^|&)(id_token|error|state)=/.test(fragment);
 	if (code !== undefined || isAnswer) history.replaceState(null, "", location.pathname);
 	const google = isAnswer ? finishGoogle(fragment, sessionStorage) : null;

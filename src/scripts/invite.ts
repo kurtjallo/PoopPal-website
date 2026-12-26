@@ -1,5 +1,5 @@
 // The invite code stays after "#", so it never reaches the web server.
-// It goes into the links of the two buttons and nowhere else: do not log, store, or send it.
+// It goes to the two buttons and nowhere else: do not log or send it. The history of the browser keeps the address of this page.
 const choices = document.getElementById("choices")!;
 const browser = document.getElementById("browser") as HTMLAnchorElement;
 const button = document.getElementById("open") as HTMLAnchorElement;
@@ -17,6 +17,18 @@ function showInvite() {
 	choices.hidden = !usable;
 	missing.hidden = usable;
 }
+
+// Hands the code to the web app without a second address that has it. A new tab cannot read this, so it uses the link.
+browser.addEventListener("click", (event) => {
+	if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+	try {
+		sessionStorage.setItem("pooppal.invite", location.hash.slice(1));
+	} catch {
+		return;
+	}
+	event.preventDefault();
+	location.assign("/app/");
+});
 
 showInvite();
 addEventListener("hashchange", showInvite);
