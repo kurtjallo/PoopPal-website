@@ -5,8 +5,9 @@
 import { Observable } from "../observable.ts";
 import type { EntryStore } from "../storage/entryStore.ts";
 import type { LoginKind, Settings } from "../storage/settings.ts";
-import { type Sync, checkStopped, download, upload } from "./logSync.ts";
+import { Stopped, type Sync, download, upload } from "./logSync.ts";
 import { type CodePurpose, type Login, type Profile, type Server, ServerError, problemOf } from "./server.ts";
+import { type SyncLock, noSyncLock } from "./syncLock.ts";
 
 export type Backup =
 	| { readonly kind: "running" }
@@ -45,12 +46,15 @@ export class Account extends Observable {
 	question: SignInQuestion | null = null;
 	/** True if the account was deleted somewhere else. */
 	accountDisappeared = false;
+	/** True if a sign-out should have deleted the log here, and could not. */
+	logWasNotErased = false;
 	/** Runs after someone signed in, signed out, or deleted the account. */
 	onOwnerChange: () => void = () => {};
 
 	readonly #server: Server;
 	readonly #settings: Settings;
 	readonly #lock: SignInLock;
+	readonly #syncLock: SyncLock;
 	#signingIn: { user: string; login: LoginKind; suggestedName: string; profile: Profile | null; mayReplaceLog: boolean; keepsLog: boolean } | null = null;
 	#isChangingAccount = false;
 	#syncing: Promise<void> | null = null;
@@ -63,12 +67,13 @@ export class Account extends Observable {
 	#pauseChanges = 0;
 	#nameChanges = 0;
 
-	constructor(store: EntryStore, server: Server, settings: Settings, lock: SignInLock = noLock) {
+	constructor(store: EntryStore, server: Server, settings: Settings, lock: SignInLock = noLock, syncLock: SyncLock = noSyncLock) {
 		super();
 		this.store = store;
 		this.#server = server;
 		this.#settings = settings;
 		this.#lock = lock;
+		this.#syncLock = syncLock;
 		const isSignedIn = store.owner !== null && server.signedInUser() === store.owner;
 		this.phase = isSignedIn && !settings.hasUnfinishedSignIn ? "signedIn" : "signedOut";
 	}
@@ -78,6 +83,8 @@ export class Account extends Observable {
 	get lastLogin(): LoginKind | null { return this.#settings.lastLogin; }
 	/** The log is linked to an account, but nobody is signed in. */
 	get isBackupPaused(): boolean { return this.phase === "signedOut" && this.store.owner !== null; }
+	/** True while a backup or a change of the account runs, or waits for an answer of the person. */
+	get isBusy(): boolean { return this.#syncing !== null || this.#isChangingAccount || this.question !== null || this.isChangingPause; }
 	get isChangingPause(): boolean { return this.#pauseChanges % 2 === 1; }
 
 	/** Call this each time the app comes to the front. */
@@ -209,19 +216,35 @@ export class Account extends Observable {
 
 	/**
 	 * The log stays linked to its account unless it is erased here.
-	 * The tab can close at any moment, so the log and the login go away at once, and nothing here waits for the network.
+	 * The tab can close at any moment, so the login goes away first and at once, and nothing here waits for the network.
+	 * If the log went first, a login could be left, and the backup would bring the log back.
 	 */
 	async signOut(erasingLog: boolean): Promise<void> {
 		if (this.phase !== "signedIn" || this.#isChangingAccount || !this.store.owner) return;
 		await this.#changeAccount(async () => {
-			if (erasingLog) await this.store.eraseLog();
 			this.#stopSync();
 			void this.#server.signOut();
 			this.#settings.deletionAsked = null;
 			this.phase = "signedOut";
 			this.profile = null;
+			if (erasingLog) await this.#eraseLog();
 			this.onOwnerChange();
 		});
+	}
+
+	/** After `logWasNotErased`. */
+	async eraseLogAgain(): Promise<void> {
+		if (this.phase === "signedOut" && !this.#isChangingAccount) await this.#changeAccount(() => this.#eraseLog());
+	}
+
+	/** The person has read `logWasNotErased`, and leaves the log where it is. */
+	keepLogAfterAll(): void {
+		this.logWasNotErased = false;
+		this.changed();
+	}
+
+	async #eraseLog(): Promise<void> {
+		this.logWasNotErased = await this.store.eraseLog().then(() => false, () => true);
 	}
 
 	// Delete the account
@@ -314,12 +337,16 @@ export class Account extends Observable {
 		this.#needsSync = true;
 		this.#needsDownload ||= downloading;
 		if (this.#syncing) return;
-		this.#stop = new AbortController();
-		this.#syncing = this.#runSync(this.store.owner, this.#stop.signal).then(() => {
+		const [owner, stop] = [this.store.owner, new AbortController()];
+		this.#stop = stop;
+		// Also while it waits for another tab.
+		this.backup = { kind: "running" };
+		this.changed();
+		this.#syncing = this.#syncLock(stop, (isAlive) => this.#runSync(owner, stop.signal, isAlive)).then((hasEnded) => {
 			this.#syncing = null;
 			this.changed();
 			// Another account can sign in while this one still ends.
-			if (this.#needsSync) this.sync();
+			if (this.#needsSync || !hasEnded) this.sync();
 		});
 	}
 
@@ -340,17 +367,19 @@ export class Account extends Observable {
 		this.#needsDownload = false;
 	}
 
-	async #runSync(owner: string, signal: AbortSignal): Promise<void> {
-		const sync: Sync = { owner, store: this.store, server: this.#server, signal };
-		this.backup = { kind: "running" };
-		this.changed();
+	async #runSync(owner: string, signal: AbortSignal, isAlive: () => void): Promise<void> {
+		const goOn = () => {
+			if (signal.aborted) throw new Stopped();
+			isAlive();
+		};
+		const sync: Sync = { owner, store: this.store, server: this.#server, goOn };
 		try {
 			let refused = 0;
 			while (this.#needsSync) {
 				this.#needsSync = false;
 				const [pauseChange, nameChange] = [this.#pauseChanges, this.#nameChanges];
 				const answer = await this.#server.profile(owner);
-				checkStopped(signal);
+				goOn();
 				if (!answer) {
 					this.accountDisappeared = true;
 					return await this.#forgetAccount();
@@ -365,7 +394,7 @@ export class Account extends Observable {
 				this.changed();
 				await this.#updateTimeZone(owner, signal);
 				refused = await upload(sync);
-				checkStopped(signal);
+				goOn();
 				if (this.#needsDownload) {
 					this.#couldReadWholeBackup = await download(sync);
 					this.#needsDownload = false;

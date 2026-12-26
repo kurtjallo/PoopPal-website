@@ -7,6 +7,7 @@ npm run dev      # Shows the site at http://localhost:8788, and updates it while
 npm run build    # Writes the finished site to dist/
 npm test         # Checks the site, and compares it with the app
 npm run check    # Finds mistakes in the TypeScript
+npm run smoke    # Tries the web app of a real website. See "Publish"
 ```
 
 ## The web app
@@ -19,6 +20,7 @@ The web app at `/app/` does the same as the iPhone app, for people who want to t
 | `src/app/storage` | The log in the browser (IndexedDB), and a few settings |
 | `src/app/screens`, `ui` | The screens, with [Preact](https://preactjs.com) |
 | `src/headers.ts` | The security headers of `/app/`. It may contact only the Supabase address |
+| `src/worker.js`, `src/offline.ts`, `src/app/offline.ts` | Opening without a connection. See below |
 | `tests/app/parity` | The iPhone app's own answers, and the test that compares them |
 
 The log is in the browser. With an account, a copy is on the same server as the iPhone app. The web app has no Sign in with Apple and no notifications.
@@ -32,6 +34,21 @@ Without a way to sign in, the web app has no accounts, backup, or friends, and i
 
 Also deploy the two server functions from the `main` branch of the app, because older ones do not answer a browser.
 
+### Without a connection
+
+After one visit, the web app opens without a connection, and the log works. Accounts and friends say that there is no connection. The build writes a small script, `/app/sw.js` (a service worker). The browser keeps it, and it answers for the pages in `/app/` with the files of one build: the page, the scripts, the styles, the fonts, the pictures, and the manifest. It leaves everything else alone, also our server, Google, and Cloudflare, and it stores nothing about a person. The security policy names this one script on the `DOMAIN` from `settings.txt`, so the address `<project>.pages.dev` has no offline version.
+
+A new release arrives like this:
+
+1. The browser asks for `/app/sw.js` when someone opens the app, comes back to it, or gets a connection again, and once an hour. The file names every file of the build with its checksum.
+2. The browser downloads all files of the new build. If one is missing or wrong, it keeps the old build and tries again later. So nobody gets a mix.
+3. The new build takes over, and the old one is deleted. The next time someone opens the app, it is the new one.
+4. A page that is open loads itself again, but only while the person looks at something else or has touched nothing for five minutes. An open log, or anything else in a dialog, waits until it is closed.
+
+**If a release is broken,** fix it and publish again. People get the new release in the same way, even if the app itself does not start.
+
+**If the worker itself is the problem,** write `WORKS_OFFLINE = off` in `settings.txt`, and publish. The next time someone opens the app, the browser removes the worker and its files, and the app comes from the website again. The log stays. Leave it off for a few weeks, because the file must be there for people who come back later. Never delete `/app/sw.js` from the website: without an answer, browsers keep the old one.
+
 ### Test the web app
 
 `npm test` compares the rules, words, and colors with the iPhone app, and tests storage, accounts, and friends with a fake server. For the screens in Chromium and WebKit:
@@ -41,7 +58,9 @@ npx playwright install chromium webkit   # Once
 npm run test:browser
 ```
 
-The tests with accounts and friends need a complete Supabase on your computer, with Docker and [Deno](https://deno.com). Start it in another window, and wait until it says that it is ready. Without it, those tests are skipped.
+`tests/app/random.test.mjs` uses two browsers with two tabs each at random, with lost answers and closed tabs, and compares the log after every 25 steps. `npm test` runs a few fixed seeds. For a long run: `SEEDS=100-499 STEPS=300 node --test tests/app/random.test.mjs`.
+
+`tests/app/browser/slowServer.spec.ts` and `offline.spec.ts` use a small server in memory (`tests/app/smallServer.mjs`), so they also run on GitHub. The other tests with accounts and friends need a complete Supabase on your computer, with Docker and [Deno](https://deno.com). Start it in another window, and wait until it says that it is ready. Without it, those tests are skipped.
 
 ```sh
 tests/app/stack.sh <folder of the PoopPal repository>
@@ -85,6 +104,7 @@ The page gets the design, a place in the list at `/guides/`, and a place in the 
 | `settings.txt` | Every value that only the owner knows, such as the app name and the domain |
 | `publish.sh` | Builds, runs every check, asks you, and puts the site online |
 | `check.ts` | Compares a running site with `dist/`: pages, links, and headers |
+| `smoke.ts` | Tries the web app of a real website in two browsers, without an account |
 
 `/i/` opens when someone taps an invite link and does not have the app. It offers the web app and the iPhone app. `/.well-known/apple-app-site-association` tells iPhones that the app opens `/i/` links, and that the app can save and fill in the password for this site. It is there only if `APPLE_TEAM_ID` has a value.
 
@@ -104,9 +124,15 @@ The page gets the design, a place in the list at `/guides/`, and a place in the 
 6. Run `./publish.sh`. It works on a private copy, so later edits cannot change what goes online. It shows the target, and it uploads only after you type the domain.
 7. The first time, the last check fails, because the domain is not connected yet. In the Cloudflare dashboard, open the Pages project and add the domain under **Custom domains**. Keep Web Analytics off. If the domain is on Cloudflare, also turn off **Email Address Obfuscation**, because it changes the pages.
 8. When the domain is active, run `npm run build && node check.ts https://<domain>`.
-9. For the iPhone app, add `INVITE_DOMAIN = <domain>` to `Config/Local.xcconfig`, and build the app again. On a real iPhone, tap an invite link in Messages, once with the app installed and once without it.
+9. Try the web app. This needs `npx playwright install chromium webkit` once. It checks that the app opens, saves a log, and works without a connection, and that the server answers. It creates no account, and it saves nothing on the server.
 
-For every later change, run `./publish.sh` again. Apple can take a day to notice a change in its link file.
+	```sh
+	npm run smoke -- https://<domain>
+	```
+
+10. For the iPhone app, add `INVITE_DOMAIN = <domain>` to `Config/Local.xcconfig`, and build the app again. On a real iPhone, tap an invite link in Messages, once with the app installed and once without it.
+
+For every later change, run `./publish.sh` and the smoke check again. Apple can take a day to notice a change in its link file.
 
 ### Add the App Store link
 

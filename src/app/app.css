@@ -186,6 +186,9 @@ main{padding-bottom:var(--bar)}
 
 /* Health */
 .advice-title,.saved{display:flex;align-items:center;gap:.75rem}
+/* With very large text, the title goes below the icon. */
+.advice-title{flex-wrap:wrap}
+.advice-title .heading{flex:1 1 min(100%,7em);overflow-wrap:anywhere;hyphens:auto}
 .saved{justify-content:center}
 .message{display:grid;gap:.75rem}
 .source{display:inline-flex;align-items:center;min-height:2.75rem;color:var(--action);font-weight:800;text-decoration:underline;text-underline-offset:.2em}
@@ -305,8 +308,8 @@ progress::-moz-progress-bar{background:var(--header-yellow);border-radius:.5625r
 .sheet.short{height:fit-content}
 .sheet .bottom-bar{position:static;border-top:2.5px solid var(--line)}
 .alert{background:var(--card);width:min(calc(100% - 2.75rem),24rem);max-height:calc(100dvh - 2rem);border-radius:1.75rem;overflow-y:auto}
-.alert .dialog-body{display:grid;gap:.875rem;padding:1.5rem 1.25rem 1.25rem;text-align:center}
-.alert .heading{overflow-wrap:anywhere}
+.alert .dialog-body{display:grid;grid-template-columns:minmax(0,1fr);gap:.875rem;padding:1.5rem 1.25rem 1.25rem;text-align:center}
+.alert .dialog-body>*{overflow-wrap:anywhere}
 .spinner{position:absolute;inset:0;margin:auto;width:2.75rem;height:2.75rem;border:.3125rem solid var(--line);border-top-color:var(--action);border-radius:50%;animation:spin .8s linear infinite}
 .row .spinner,.column>.spinner{position:static;flex:none;width:1.75rem;height:1.75rem;margin:0}
 .column>.spinner{width:2.75rem;height:2.75rem;margin:1rem auto}

@@ -28,6 +28,8 @@ test("each fault on the server is reported", async (t) => {
 		[linkFile, (answer) => { answer.headers["content-type"] = "application/octet-stream"; }, /content-type/],
 		["/privacy/", (answer) => { delete answer.headers["content-security-policy"]; }, /content-security-policy header: none/],
 		["/i/", (answer) => { delete answer.headers["x-robots-tag"]; }, /x-robots-tag/],
+		// A browser that keeps the worker would miss the next release.
+		["/app/sw.js", (answer) => { answer.headers["cache-control"] = "public, max-age=14400"; }, /cache-control header: public, max-age=14400/],
 		["/support/", (answer) => { answer.body += "<script src=/cdn-cgi/x.js></script>"; }, /different from the built file/],
 		["/", (answer) => { answer.headers["set-cookie"] = "a=b"; }, /cookie/],
 		["/no-such-page", (answer) => { answer.status = 200; }, /returned 200, not 404/],

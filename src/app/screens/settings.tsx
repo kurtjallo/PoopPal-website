@@ -2,14 +2,13 @@
 import { useEffect, useState } from "preact/hooks";
 import type { Account } from "../account/account.ts";
 import { cleanName, lengthOf, maxNameLength, trim } from "../account/names.ts";
-import { problemOf } from "../account/server.ts";
+import { type Problem, problemOf } from "../account/server.ts";
 import { useApp } from "../context.ts";
 import type { BlockedPerson, Friends } from "../friends/friends.ts";
 import { dateAndTime } from "../model/dates.ts";
 import { CardGroup, Chevron, EmptyNote, Row, TileButton, TileLink } from "../ui/cards.tsx";
 import { isOnPurpose } from "../ui/clicks.ts";
 import { Alert, Confirm, Sheet, Spinner } from "../ui/dialog.tsx";
-import { replaceRoute } from "../ui/history.ts";
 import { useTask } from "../ui/hooks.ts";
 import { IconTile } from "../ui/icons.tsx";
 import { Page } from "../ui/page.tsx";
@@ -56,7 +55,7 @@ function AccountCard() {
 	const note = account.accountDisappeared ? `Your account was deleted. ${onlyInThisBrowser}`
 		: account.isBackupPaused ? "You are signed out. New logs stay in this browser until you sign in again."
 		: onlyInThisBrowser;
-	return <button type="button" class="card button account-card" onClick={openSignIn}>{words(account.isBackupPaused ? "Sign in again" : "Back up your log", note)}<Chevron /></button>;
+	return <button type="button" class="card button account-card" onClick={() => openSignIn()}>{words(account.isBackupPaused ? "Sign in again" : "Back up your log", note)}<Chevron /></button>;
 }
 
 function backupTitle({ backup }: Account): string {
@@ -69,22 +68,16 @@ function backupTitle({ backup }: Account): string {
 }
 
 /** Your name, how you are signed in, the backup, and sign out. */
-export function AccountPage() {
-	const { account, timeZone, locale } = useApp();
+export function AccountPage({ account }: { account: Account }) {
+	const { timeZone, locale } = useApp();
 	const [isChangingName, setChangingName] = useState(false);
 	const [isSigningOut, setSigningOut] = useState(false);
-	const [signOutFailed, setSignOutFailed] = useState(false);
-	const isSignedIn = account?.phase === "signedIn";
-	useEffect(() => { if (!isSignedIn) replaceRoute("/settings"); }, [isSignedIn]);
-	if (!account || !isSignedIn) return null;
-
 	const { backup, profile, lastLogin, store: { waitingCount } } = account;
 	const canRetry = backup.kind === "waitingForConnection" || backup.kind === "failed";
 	const detail = backup.kind === "done" ? dateAndTime(backup.at, timeZone, locale)
 		: !canRetry ? null
 		: waitingCount === 0 ? "Everything you logged here is backed up."
 		: `${waitingCount === 1 ? "1 change is" : `${waitingCount} changes are`} safe in this browser and will be sent later.`;
-	const signOut = (erasingLog: boolean) => { account.signOut(erasingLog).catch(() => setSignOutFailed(true)); };
 	const signOutText = waitingCount === 0 ? "Your backup stays on the server. Delete the log here if someone else will use this browser."
 		: waitingCount === 1 ? "1 change is not backed up yet. If you delete the log here, you lose that change."
 		: `${waitingCount} changes are not backed up yet. If you delete the log here, you lose those changes.`;
@@ -106,14 +99,19 @@ export function AccountPage() {
 			{isChangingName && profile && <ChangeNameSheet account={account} name={profile.name} onClose={() => { setChangingName(false); account.sync(); }} />}
 			{isSigningOut && (
 				<Confirm title="Sign out?" text={signOutText} onCancel={() => setSigningOut(false)} choices={[
-					{ title: "Sign out and keep the log here", run: () => signOut(false) },
-					{ title: "Sign out and delete the log here", isDestructive: true, run: () => signOut(true) },
+					{ title: "Sign out and keep the log here", run: () => account.signOut(false) },
+					{ title: "Sign out and delete the log here", isDestructive: true, run: () => account.signOut(true) },
 				]} />
 			)}
-			{signOutFailed && <Alert title="Your log could not be deleted" text="You are still signed in. Try again." onClose={() => setSignOutFailed(false)} />}
 		</Page>
 	);
 }
+
+/** After a sign-out that should have deleted the log here. It opens on top of every tab. */
+export const LogNotErased = ({ account }: { account: Account }) => (
+	<Confirm title="Your log could not be deleted" text="You are signed out, but the log is still in this browser." onCancel={() => account.keepLogAfterAll()}
+		choices={[{ title: "Delete the log", isDestructive: true, run: () => account.eraseLogAgain() }]} />
+);
 
 /** Asks for the name that friends see. Sign-in and Settings use it. */
 export function NameForm({ name: first, onAnswer }: { name: string; onAnswer: (name: string) => void }) {
@@ -173,12 +171,12 @@ function SharingSection({ account }: { account: Account }) {
 export function BlockedPeople({ friends }: { friends: Friends }) {
 	const [people, setPeople] = useState<readonly BlockedPerson[] | null>(null);
 	const [selected, setSelected] = useState<BlockedPerson | null>(null);
-	const [loadFailed, setLoadFailed] = useState(false);
+	const [loadProblem, setLoadProblem] = useState<Problem | null>(null);
 	const [unblockFailed, setUnblockFailed] = useState(false);
 	const { owner } = friends.account;
 	const load = () => {
-		setLoadFailed(false);
-		friends.blockedPeople().then(setPeople, () => setLoadFailed(true));
+		setLoadProblem(null);
+		friends.blockedPeople().then(setPeople, (error) => setLoadProblem(problemOf(error) ?? "unavailable"));
 	};
 	useEffect(load, [owner]);
 	const nameOf = ({ name }: BlockedPerson) => name ?? "Name not in this browser";
@@ -191,8 +189,8 @@ export function BlockedPeople({ friends }: { friends: Friends }) {
 				<CardGroup note={people.some(({ name }) => name === null) ? "The names are saved only in the browser or on the phone where you blocked someone." : null}>
 					{people.map((person) => <button key={person.id} type="button" class="row" onClick={() => setSelected(person)}><span class="grow">{nameOf(person)}</span><span class="action">Unblock</span></button>)}
 				</CardGroup>
-			) : loadFailed ? <>
-				<EmptyNote icon="offline" title="Could not load the list" />
+			) : loadProblem ? <>
+				<EmptyNote icon="offline" title={loadProblem === "noConnection" ? "No connection" : "Could not load the list"} />
 				<button type="button" class="btn outline" onClick={load}>Try again</button>
 			</> : !people ? <Spinner /> : <EmptyNote icon="hand" title="Nobody is blocked" />}
 			{selected && (

@@ -164,7 +164,9 @@ export class FakeServer {
 		this.#check(owner);
 		await this.#at("download");
 		const { entries } = this.people.get(owner);
-		return this.#page(entries.keys(), after).map((id) => ({ id, entry: this.unreadable.has(id) ? null : entries.get(id) }));
+		const answer = this.#page(entries.keys(), after).map((id) => ({ id, entry: this.unreadable.has(id) ? null : entries.get(id) }));
+		await this.#at("entriesArrive");
+		return answer;
 	}
 
 	async deletedEntries(owner, after) {
@@ -262,14 +264,14 @@ export class FakeServer {
 	}
 }
 
-/** One browser, with its own log and settings. `restart` opens the app again there. */
+/** One browser, with its own log and settings. `restart` opens the app again there, in a tab that can have a lock. */
 export async function browser(server, ...entries) {
 	const factory = new IDBFactory();
 	const storage = new MemoryStorage();
-	const restart = async () => {
+	const restart = async (syncLock) => {
 		const store = await EntryStore.open(new Database(factory));
 		const settings = new Settings(storage);
-		const account = new Account(store, server, settings);
+		const account = new Account(store, server, settings, undefined, syncLock);
 		return { store, settings, account, friends: new Friends(account, server, settings), restart };
 	};
 	const app = await restart();

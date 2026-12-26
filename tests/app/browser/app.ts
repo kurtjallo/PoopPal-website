@@ -24,8 +24,8 @@ export function watch(page: Page): string[] {
 	const problems: string[] = [];
 	page.on("pageerror", (error) => problems.push(error.message));
 	page.on("console", (message) => {
-		// Tests cut the connection on purpose, and WebKit notes that it knows the page of Google.
-		if (["error", "warning"].includes(message.type()) && !/Failed to (load resource|fetch)|Load failed|access control checks|Quirk/.test(message.text())) problems.push(message.text());
+		// Tests cut the connection on purpose, Playwright says that it allows no worker, and WebKit notes that it knows the page of Google.
+		if (["error", "warning"].includes(message.type()) && !/Failed to (load resource|fetch)|Load failed|access control checks|blocked by Playwright|Quirk/.test(message.text())) problems.push(message.text());
 	});
 	return problems;
 }
@@ -54,6 +54,12 @@ export async function logPoop(page: Page, { shape = "Smooth snake", size = "Medi
 	await button(page, /^(Yes, log it!|Log a poop|Log another)$/).click();
 	await answer(page, shape, size, color);
 	await tap(page, "Done");
+}
+
+/** Loads the page again, but only after the history knows how many dialogs are open. That happens a moment after one opens or closes. */
+export async function reload(page: Page): Promise<void> {
+	await expect.poll(() => page.evaluate(() => (history.state?.dialogs ?? 0) === document.querySelectorAll("dialog").length)).toBe(true);
+	await page.reload();
 }
 
 /** Everything that this browser keeps for the website, as text. */

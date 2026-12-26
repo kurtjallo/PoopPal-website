@@ -1,14 +1,16 @@
 // The real server. Mirrors Account/SupabaseServer.swift and Friends/FriendServer.swift.
-import { type AuthError, type Session, type SupabaseClient, createClient, isAuthRetryableFetchError } from "@supabase/supabase-js";
+import { type AuthError, type SupabaseClient, createClient, isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { type Friend, type ShareLevel, parseFriend } from "../friends/friend.ts";
-import { type LogEntry, parseEntry, parseID, toRow } from "../model/logEntry.ts";
+import { type LogEntry, parseEntry, toRow } from "../model/logEntry.ts";
 import type { LoginKind } from "../storage/settings.ts";
-import { type CodePurpose, type DownloadedEntry, type Login, type Problem, type Profile, type Server, ServerError } from "./server.ts";
+import { type RealServer, loginKey, savedLogin, signedInUser } from "./login.ts";
+import { type CodePurpose, type DownloadedEntry, type Login, type Problem, type Profile, ServerError } from "./server.ts";
 
 /** The server allows 1,000 rows for each request. */
 const pageSize = 1000;
 const entryColumns = "id,owner_id,kind,occurred_at,local_day,shape,size,color,color_cause,symptoms";
-const loginKey = "pooppal.login";
+/** Only these answers end a login, as in the library of the iPhone app. Every other one can be different a minute later. */
+const endOfLogin = ["refresh_token_not_found", "refresh_token_already_used", "session_not_found", "session_expired", "user_banned"];
 
 type Client = SupabaseClient;
 type Row = Record<string, unknown>;
@@ -45,9 +47,11 @@ function check(error: AuthError | null): void {
 	if (error) throw new ServerError(loginProblem(error));
 }
 
-export class SupabaseServer implements Server {
+export class SupabaseServer implements RealServer {
 	readonly #client: Client;
 	readonly #storage: Storage;
+	/** Not before this time, because the login service had too many requests. */
+	#nextRenewal = 0;
 
 	constructor(url: string, key: string, storage: Storage) {
 		this.#storage = storage;
@@ -59,19 +63,28 @@ export class SupabaseServer implements Server {
 			},
 			// The backup has its own way to try again.
 			db: { retry: false },
-			global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store", signal: init?.signal ?? AbortSignal.timeout(30_000) }) },
+			global: { fetch: (input, init) => this.#fetch(String(input), { ...init, cache: "no-store", signal: init?.signal ?? AbortSignal.timeout(30_000) }) },
 		});
 	}
 
-	#login(): Session | null {
-		try {
-			return JSON.parse(this.#storage.getItem(loginKey) ?? "null");
-		} catch {
-			return null;
+	async #fetch(address: string, init: RequestInit): Promise<Response> {
+		const isRenewal = address.includes("/auth/v1/token?grant_type=refresh_token");
+		// The library deletes the login after every refusal, but it keeps it after this status, and tries again later.
+		const later = () => new Response(null, { status: 503 });
+		if (isRenewal && Date.now() < this.#nextRenewal) return later();
+		const answer = await fetch(address, init);
+		if (!/\/auth\/v1\/(token|verify)\b/.test(address)) return answer;
+		const body = await answer.clone().json().catch(() => null);
+		if (answer.ok) {
+			// The end of the login is a time on the clock of the server. Without it, the library counts from now on the clock of this
+			// device, which can be wrong. It would renew the login for every call, or never.
+			return body?.expires_in ? Response.json({ ...body, expires_at: undefined }) : answer;
 		}
+		if (isRenewal && answer.status === 429) this.#nextRenewal = Date.now() + 60_000;
+		return !isRenewal || endOfLogin.some((code) => code === body?.error_code || code === body?.code) ? answer : later();
 	}
 
-	signedInUser(): string | null { return parseID(this.#login()?.user?.id); }
+	signedInUser(): string | null { return signedInUser(this.#storage); }
 
 	async signIn(login: Login): Promise<string> {
 		const { auth } = this.#client;
@@ -118,11 +131,13 @@ export class SupabaseServer implements Server {
 	}
 
 	async signOut(): Promise<void> {
-		const token = this.#login()?.access_token;
+		const token = savedLogin(this.#storage)?.access_token;
 		// The library would first renew an expired login, and it could wait half a minute for that.
 		this.#storage.removeItem(loginKey);
-		if (token) await this.#client.auth.admin.signOut(token, "local").catch(() => {});
+		if (token) await this.endLogin(token);
 	}
+
+	async endLogin(token: string): Promise<void> { await this.#client.auth.admin.signOut(token, "local").catch(() => {}); }
 
 	async loginKinds(): Promise<LoginKind[]> {
 		// The saved login can miss a kind that joined the account with that same login.
@@ -132,10 +147,11 @@ export class SupabaseServer implements Server {
 
 	/**
 	 * Renews an expired login first, and returns what goes with the request. The client would read the login again,
-	 * and another tab can sign someone else in between.
+	 * and another tab can sign someone else in between. `isExpired` renews it even if the clock of this device says that it is good.
 	 */
-	async #signedIn(owner: string): Promise<string> {
-		const { data, error } = await this.#client.auth.getSession();
+	async #signedIn(owner: string, isExpired = false): Promise<string> {
+		const { auth } = this.#client;
+		const { data, error } = await (isExpired ? auth.refreshSession() : auth.getSession());
 		// A login that the server refused to renew is already gone from this browser.
 		if (error && isAuthRetryableFetchError(error)) check(error);
 		if (data.session?.user.id !== owner) throw new ServerError("signedOut");
@@ -143,8 +159,10 @@ export class SupabaseServer implements Server {
 	}
 
 	async #ask(owner: string, call: Call): Promise<unknown> {
-		const login = await this.#signedIn(owner);
-		const { data, error, status } = await call(this.#client).setHeader("Authorization", login);
+		const ask = async (login: string) => call(this.#client).setHeader("Authorization", login);
+		let answer = await ask(await this.#signedIn(owner));
+		if (answer.status === 401 && /^PGRST30[13]$/.test(answer.error?.code ?? "")) answer = await ask(await this.#signedIn(owner, true));
+		const { data, error, status } = answer;
 		if (error) throw new ServerError(databaseProblem(error, status));
 		return data;
 	}

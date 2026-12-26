@@ -14,25 +14,30 @@ import { Alert, Confirm } from "../ui/dialog.tsx";
 import { useNow } from "../ui/hooks.ts";
 import { Icon } from "../ui/icons.tsx";
 
-export function Tracker() {
+/** What the person chose here. It stays when they visit another tab. */
+export interface TrackerPlace {
+	/** Null follows today, also after midnight. */
+	readonly day: LocalDay | null;
+	/** Null follows the day. */
+	readonly month: LocalDay | null;
+}
+
+export function Tracker({ place, setPlace }: { place: TrackerPlace; setPlace: (place: TrackerPlace) => void }) {
 	const { store, timeZone, locale } = useApp();
 	const now = useNow();
-	/** Null follows today, also after midnight. */
-	const [chosenDay, setChosenDay] = useState<LocalDay | null>(null);
-	const [chosenMonth, setChosenMonth] = useState<LocalDay | null>(null);
 	const [toDelete, setToDelete] = useState<LogEntry | null>(null);
 	const [hasFailed, setFailed] = useState(false);
 
 	const calendar = new HistoryCalendar(store.entries, now, timeZone);
-	const day = calendar.shownDay(chosenDay);
+	const day = calendar.shownDay(place.day);
 	const { lead, main } = headlineParts(summarize(store.entries, now, timeZone).rhythm);
 	return (
 		<div class="page yellow">
 			<header class="plain-header"><h1 class="large-title tab-title">Tracker</h1></header>
 			<div class="column tracker">
 				<div class="tracker-month">
-					<MonthGrid calendar={calendar} month={calendar.shownMonth(chosenMonth, day)} setMonth={setChosenMonth}
-						selected={day} select={(day) => setChosenDay(day === calendar.today ? null : day)} />
+					<MonthGrid calendar={calendar} month={calendar.shownMonth(place.month, day)} setMonth={(month) => setPlace({ ...place, month })}
+						selected={day} select={(day) => setPlace({ ...place, day: day === calendar.today ? null : day })} />
 					{/* The usual rhythm in one line. The charts are behind it. */}
 					<a class="card button sun rhythm" href="#/tracker/patterns"><span class="grow">{lead} <strong class="screen-title">{main}</strong></span><Chevron /></a>
 				</div>

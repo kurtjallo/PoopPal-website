@@ -138,12 +138,19 @@ function WhereLogGoes() {
 		return account && (
 			<div class="sign-up">
 				<p class="supporting center">Back up your log and add friends.</p>
-				<button type="button" class="btn outline" onClick={openSignIn}>{account.isBackupPaused ? "Sign in again" : "Sign up"}</button>
+				{account.isBackupPaused
+					? <button type="button" class="btn outline" onClick={() => openSignIn()}>Sign in again</button>
+					: <button type="button" class="btn outline" onClick={() => openSignIn("Sign up")}>Sign up</button>}
 			</div>
 		);
 	}
 	// Once, after the first log without an account.
-	const close = () => { settings.knowsWhereLogIs = true; setKnown(true); };
+	const close = () => {
+		setKnown(true);
+		try {
+			settings.knowsWhereLogIs = true;
+		} catch { /* The browser saves nothing, so the note comes back the next time. */ }
+	};
 	return (
 		<section class="card padded sun">
 			<h2 class="card-title">Your log is only in this browser</h2>
@@ -152,7 +159,7 @@ function WhereLogGoes() {
 				{mayBeForgotten() && " This browser can also delete it if you do not open PoopPal for 7 days."}
 			</p>
 			<div class="pair">
-				{account && <button type="button" class="btn quiet action" onClick={() => { close(); openSignIn(); }}>Sign up</button>}
+				{account && <button type="button" class="btn quiet action" onClick={() => { close(); openSignIn("Sign up"); }}>Sign up</button>}
 				<button type="button" class="btn quiet action" onClick={close}>OK</button>
 			</div>
 		</section>

@@ -5,9 +5,9 @@ import { Observable } from "../observable.ts";
 import { Database, type Stores, answerOf } from "./database.ts";
 
 /** A save or delete that has not been uploaded yet. */
-export type PendingChange = { readonly token: string } & (
+export type PendingChange = { readonly id: string; readonly token: string } & (
 	| { readonly kind: "save"; readonly entry: LogEntry }
-	| { readonly kind: "delete"; readonly id: string }
+	| { readonly kind: "delete" }
 );
 
 /** `token` is new on every change, so an upload cannot clear a change made after it started. */
@@ -19,6 +19,11 @@ function readable(row: unknown): LogEntry {
 	const entry = parseEntry(row);
 	if (!entry) throw new Error("A log in this browser cannot be read");
 	return entry;
+}
+
+async function readChange({ entries }: Stores, { id, token }: PendingRow): Promise<PendingChange> {
+	const row = await answerOf(entries.get(id));
+	return row === undefined ? { id, token, kind: "delete" } : { id, token, kind: "save", entry: readable(row) };
 }
 
 export class EntryStore extends Observable {
@@ -38,6 +43,7 @@ export class EntryStore extends Observable {
 	/** Runs after each change here, so that other tabs can read the log again. */
 	onCommit: () => void = () => {};
 	readonly #database: Database;
+	#saves = 0;
 
 	private constructor(database: Database) {
 		super();
@@ -49,6 +55,9 @@ export class EntryStore extends Observable {
 		await store.reload();
 		return store;
 	}
+
+	/** True while a change is on its way to the disk. */
+	get isSaving(): boolean { return this.#saves > 0; }
 
 	/** Another tab can change the log too. */
 	async reload(): Promise<void> {
@@ -104,21 +113,25 @@ export class EntryStore extends Observable {
 
 	/** At most one change per entry, in no particular order. */
 	pendingChanges(): Promise<PendingChange[]> {
-		return this.#database.run("readonly", async ({ entries, pending }) => {
-			const waiting: PendingRow[] = await answerOf(pending.getAll());
-			return Promise.all(waiting.map(async ({ id, token }): Promise<PendingChange> => {
-				const row = await answerOf(entries.get(id));
-				return row === undefined ? { token, kind: "delete", id } : { token, kind: "save", entry: readable(row) };
-			}));
+		return this.#database.run("readonly", async (stores) => {
+			const waiting: PendingRow[] = await answerOf(stores.pending.getAll());
+			return Promise.all(waiting.map((row) => readChange(stores, row)));
+		});
+	}
+
+	/** Null if nothing waits for this entry. */
+	pendingChange(id: string): Promise<PendingChange | null> {
+		return this.#database.run("readonly", async (stores) => {
+			const row: PendingRow | undefined = await answerOf(stores.pending.get(id));
+			return row ? readChange(stores, row) : null;
 		});
 	}
 
 	/** Does nothing if the entry changed again after `change` was read, so the newer change still uploads. */
-	async markUploaded(change: PendingChange): Promise<void> {
-		const id = change.kind === "save" ? change.entry.id : change.id;
+	async markUploaded({ id, token }: PendingChange): Promise<void> {
 		await this.#commit(async ({ pending }) => {
 			const row: PendingRow | undefined = await answerOf(pending.get(id));
-			if (row?.token === change.token) pending.delete(id);
+			if (row?.token === token) pending.delete(id);
 		});
 		this.changed();
 	}
@@ -150,18 +163,21 @@ export class EntryStore extends Observable {
 
 	/**
 	 * Takes over what the backup of `owner` holds, without marking anything for upload.
-	 * A change here that is still waiting for upload wins over the downloaded entry.
+	 * A change here that is still waiting for upload wins over the downloaded entry. So does one that another tab made and
+	 * uploaded since `before`, which is the log from the start of the download.
 	 * An entry that was deleted on another device goes away, even if it was edited here.
 	 */
-	async importBackup(owner: string, downloaded: readonly LogEntry[], deleted: ReadonlySet<string>): Promise<void> {
+	async importBackup(owner: string, before: readonly LogEntry[], downloaded: readonly LogEntry[], deleted: ReadonlySet<string>): Promise<void> {
 		const merged = await this.#commit(async (stores) => {
 			// Another tab can sign out and erase the log during a download.
 			if (await answerOf(stores.meta.get("owner")) !== owner) throw new Error("The log no longer belongs to this account");
 			const waiting = new Set((await answerOf(stores.pending.getAllKeys())) as string[]);
 			const all = new Map((await answerOf(stores.entries.getAll())).map(readable).map((entry) => [entry.id, entry]));
+			const first = new Map(before.map((entry) => [entry.id, entry]));
+			const isSame = (one?: LogEntry, other?: LogEntry) => one && other ? isSameEntry(one, other) : one === other;
 			for (const entry of downloaded) {
 				const old = all.get(entry.id);
-				if (waiting.has(entry.id) || (old && isSameEntry(old, entry))) continue;
+				if (waiting.has(entry.id) || !isSame(old, first.get(entry.id)) || isSame(old, entry)) continue;
 				stores.entries.put(toRow(entry));
 				all.set(entry.id, entry);
 			}
@@ -176,9 +192,14 @@ export class EntryStore extends Observable {
 	}
 
 	async #commit<Value>(work: (stores: Stores) => Promise<Value>): Promise<Value> {
-		const [value, waiting] = await this.#database.run("readwrite", async (stores) => [await work(stores), await answerOf(stores.pending.count())] as const);
-		this.waitingCount = waiting;
-		this.onCommit();
-		return value;
+		this.#saves++;
+		try {
+			const [value, waiting] = await this.#database.run("readwrite", async (stores) => [await work(stores), await answerOf(stores.pending.count())] as const);
+			this.waitingCount = waiting;
+			this.onCommit();
+			return value;
+		} finally {
+			this.#saves--;
+		}
 	}
 }

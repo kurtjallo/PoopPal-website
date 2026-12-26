@@ -1,12 +1,31 @@
 // The same checks as AccountTests.swift, SignInTests.swift, and StorageTests.swift in the iPhone app.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { after, beforeEach, test } from "node:test";
+import { IDBFactory } from "fake-indexeddb";
+import { ServerError } from "../../src/app/account/server.ts";
+import { oneTabAtATime } from "../../src/app/account/syncLock.ts";
+import { Database } from "../../src/app/storage/database.ts";
+import { EntryStore } from "../../src/app/storage/entryStore.ts";
 import { FakeServer, browser, checkIn, earlier, fail, google, poop, signIn, sync, timeZone } from "./fakes.mjs";
 
 const rejects = (promise, problem) => assert.rejects(promise, { problem });
 const backupOf = (server, name) => Object.fromEntries(server.people.get(server.users.get(name))?.entries ?? []);
 const only = (...entries) => Object.fromEntries(entries.map((entry) => [entry.id, entry]));
+/** The real locks and messages of Node.js work as in a browser. Each test has its own. */
+let lockNumber = 0;
+const channels = [];
+after(() => { for (const channel of channels) channel.close(); });
+beforeEach(() => { lockNumber++; });
+function tabLock(patience, locks = navigator.locks) {
+	const channel = new BroadcastChannel(`sync-${lockNumber}`);
+	channels.push(channel);
+	return oneTabAtATime(locks, channel, { name: `sync-${lockNumber}`, tick: 1, patience });
+}
 const newest = (...entries) => entries.toSorted((a, b) => b.occurredAt - a.occurredAt || (a.id < b.id ? 1 : -1));
+
+const never = () => new Promise(() => {});
+/** Long enough for everything that needs no network. */
+const soon = () => new Promise((done) => setTimeout(done, 50));
 
 // Storage
 
@@ -28,9 +47,27 @@ test("saving the same ID replaces the entry, and a deleted entry stays deleted",
 	const { store } = await app.restart();
 	assert.deepEqual(store.entries, [edited]);
 	const changes = await store.pendingChanges();
-	assert.deepEqual(changes.map(({ token, ...change }) => change).sort((a, b) => a.kind < b.kind ? -1 : 1), [{ kind: "delete", id: removed.id }, { kind: "save", entry: edited }]);
+	assert.deepEqual(changes.map(({ token, ...change }) => change).sort((a, b) => a.kind < b.kind ? -1 : 1), [{ kind: "delete", id: removed.id }, { kind: "save", id: edited.id, entry: edited }]);
 	for (const change of changes) await store.markUploaded(change);
 	assert.equal((await app.restart()).store.waitingCount, 0);
+});
+
+test("the log still opens and saves after the browser ends the connection to its storage", async () => {
+	// Safari does this to a page in the background, and says nothing.
+	const factory = new IDBFactory();
+	const connections = [];
+	const store = await EntryStore.open(new Database({ open: (...names) => {
+		const request = factory.open(...names);
+		request.addEventListener("success", () => connections.push(request.result));
+		return request;
+	} }));
+	const entry = poop();
+	connections[0].close();
+	await store.save(entry);
+	connections[1].close();
+	await store.reload();
+	assert.deepEqual(store.entries, [entry]);
+	assert.equal(connections.length, 3);
 });
 
 test("a log that belongs to one account cannot move to another", async () => {
@@ -56,7 +93,7 @@ test("a download cannot bring a log back after another tab signed out and erased
 	const owner = await signIn(app);
 	const tab = await app.restart();
 	await tab.account.signOut(true);
-	await assert.rejects(app.store.importBackup(owner, [poop()], new Set()));
+	await assert.rejects(app.store.importBackup(owner, [], [poop()], new Set()));
 	assert.deepEqual((await app.restart()).store.entries, []);
 });
 
@@ -197,6 +234,163 @@ test("an edit made during a download is not overwritten", async () => {
 	assert.deepEqual(backupOf(server, "Alex"), only(edited, logged));
 });
 
+test("a log that another device deletes during a download goes away", async () => {
+	const server = new FakeServer();
+	const entry = poop();
+	const user = await signIn(await browser(server, entry));
+	const second = await browser(server);
+	server.before.entriesArrive = () => server.deleteEntry(user, entry.id);
+	await signIn(second);
+	assert.deepEqual(second.store.entries, []);
+});
+
+// Several tabs of one browser
+
+/** Two tabs that are signed in. Each change in one is told to the other, as in main.tsx. */
+async function twoTabs(server, entry, locks) {
+	const app = await browser(server, entry);
+	await signIn(app);
+	const tabs = [await app.restart(locks?.()), await app.restart(locks?.())];
+	for (const [tab, other] of [tabs, tabs.toReversed()]) tab.store.onCommit = () => { void other.store.reload(); };
+	return tabs;
+}
+
+test("a download never writes its older log over an edit that another tab made and uploaded in the meantime", async () => {
+	const server = new FakeServer();
+	const [entry, removed] = [poop(), poop({ at: earlier + 1000 })];
+	const [tab, other] = await twoTabs(server, entry);
+	await other.store.save(removed);
+	await sync(other);
+	const edited = poop({ id: entry.id, color: "green" });
+	server.before.entriesArrive = async () => {
+		await other.store.save(edited);
+		await sync(other);
+	};
+	await sync(tab, true);
+	await tab.store.reload();
+	assert.deepEqual(tab.store.entries, [removed, edited]);
+	assert.deepEqual(backupOf(server, "Alex"), only(edited, removed));
+	// What another device saved in the meantime still arrives.
+	const onPhone = poop({ id: entry.id, color: "yellow" });
+	server.people.get(tab.account.owner).entries.set(entry.id, onPhone);
+	await sync(tab, true);
+	assert.deepEqual(tab.store.entries, [removed, onPhone]);
+});
+
+test("an upload sends what the log holds at that moment, and nothing that another tab already sent", async () => {
+	const server = new FakeServer();
+	const [first, second] = [poop(), poop({ at: earlier + 1000 })];
+	const [tab, other] = await twoTabs(server, first);
+	await tab.store.save(first);
+	await tab.store.save(second);
+	const edits = [first, second].map(({ id }) => poop({ id, color: "green" }));
+	server.uploads.length = 0;
+	server.before.upload = async () => {
+		for (const edit of edits) await other.store.save(edit);
+		await sync(other);
+	};
+	await sync(tab);
+	// The first request was on its way already. Only the lock below can stop that one.
+	assert.equal(server.uploads.length, 3);
+});
+
+test("only one tab at a time talks to the backup, and the edit of the other one wins", async () => {
+	const server = new FakeServer();
+	const entry = poop();
+	const [tab, other] = await twoTabs(server, entry, () => tabLock());
+	await tab.store.save(poop({ id: entry.id, color: "yellow" }));
+	const edited = poop({ id: entry.id, color: "green" });
+	let whileWaiting;
+	server.before.upload = async () => {
+		await other.store.save(edited);
+		other.account.sync();
+		await soon();
+		whileWaiting = other.account.backup.kind;
+	};
+	await sync(tab);
+	await other.account.waitForSync();
+	assert.equal(whileWaiting, "running");
+	await soon();
+	assert.deepEqual(backupOf(server, "Alex"), only(edited));
+	assert.deepEqual([other.store.waitingCount, other.account.backup.kind], [0, "done"]);
+});
+
+test("a tab that hangs loses its turn, stops, and tries again later", async () => {
+	const server = new FakeServer();
+	const entry = poop();
+	const [tab, other] = await twoTabs(server, entry, () => tabLock(10));
+	await tab.store.save(poop({ id: entry.id, color: "yellow" }));
+	let wakeUp;
+	// The phone sends this tab to sleep before the request leaves.
+	server.before.upload = () => new Promise((done, fail) => { wakeUp = () => fail(new ServerError("noConnection")); });
+	tab.account.sync(true);
+	await soon();
+	const edited = poop({ id: entry.id, color: "green" });
+	await other.store.save(edited);
+	await sync(other);
+	assert.deepEqual(backupOf(server, "Alex"), only(edited));
+	wakeUp();
+	for (let turn = 0; turn < 3; turn++) { await tab.account.waitForSync(); await soon(); }
+	assert.equal(tab.account.backup.kind, "done");
+	assert.deepEqual(backupOf(server, "Alex"), only(edited));
+	assert.deepEqual([tab.store.entries, tab.store.waitingCount], [[edited], 0]);
+});
+
+test("a tab knows that it lost its turn", async () => {
+	const lock = tabLock(10);
+	const stop = new AbortController();
+	let end;
+	const first = lock(stop, () => new Promise((done) => { end = done; }));
+	assert.equal(await lock(new AbortController(), async () => {}), true);
+	await soon();
+	assert.ok(stop.signal.aborted);
+	end();
+	assert.equal(await first, false);
+});
+
+test("a slow tab that still works keeps its turn", async () => {
+	const server = new FakeServer();
+	const entries = Array.from({ length: 12 }, (_, index) => poop({ at: earlier + index * 1000 }));
+	const [tab, other] = await twoTabs(server, poop(), () => tabLock(100));
+	for (const entry of entries) await tab.store.save(entry);
+	const slow = () => { server.before.upload = async () => { slow(); await new Promise((done) => setTimeout(done, 30)); }; };
+	slow();
+	const count = server.uploads.length;
+	await Promise.all([sync(tab), sync(other)]);
+	assert.equal(server.uploads.length, count + entries.length);
+});
+
+test("a sign-out while a tab waits for its turn ends the wait, and the next person gets a backup", async () => {
+	const server = new FakeServer();
+	const [tab, other] = await twoTabs(server, poop(), () => tabLock());
+	let release;
+	server.before.profileArrives = () => new Promise((done) => { release = done; });
+	tab.account.sync();
+	await soon();
+	other.account.sync();
+	await soon();
+	await other.account.signOut(true);
+	await other.account.signIn(google("Bo"));
+	await other.account.answerName("Bo");
+	await other.store.save(poop({ color: "green" }));
+	release();
+	for (const { account } of [tab, other, tab, other]) { await account.waitForSync(); await soon(); }
+	assert.deepEqual(Object.values(backupOf(server, "Bo")).map(({ poop }) => poop.color), ["green"]);
+	assert.equal(Object.keys(backupOf(server, "Alex")).length, 1);
+	assert.deepEqual([other.account.phase, other.account.backup.kind], ["signedIn", "done"]);
+});
+
+test("a browser without locks, or one that refuses them, still makes a backup", async () => {
+	for (const locks of [null, { request: async () => { throw new DOMException("no", "SecurityError"); } }]) {
+		const server = new FakeServer();
+		const entry = poop();
+		const [tab] = await twoTabs(server, entry, () => tabLock(90, locks));
+		await tab.store.save(poop({ id: entry.id, color: "green" }));
+		await sync(tab);
+		assert.deepEqual([tab.account.backup.kind, tab.store.waitingCount], ["done", 0]);
+	}
+});
+
 // Failures
 
 test("with no network the log keeps working and the upload happens later", async () => {
@@ -285,6 +479,19 @@ test("one refused log does not stop the others", async () => {
 	assert.equal(app.account.backup.kind, "failed");
 	assert.equal(app.store.waitingCount, 1);
 	assert.deepEqual(app.store.entries, [good, bad]);
+});
+
+test("an edit that the server refuses stays here, also after a download of the old log", async () => {
+	const server = new FakeServer();
+	const entry = poop();
+	const app = await browser(server, entry);
+	await signIn(app);
+	server.refused.add(entry.id);
+	const edited = poop({ id: entry.id, color: "green" });
+	await app.store.save(edited);
+	await sync(app, true);
+	assert.deepEqual(app.store.entries, [edited]);
+	assert.equal(app.store.waitingCount, 1);
 });
 
 test("friends hear about a new poop, but not about old ones or check-ins", async () => {
@@ -433,10 +640,6 @@ test("signing out during an upload stops it", async () => {
 	assert.equal(app.account.phase, "signedOut");
 });
 
-const never = () => new Promise(() => {});
-/** Long enough for everything that needs no network. */
-const soon = () => new Promise((done) => setTimeout(done, 50));
-
 for (const erasingLog of [true, false]) test(`the tab can close right after a sign-out, also while the network hangs (${erasingLog ? "the log goes" : "the log stays"})`, async () => {
 	const server = new FakeServer();
 	const app = await browser(server, poop());
@@ -482,18 +685,40 @@ test("an answer that comes after a sign-out changes nothing, and the next person
 	}
 });
 
-test("if the log cannot be deleted, the person stays signed in and the backup goes on", async (t) => {
+test("a sign-out removes the login first, so a tab that closes before the log is gone leaves nobody signed in", async (t) => {
 	const server = new FakeServer();
 	const app = await browser(server, poop());
 	await signIn(app);
+	let loginAtErase;
+	t.mock.method(app.store, "eraseLog", () => { loginAtErase = server.user; return never(); });
+	void app.account.signOut(true);
+	// In the same moment as the tap.
+	assert.deepEqual([loginAtErase, server.user, app.account.phase], [null, null, "signedOut"]);
+	const next = await app.restart();
+	await next.account.appOpened();
+	assert.equal(next.account.phase, "signedOut");
+});
+
+test("if the log cannot be deleted, the person hears it, and is signed out anyway", async (t) => {
+	const server = new FakeServer();
+	const entry = poop();
+	const app = await browser(server, entry);
+	await signIn(app);
+	let otherTabsKnow = false;
+	app.account.onOwnerChange = () => { otherTabsKnow = true; };
 	t.mock.method(app.store, "eraseLog", async () => { throw new Error("full"); }, { times: 1 });
-	await assert.rejects(app.account.signOut(true));
-	assert.equal(app.account.phase, "signedIn");
-	assert.notEqual(server.user, null);
-	await app.store.save(poop());
-	await sync(app);
-	assert.equal(app.account.backup.kind, "done");
-	assert.equal(app.store.waitingCount, 0);
+	await app.account.signOut(true);
+	assert.deepEqual([app.account.phase, server.user, app.account.logWasNotErased, otherTabsKnow], ["signedOut", null, true, true]);
+	assert.deepEqual(app.store.entries, [entry]);
+	t.mock.method(app.store, "eraseLog", async () => { throw new Error("full"); }, { times: 1 });
+	await app.account.eraseLogAgain();
+	assert.equal(app.account.logWasNotErased, true);
+	await app.account.eraseLogAgain();
+	assert.deepEqual([app.account.logWasNotErased, app.store.entries.length, app.store.owner], [false, 0, null]);
+	// Someone else can sign in, and gets an empty log.
+	await signIn(app, "Bo");
+	assert.deepEqual(app.store.entries, []);
+	assert.deepEqual(backupOf(server, "Alex"), only(entry));
 });
 
 // Deleting the account

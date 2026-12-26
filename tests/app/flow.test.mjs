@@ -4,6 +4,7 @@ import { test } from "node:test";
 import {
 	chooseShape, chooseSize, failed, goBack, previousStep, questionNumber, saved, startCheckIn, startEditing, startPoop, withColor, withSymptoms, withTime,
 } from "../../src/app/log/flow.ts";
+import { todayCard } from "../../src/app/log/today.ts";
 import { timeAt, wallTime } from "../../src/app/model/localDay.ts";
 import { checkIn, poop } from "./fakes.mjs";
 
@@ -88,4 +89,17 @@ test("a typed time that a clock change skips or repeats still becomes a real tim
 	assert.equal(at("2026-11-01T01:30:00", "America/New_York"), "2026-11-01T05:30:00.000Z"); // the first of two
 	assert.equal(at("2026-06-01T08:10:00", "Asia/Kolkata"), "2026-06-01T02:40:00.000Z");
 	assert.equal(new Date(wallTime(Date.parse("2026-06-01T02:40:00Z"), "Asia/Kolkata")).toISOString(), "2026-06-01T08:10:00.000Z");
+});
+
+test("Home counts a poop by its moment here, and not by the day that was saved with it", () => {
+	const now = Date.parse("2026-06-10T20:00:00Z");
+	const [morning, lateYesterday] = [
+		// Logged in Tokyo, where it was already June 11.
+		{ ...poop({ at: Date.parse("2026-06-10T16:00:00Z") }), localDay: "2026-06-11" },
+		// Logged in Honolulu on June 10 there. In New York it was still June 9, 23:30.
+		{ ...poop({ at: Date.parse("2026-06-10T03:30:00Z") }), localDay: "2026-06-10" },
+	];
+	assert.deepEqual(todayCard([morning, lateYesterday], now, "America/New_York", null), { kind: "poops", poops: [morning] });
+	assert.deepEqual(todayCard([lateYesterday], now, "America/New_York", "2026-06-10"), { kind: "notYet" });
+	assert.deepEqual(todayCard([lateYesterday], now, "America/New_York", "2026-06-09"), { kind: "question" });
 });

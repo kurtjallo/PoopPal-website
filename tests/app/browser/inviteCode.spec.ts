@@ -1,5 +1,5 @@
 // The code of an invite on its way from the link to the web app, before anyone signs in.
-import { expect, heading, openApp, test } from "./app.ts";
+import { expect, heading, openApp, reload, test } from "./app.ts";
 
 test.use({ siteName: "robotCheck" });
 
@@ -16,7 +16,7 @@ test("the code of an invite is in only one address, and the app forgets where it
 	await expect(heading(page, "Share with a friend?")).toBeVisible();
 	expect(addresses.filter((address) => address.includes(code))).toEqual([`${site}/i/#${code}`]);
 	expect(await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, location.href]))).not.toContain(code);
-	await page.reload();
+	await reload(page);
 	await expect(heading(page, "Did you poop today?")).toBeVisible();
 	await page.goto("about:blank");
 	await page.goto(`${site}/app/#/invite/${code}`);
