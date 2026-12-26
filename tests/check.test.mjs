@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -49,13 +49,31 @@ test("broken links and outside files are reported", async (t) => {
 	assert.equal(problems.length, 4, `${problems}`);
 });
 
+/** Every other tool stays the real one. */
+function fakeWrangler(folder, script) {
+	const [real, own] = [realpathSync(join(folder, "node_modules")), join(folder, "node_modules")];
+	rmSync(own);
+	mkdirSync(join(own, ".bin"), { recursive: true });
+	for (const [from, to] of [[real, own], [join(real, ".bin"), join(own, ".bin")]]) {
+		for (const name of readdirSync(from)) if (name !== ".bin" && !(to !== own && name === "wrangler")) symlinkSync(join(from, name), join(to, name));
+	}
+	writeFileSync(join(own, ".bin/wrangler"), `#!/bin/sh\n${script}\n`);
+	chmodSync(join(own, ".bin/wrangler"), 0o755);
+}
+
+test("publishing runs only the versions that package-lock.json names", () => {
+	const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+	assert.match(JSON.parse(read("../package.json")).devDependencies.wrangler ?? "", /^\d+\.\d+\.\d+$/);
+	for (const path of ["../publish.sh", "../README.md"]) assert.doesNotMatch(read(path), /npx --yes|wrangler@/, path);
+	const actions = read("../.github/workflows/tests.yml").match(/uses:.*/g);
+	assert.ok(actions.length > 0);
+	for (const action of actions) assert.match(action, /@[0-9a-f]{40} # v\d+\.\d+\.\d+$/);
+});
+
 test("publish.sh uploads nothing while a value is missing", (t) => {
 	const folder = copyWebsite(t, { DOMAIN: "" });
-	const bin = join(folder, "bin");
-	mkdirSync(bin);
-	writeFileSync(join(bin, "npx"), `#!/bin/sh\necho "$@" >> "${folder}/calls"\n`);
-	chmodSync(join(bin, "npx"), 0o755);
-	const result = spawnSync("sh", [join(folder, "publish.sh")], { encoding: "utf8", env: { ...process.env, PATH: `${bin}:${process.env.PATH}` } });
+	fakeWrangler(folder, `echo "$@" >> "${folder}/calls"`);
+	const result = spawnSync("sh", [join(folder, "publish.sh")], { encoding: "utf8" });
 	assert.notEqual(result.status, 0);
 	assert.match(result.stderr, /DOMAIN is missing/);
 	assert.ok(!existsSync(join(folder, "calls")));
@@ -67,18 +85,14 @@ test("publish.sh uploads what it checked, even if someone builds again while it 
 	rmSync(join(folder, "tests"), { recursive: true });
 	mkdirSync(join(folder, "tests"));
 	writeFileSync(join(folder, "tests/none.test.mjs"), "");
-	const [bin, temporary] = ["bin", "tmp"].map((name) => join(folder, name));
-	mkdirSync(bin);
+	const temporary = join(folder, "tmp");
 	mkdirSync(temporary);
 	// Stands in for Wrangler: a local server, and an upload that keeps the files and then fails.
 	const server = `import(${JSON.stringify(new URL("helpers.mjs", import.meta.url).href)}).then((h) => h.serve({ after() {} }, process.argv[1], undefined, +process.argv[2]))`;
-	writeFileSync(join(bin, "npx"), `#!/bin/sh
-if [ "$4" = dev ]; then exec node -e '${server}' "$5" "$9"; fi
-cp -R "$5" "${folder}/uploaded"
+	fakeWrangler(folder, `if [ "$2" = dev ]; then exec node -e '${server}' "$3" "$7"; fi
+cp -R "$3" "${folder}/uploaded"
 echo "$@" > "${folder}/calls"
-exit 1
-`);
-	chmodSync(join(bin, "npx"), 0o755);
+exit 1`);
 	const port = await new Promise((done) => {
 		const probe = createServer().listen(0, "127.0.0.1", () => {
 			const { port } = probe.address();
@@ -87,7 +101,7 @@ exit 1
 	});
 
 	const publish = spawn("sh", [join(folder, "publish.sh")], {
-		env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, TMPDIR: temporary, PORT: port },
+		env: { ...process.env, TMPDIR: temporary, PORT: port },
 	});
 	let output = "";
 	publish.stderr.on("data", (text) => { output += text; });

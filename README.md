@@ -98,8 +98,8 @@ The page gets the design, a place in the list at `/guides/`, and a place in the 
 5. One time only, connect Cloudflare and create the project:
 
 	```sh
-	npx wrangler@4 login
-	npx wrangler@4 pages project create <PAGES_PROJECT> --production-branch main
+	npx wrangler login
+	npx wrangler pages project create <PAGES_PROJECT> --production-branch main
 	```
 
 6. Run `./publish.sh`. It works on a private copy, so later edits cannot change what goes online. It shows the target, and it uploads only after you type the domain.
@@ -128,7 +128,7 @@ App Store review needs a live privacy policy and support page, so the site goes 
 
 Some tests compare the site with the app. They run only if this folder is directly inside the PoopPal repo, and are skipped otherwise.
 
-`npm run dev` works before `settings.txt` is complete. It shows the name of each missing value. To look at the finished site with its real security headers, run `npx wrangler@4 pages dev dist --port 8788`, and then open `http://localhost:8788`.
+`npm run dev` works before `settings.txt` is complete. It shows the name of each missing value. To look at the finished site with its real security headers, run `npx wrangler pages dev dist --port 8788`, and then open `http://localhost:8788`.
 
 ## Invite links
 

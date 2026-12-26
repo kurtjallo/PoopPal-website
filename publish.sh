@@ -3,14 +3,15 @@
 set -eu
 cd "$(dirname "$0")"
 port=${PORT:-8788}
-wrangler() { npx --yes wrangler@4 "$@"; }
+# The version that package-lock.json names, because it runs with your Cloudflare login.
+wrangler() { node_modules/.bin/wrangler "$@"; }
 
 # Everything below uses a private copy, so a build or an edit in the meantime cannot change what goes online.
 work=$(mktemp -d)
 server=
 clean_up() {
 	if [ -n "$server" ]; then
-		# npx starts the real server as a child, so stop the children first.
+		# Wrangler starts the real server as a child, so stop the children first.
 		for child in $(pgrep -P "$server" || true); do pkill -P "$child" || true; kill "$child" 2>/dev/null || true; done
 		kill "$server" 2>/dev/null || true
 		server=
