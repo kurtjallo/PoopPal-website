@@ -82,6 +82,8 @@ test("report, block, and unblock", async ({ device, site }) => {
 	await tap(alexs, `Block ${bo.name} too`);
 	await tap(alexs, "Block");
 	await expect(top(alexs).getByText("Send a private link to someone you trust. You choose what they see.")).toBeVisible();
+	await alexs.waitForTimeout(500);
+	expect(alexs.url()).toBe(`${site}/app/#/friends`);
 	await openTab(bos, "Friends");
 	await refresh(bos);
 	await expect(card(bos, alex)).toBeHidden();
