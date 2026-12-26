@@ -44,6 +44,12 @@ function updateDateProblem(value: string): string | undefined {
 	return dateProblem(value) ?? (new Date(value).getTime() > Date.now() + 86_400_000 ? "is in the future" : undefined);
 }
 
+function keyProblem(value: string): string | undefined {
+	// Everyone can read the web app, so a secret key here would open the whole database.
+	if (/^sb_secret_/.test(value)) return "is the secret key. Never put it in a file. Use the publishable key, and replace the secret one in Supabase";
+	if (!/^sb_publishable_[A-Za-z0-9_-]{20,}$/.test(value)) return "must be the publishable key, which starts with sb_publishable_";
+}
+
 const durationProblem = (value: string) =>
 	/^[1-9]\d* (hour|day|week|month|year)s?$/.test(value) ? undefined : "must be a length of time, such as 7 days";
 const textProblem = (max: number, min = 1) => (value: string) =>
@@ -65,11 +71,17 @@ const rules = {
 	BACKUP_RETENTION: (value: string) => value === "none" ? undefined : durationProblem(value)?.concat(", or none"),
 	APP_STORE_LINK: (value: string) => /^https:\/\/apps\.apple\.com\/([a-z]{2}\/)?app\/([\w%.-]+\/)?id\d{6,}$/.test(value)
 		? undefined : "must look like https://apps.apple.com/app/id1234567890",
+	SUPABASE_URL: (value: string) => /^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(value) ? undefined : "must look like https://<project>.supabase.co, without a path",
+	SUPABASE_KEY: keyProblem,
+	EMAIL_SIGN_IN: (value: string) => ["on", "off"].includes(value) ? undefined : "must be on or off",
+	GOOGLE_WEB_CLIENT_ID: (value: string) => /^[A-Za-z0-9-]+\.apps\.googleusercontent\.com$/.test(value)
+		? undefined : "must end with .apps.googleusercontent.com",
+	TURNSTILE_SITE_KEY: (value: string) => /^0x[A-Za-z0-9_-]{20,}$/.test(value) ? undefined : "must be a site key, which starts with 0x. The ones that start with 1x, 2x, or 3x are only for tests",
 } satisfies Record<string, (value: string) => string | undefined>;
 
 export type Name = keyof typeof rules;
 export type Settings = Record<Name, string>;
-const optional: string[] = ["APP_STORE_LINK"];
+const optional: string[] = ["APPLE_TEAM_ID", "APP_STORE_LINK", "GOOGLE_WEB_CLIENT_ID", "TURNSTILE_SITE_KEY"];
 const placeholder = /\[\[|\{\{|\b(todo|tbd|fixme|placeholder|lorem|xxx+)\b|^<[^<>]*>$/i;
 
 /** Returns the values, and a message for each problem. */
@@ -112,6 +124,9 @@ export function readSettings(text = readFileSync(resolve("settings.txt"), "utf8"
 	}
 	return values;
 }
+
+/** False if there is no way to sign in. The web app then works without accounts, and never contacts the server. */
+export const hasAccounts = (settings: Settings) => settings.EMAIL_SIGN_IN === "on" || settings.GOOGLE_WEB_CLIENT_ID !== "";
 
 if (isMain(import.meta.url)) {
 	process.chdir(resolve(import.meta.dirname, ".."));

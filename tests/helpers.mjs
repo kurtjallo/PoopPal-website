@@ -12,6 +12,8 @@ export const good = {
 	LEGAL_NAME: "Sample Owner", CONTACT_EMAIL: "support@sample-pal.pages.dev", POSTAL_ADDRESS: "1 Sample Street, Sample City",
 	EFFECTIVE_DATE: "2026-02-01", LAST_UPDATED: "2026-01-31", HOSTING_REGION: "Sample Region",
 	LOG_RETENTION: "7 days", BACKUP_RETENTION: "14 days", APP_STORE_LINK: "",
+	SUPABASE_URL: "https://sampleprojectsamples.supabase.co", SUPABASE_KEY: "sb_publishable_sampleSampleSampleSample",
+	EMAIL_SIGN_IN: "on", GOOGLE_WEB_CLIENT_ID: "123-test.apps.googleusercontent.com", TURNSTILE_SITE_KEY: "",
 };
 
 export const settingsText = (values) => Object.entries(values).map(([name, value]) => `${name} = ${value}\n`).join("");

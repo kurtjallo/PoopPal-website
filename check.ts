@@ -4,9 +4,7 @@ import { join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isMain } from "./src/settings.ts";
 
-const linkFile = "/.well-known/apple-app-site-association";
-
-/** Reads our own _headers file: a path, then indented "Name: value" lines. A path can end with *. */
+/** Reads our own _headers file: a path, then indented "Name: value" lines. A path can end with *, and "! Name" removes a header. */
 export function headersFor(path: string, text: string) {
 	const headers: Record<string, string> = {};
 	let applies = false;
@@ -14,8 +12,15 @@ export function headersFor(path: string, text: string) {
 		if (/^\S/.test(line)) {
 			applies = line.endsWith("*") ? path.startsWith(line.slice(0, -1)) : path === line;
 		} else if (applies) {
+			const [, removed] = line.match(/^\s+! (.+)$/) ?? [];
+			if (removed) {
+				delete headers[removed.toLowerCase()];
+				continue;
+			}
 			const [, name, value] = line.match(/^\s+([^:]+):\s*(.*)$/)!;
-			headers[name.toLowerCase()] = value;
+			const key = name.toLowerCase();
+			// As Cloudflare does, so a missing "!" shows up here too.
+			headers[key] = key in headers ? `${headers[key]}, ${value}` : value;
 		}
 	}
 	return headers;
@@ -51,7 +56,6 @@ export async function checkSite(base: string, folder: string) {
 	const pages = new Map(files.map((path) => [`/${path}`.replace(/\/index\.html$/, "/"), readFileSync(join(folder, path))]));
 	const notFound = pages.get("/404.html")!;
 	pages.delete("/404.html");
-	if (!pages.has(linkFile)) problems.push(`${linkFile} is not in the built site`);
 
 	await Promise.all([
 		...[...pages].map(([path, expected]) => check(path, expected)),
@@ -95,6 +99,6 @@ if (isMain(import.meta.url)) {
 	const problems = await checkSite(base, fileURLToPath(new URL("dist", import.meta.url)))
 		.catch((error) => [`${base} did not answer: ${error.cause?.message ?? error.message}`]);
 	for (const problem of problems) console.error(`  - ${problem}`);
-	console.log(problems.length ? `${base} is not right yet.` : `${base} works: pages, links, headers, and the Apple link file.`);
+	console.log(problems.length ? `${base} is not right yet.` : `${base} works: pages, links, and headers.`);
 	process.exitCode = problems.length ? 1 : 0;
 }
