@@ -2,7 +2,7 @@
 import Page from "../layouts/Page.astro";
 import { settings, has } from "../site.ts";
 ---
-<Page title={`${settings.APP_NAME}: a private poop tracker for iPhone`} description="Log a poop in a few taps, see your own patterns, and choose what each friend can see.">
+<Page title={`${settings.APP_NAME}: a private poop tracker`} description="Log a poop in a few taps, see your own patterns, and choose what each friend can see.">
 <svg class="sprites" width="0" height="0" aria-hidden="true">
 	<symbol id="pebbles" viewBox="0 0 96 56"><path class="face" d="M7 34a10 10 0 1 0 20 0a10 10 0 1 0 -20 0zM28 19a10 10 0 1 0 20 0a10 10 0 1 0 -20 0zM40 39a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM56 22a10 10 0 1 0 20 0a10 10 0 1 0 -20 0zM73 37a9 9 0 1 0 18 0a9 9 0 1 0 -18 0z"/><path class="shine" d="M12 31q1.2 -3 3 -3M33 16q1.2 -3 3 -3M45 36q1.2 -3 3 -3M61 19q1.2 -3 3 -3M78 34q1.2 -3 3 -3"/></symbol>
 	<symbol id="lumpy" viewBox="0 0 96 56"><path class="face" d="M5 27a14 14 0 1 0 28 0a14 14 0 1 0 -28 0zM20 23a15 15 0 1 0 30 0a15 15 0 1 0 -30 0zM36 29a15 15 0 1 0 30 0a15 15 0 1 0 -30 0zM52 23a15 15 0 1 0 30 0a15 15 0 1 0 -30 0zM67 28a13 13 0 1 0 26 0a13 13 0 1 0 -26 0z"/><path class="shine" d="M12 21q2.8 -3 7 -3M30 14q3.2 -3 8 -3M62 14q3.2 -3 8 -3"/></symbol>
@@ -18,13 +18,11 @@ import { settings, has } from "../site.ts";
 	<div class="row">
 		<div class="words">
 			<h1>Did you poop today?</h1>
-			<p class="lead">{settings.APP_NAME} is a private poop tracker for iPhone. Log it in a few taps, see your own patterns, and choose what each friend can see.</p>
-			{has("APP_STORE_LINK") ? <>
-			<a class="btn" href={settings.APP_STORE_LINK}>Get the app on the App Store</a>
-			<a class="btn second" href="#try">Try a log right here</a>
-			</> : <>
-			<a class="btn" href="#try">Try a log right here</a>
-			</>}
+			<p class="lead">{settings.APP_NAME} is a private poop tracker. Log it in a few taps, see your own patterns, and choose what each friend can see.</p>
+			<a class="btn" href="/app/">Open the web app</a>
+			{has("APP_STORE_LINK")
+				? <a class="btn second" href={settings.APP_STORE_LINK}>Get the app on the App Store</a>
+				: <a class="btn second" href="#try">Try a log right here</a>}
 		</div>
 		<img class="mascot" src="/pictures/laughing.webp" alt="A capybara sits on a toilet and laughs at its phone" width="760" height="881" fetchpriority="high">
 	</div>
@@ -148,7 +146,7 @@ import { settings, has } from "../site.ts";
 	<div class="row">
 		<div class="words">
 			<h2>Notifications that never say poop</h2>
-			<p class="lead">A notification gives your friend’s name and nothing more. Notifications are off until you turn them on.</p>
+			<p class="lead">On the iPhone, a notification gives your friend’s name and nothing more. Notifications are off until you turn them on.</p>
 		</div>
 		<div class="alert">
 			<img src="/pictures/surprised.webp" alt="A capybara gasps happily at its phone" width="640" height="781" loading="lazy">
@@ -178,7 +176,7 @@ import { settings, has } from "../site.ts";
 		<div class="words">
 			<h2>You can use it without an account</h2>
 			<ul class="points">
-				<li><h3>Without an account</h3><p>Your log stays only on your phone. If you lose the phone or delete the app, you lose the log.</p></li>
+				<li><h3>Without an account</h3><p>Your log stays only on your iPhone or in your browser. If you lose the device, delete the app, or clear the data of the browser, you lose the log.</p></li>
 				<li><h3>With an account</h3><p>You can back up your log and add friends. The copy is on our server, and our team could technically read it.</p></li>
 				<li><h3>Always</h3><p>No ads, and no advertising or analytics kits from other companies. <a href="/privacy/">Read the privacy policy</a>.</p></li>
 			</ul>
