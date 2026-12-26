@@ -70,10 +70,10 @@ function Chart({ periods, title, lastDay }: { periods: readonly Period[]; title:
 			{/* Text under the chart instead of axis labels, so it can wrap at large sizes. */}
 			<div class="ends supporting" aria-hidden="true"><span>{shortDay(periods[0].firstDay, locale)}</span><span>{lastDay ? shortDay(lastDay, locale) : "Today"}</span></div>
 			{empty > 0 && <p class="legend" aria-hidden="true"><span class="no-data-mark" />Before your first log</p>}
-			<table class="only-spoken">
+			<div class="only-spoken"><table>
 				<caption>{title}</caption>
 				<tbody>{periods.map(({ firstDay, poops }) => <tr key={firstDay}><th scope="row">{shortDay(firstDay, locale)}</th><td>{poops === null ? "Before your first log" : poopCount(poops)}</td></tr>)}</tbody>
-			</table>
+			</table></div>
 		</figure>
 	);
 }

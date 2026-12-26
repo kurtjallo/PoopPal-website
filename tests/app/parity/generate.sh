@@ -1,5 +1,6 @@
 #!/bin/sh
-# Asks the real code of the iPhone app many questions, and writes its answers to answers.json. A Mac with Xcode's tools is needed.
+# Asks the real code of the iPhone app many questions, and writes its answers to answers.json.
+# It also writes every text of the app to words.txt. A Mac with Xcode's tools is needed.
 # Run it after the app changes a rule or a word: tests/app/parity/generate.sh <folder of the PoopPal repository>
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
@@ -27,4 +28,5 @@ xcrun --sdk macosx swiftc -O -swift-version 6 -default-isolation MainActor -pars
 	"$app/Friends/Friend.swift" "$app/Friends/InviteLink.swift" "$app/Account/DisplayName.swift" "$app/Settings/LogExport.swift"
 TZ=America/New_York "$work/generate" -AppleLocale en_US -AppleLanguages '(en-US)' > "$work/answers.json"
 mv "$work/answers.json" "$here/answers.json"
+node "$here/words.mjs" "$app"
 ls -l "$here/answers.json" | awk '{ print "Wrote answers.json,", $5, "bytes" }'

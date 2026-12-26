@@ -181,6 +181,8 @@ main{padding-bottom:var(--bar)}
 .entry-row>.icon{color:var(--action)}
 .supporting.line{font-size:.9375rem;font-weight:600;line-height:1.35}
 
+.group,.card.padded,.tallies,.message,.health-question,.sheet form,.sheet-page,.question,.buttons,.symptoms,.size-list{grid-template-columns:minmax(0,1fr)}
+
 /* Health */
 .advice-title,.saved{display:flex;align-items:center;gap:.75rem}
 .saved{justify-content:center}
@@ -327,6 +329,8 @@ progress::-moz-progress-bar{background:var(--header-yellow);border-radius:.5625r
 	.entry-row,.friend,.their-poop,.account-card{flex-wrap:wrap}
 	.entry-row .grow,.friend .grow,.their-poop .grow,.account-card .grow{flex-basis:100%}
 	.row>.icon-tile,.advice-title .icon-tile,.paused .icon-tile,.mascot-face{display:none}
+	.page-bar .heading{font-size:1.0625rem}
+	.tallies li{flex-wrap:wrap}
 	.tab-bar{padding-inline:0}
 	.tab-bar a{font-size:.625rem}
 	.days{font-size:.75rem}
