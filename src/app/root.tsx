@@ -22,7 +22,7 @@ import type { EntryStore } from "./storage/entryStore.ts";
 import type { AgeGroup, Settings } from "./storage/settings.ts";
 import { type Tab, TabIcon } from "./ui/art.tsx";
 import { replaceRoute, useRoute } from "./ui/history.ts";
-import { useChanges } from "./ui/hooks.ts";
+import { useChanges, useTimeZone } from "./ui/hooks.ts";
 
 export interface Parts {
 	readonly config: Config;
@@ -71,10 +71,10 @@ function Tabs({ config, store, settings, invite: openedInvite, google, forgetGoo
 	useChanges(account);
 	useChanges(friends);
 	useServerWork(store, account, friends);
+	const timeZone = useTimeZone();
 
 	const app: App = {
-		config, store, settings, account, friends, ageGroup, locale, loggedEveryPoop, logRequest, askAgeAgain,
-		timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone ?? "UTC",
+		config, store, settings, account, friends, ageGroup, locale, timeZone, loggedEveryPoop, logRequest, askAgeAgain,
 		answerLoggedEveryPoop: (day, value) => setLoggedEveryPoop({ day, value }),
 		// A page can still show old values, so the log opens with the saved ones.
 		openLog: (request) => {

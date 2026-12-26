@@ -389,6 +389,25 @@ test("each Escape goes back one question, also twice in a row", async ({ page, s
 	await expect(heading(page, "What did it look like?")).toBeVisible();
 });
 
+test("Home follows the device to another time zone", async ({ browser, site, browserName }) => {
+	test.skip(browserName !== "chromium", "Only Chromium can change the time zone of an open page");
+	// A context without a time zone of its own.
+	const context = await browser.newContext({ timezoneId: undefined });
+	const page = await context.newPage();
+	const device = await context.newCDPSession(page);
+	await device.send("Emulation.setTimezoneOverride", { timezoneId: "America/New_York" });
+	await page.clock.install({ time: new Date("2026-06-10T09:00:00-04:00") });
+	await openApp(page, site);
+	await logPoop(page);
+	await expect(heading(page, "1 time today!")).toBeVisible();
+	await page.clock.fastForward("04:00:00");
+	await device.send("Emulation.setTimezoneOverride", { timezoneId: "Asia/Tokyo" });
+	// In Tokyo it is June 11, 2:01.
+	await page.clock.runFor(61_000);
+	await expect(heading(page, "Did you poop today?")).toBeVisible();
+	await context.close();
+});
+
 test("a log that does not open says so, and deletes nothing", async ({ page, site }) => {
 	await openApp(page, site);
 	await logPoop(page);

@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from "preact/hooks";
+import { currentTimeZone } from "../account/account.ts";
 import type { Observable } from "../observable.ts";
 
 /** Draws again after each change of `observable`. */
@@ -18,6 +19,12 @@ export function useNow(every = 60_000): number {
 		return () => { clearTimeout(timer); document.removeEventListener("visibilitychange", update); };
 	}, [turn, every]);
 	return Date.now();
+}
+
+/** The time zone of the device. It can change while the page is open, for example after a flight. */
+export function useTimeZone(): string {
+	useNow();
+	return currentTimeZone();
 }
 
 /**
