@@ -13,6 +13,7 @@ export default defineConfig({
 	expect: { timeout: 15_000 },
 	reporter: "line",
 	outputDir: ".cache/browser-tests",
+	use: { actionTimeout: 15_000 },
 	projects: [
 		{ name: "chromium", use: { ...devices["Desktop Chrome"], ...phone, hasTouch: true } },
 		{ name: "webkit", use: { ...devices["Desktop Safari"], ...phone, hasTouch: true } },
