@@ -17,7 +17,7 @@ import { Patterns } from "./screens/patterns.tsx";
 import { Privacy } from "./screens/privacy.tsx";
 import { AccountPage, BlockedPeople, LogNotErased, SettingsTab } from "./screens/settings.tsx";
 import { SignInSheet } from "./screens/signIn.tsx";
-import { Tracker } from "./screens/tracker.tsx";
+import { Tracker, type TrackerPlace } from "./screens/tracker.tsx";
 import type { EntryStore } from "./storage/entryStore.ts";
 import type { AgeGroup, Settings } from "./storage/settings.ts";
 import { type Tab, TabIcon } from "./ui/art.tsx";
@@ -65,6 +65,7 @@ function Tabs({ config, store, settings, invite: openedInvite, google, forgetGoo
 	const [logRequest, setLogRequest] = useState<LogRequest | null>(null);
 	const [invite, setInvite] = useState(openedInvite);
 	const [signInTitle, setSignInTitle] = useState<SignInTitle | null>(account && google ? "Backup" : null);
+	const [trackerPlace, setTrackerPlace] = useState<TrackerPlace>({ day: null, month: null });
 	const [loggedEveryPoop, setLoggedEveryPoop] = useState<App["loggedEveryPoop"]>(null);
 	const locale = useMemo(() => currentLocale(), []);
 	useChanges(store);
@@ -84,7 +85,7 @@ function Tabs({ config, store, settings, invite: openedInvite, google, forgetGoo
 		openSignIn: (title = "Backup") => setSignInTitle(title),
 	};
 	const tabs = (Object.keys(tabNames) as Tab[]).filter((tab) => tab !== "friends" || ageGroup === "adult");
-	const { tab, page } = usePage(tabs, app);
+	const { tab, page } = usePage(tabs, app, <Tracker key="" place={trackerPlace} setPlace={setTrackerPlace} />);
 
 	return (
 		<AppContext.Provider value={app}>
@@ -125,7 +126,7 @@ function useServerWork(store: EntryStore, account: Account | null, friends: Frie
 }
 
 /** The screen for the address. An unknown address goes to the nearest screen that exists. */
-function usePage(tabs: readonly Tab[], { friends, account, config }: App) {
+function usePage(tabs: readonly Tab[], { friends, account, config }: App, tracker: preact.JSX.Element) {
 	const route = useRoute();
 	const [, first = "", second = ""] = route.split("/");
 	const tab = tabs.find((tab) => tab === first) ?? "home";
@@ -141,7 +142,7 @@ function usePage(tabs: readonly Tab[], { friends, account, config }: App) {
 		}
 	})();
 	const screens: Record<Tab, () => preact.JSX.Element> = {
-		home: () => <Home key="" />, tracker: () => <Tracker key="" />, friends: () => <FriendsTab key="" />, settings: () => <SettingsTab key="" />,
+		home: () => <Home key="" />, tracker: () => tracker, friends: () => <FriendsTab key="" />, settings: () => <SettingsTab key="" />,
 	};
 	const expected = page ? route : tab === "home" ? "/" : `/${tab}`;
 	useEffect(() => {

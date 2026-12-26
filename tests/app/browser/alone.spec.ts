@@ -408,6 +408,28 @@ test("Home follows the device to another time zone", async ({ browser, site, bro
 	await context.close();
 });
 
+test("the Tracker keeps the chosen day while the person visits another tab", async ({ page, site }) => {
+	await page.clock.install({ time: new Date("2026-06-10T15:00:00-04:00") });
+	await openApp(page, site);
+	await openTab(page, "Tracker");
+	await tap(page, "Previous month");
+	await tap(page, "Friday, May 15");
+	await openTab(page, "Home");
+	await openTab(page, "Tracker");
+	await expect(button(page, "Friday, May 15")).toHaveAttribute("aria-pressed", "true");
+	await page.getByRole("link", { name: /Your rhythm shows after/ }).click();
+	await page.getByRole("link", { name: "Back" }).click();
+	await expect(button(page, "Friday, May 15")).toHaveAttribute("aria-pressed", "true");
+	// A new day does not change it, and today still follows the clock.
+	await tap(page, "Next month");
+	await tap(page, "Today, Wednesday, June 10");
+	await openTab(page, "Home");
+	await page.clock.runFor(1000);
+	await page.clock.fastForward("10:00:00");
+	await openTab(page, "Tracker");
+	await expect(button(page, "Today, Thursday, June 11")).toHaveAttribute("aria-pressed", "true");
+});
+
 test("a log that does not open says so, and deletes nothing", async ({ page, site }) => {
 	await openApp(page, site);
 	await logPoop(page);
