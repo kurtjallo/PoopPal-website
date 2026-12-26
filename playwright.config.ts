@@ -13,7 +13,9 @@ export default defineConfig({
 	expect: { timeout: 15_000 },
 	reporter: "line",
 	outputDir: ".cache/browser-tests",
-	use: { actionTimeout: 15_000 },
+	// In WebKit, the fake answers of a test do not reach a page with a worker, and it would ask the real Google or Cloudflare.
+	// So only offline.spec.ts allows one, and it uses no such answers.
+	use: { actionTimeout: 15_000, serviceWorkers: "block" },
 	projects: [
 		{ name: "chromium", use: { ...devices["Desktop Chrome"], ...phone, hasTouch: true } },
 		{ name: "webkit", use: { ...devices["Desktop Safari"], ...phone, hasTouch: true } },

@@ -41,7 +41,9 @@ npx playwright install chromium webkit   # Once
 npm run test:browser
 ```
 
-The tests with accounts and friends need a complete Supabase on your computer, with Docker and [Deno](https://deno.com). Start it in another window, and wait until it says that it is ready. Without it, those tests are skipped.
+`tests/app/random.test.mjs` uses two browsers with two tabs each at random, with lost answers and closed tabs, and compares the log after every 25 steps. `npm test` runs a few fixed seeds. For a long run: `SEEDS=100-499 STEPS=300 node --test tests/app/random.test.mjs`.
+
+`tests/app/browser/slowServer.spec.ts` and `offline.spec.ts` use a small server in memory (`tests/app/smallServer.mjs`), so they also run on GitHub. The other tests with accounts and friends need a complete Supabase on your computer, with Docker and [Deno](https://deno.com). Start it in another window, and wait until it says that it is ready. Without it, those tests are skipped.
 
 ```sh
 tests/app/stack.sh <folder of the PoopPal repository>
