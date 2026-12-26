@@ -1,4 +1,5 @@
 // Accounts and backup, against a complete Supabase. See stack.sh.
+import type { Page } from "@playwright/test";
 import { button, expect, heading, kept, logPoop, openTab, tap, top } from "./app.ts";
 import { Person, backedUp, fakeGoogle, openSignIn, saveName, signIn, signUp, sql, stack, test } from "./people.ts";
 
@@ -257,6 +258,64 @@ test("signing out keeps or deletes the log, and nobody else can take it", async 
 	await expect(heading(page, "Did you poop today?")).toBeVisible();
 	expect(await bo.count("entries")).toBe(1);
 	expect(await kept(page.context())).not.toMatch(/occurred_at|access_token/);
+});
+
+/** From Settings, with the log of this browser too. */
+async function signOutAndDelete(page: Page, person: Person): Promise<void> {
+	await openTab(page, "Settings");
+	await top(page).getByRole("link", { name: new RegExp(person.name) }).click();
+	await tap(page, "Sign out");
+	await tap(page, "Sign out and delete the log here");
+}
+
+test("on bad Wi-Fi, a tab that closes right after the sign-out leaves no login and no log, and other tabs know", async ({ device, site }) => {
+	const [alex, page] = [new Person("Alex"), await device()];
+	await logPoop(page);
+	await signUp(page, alex);
+	const other = await page.context().newPage();
+	await other.goto(`${site}/app/`);
+	await expect(heading(other, "1 time today!")).toBeVisible();
+	// No answer comes any more, and the upload of a new log waits for one.
+	await page.context().route(`${stack!.url}/**`, () => {});
+	await logPoop(page);
+	await signOutAndDelete(page, alex);
+	await expect(button(page, /^Back up your log/)).toBeVisible({ timeout: 3000 });
+	await page.close();
+	expect(await kept(other.context())).not.toMatch(/occurred_at|access_token/);
+	await expect(heading(other, "Did you poop today?")).toBeVisible();
+	await openTab(other, "Settings");
+	await expect(button(other, /^Back up your log/)).toBeVisible();
+});
+
+test("an expired login goes away at once too, with no connection", async ({ device }) => {
+	const [alex, page] = [new Person("Alex"), await device()];
+	await logPoop(page);
+	await signUp(page, alex);
+	await page.evaluate(() => {
+		const login = JSON.parse(localStorage.getItem("pooppal.login")!);
+		localStorage.setItem("pooppal.login", JSON.stringify({ ...login, expires_at: 1 }));
+	});
+	await page.context().setOffline(true);
+	await signOutAndDelete(page, alex);
+	await expect(button(page, /^Back up your log/)).toBeVisible({ timeout: 3000 });
+	expect(await kept(page.context())).not.toMatch(/occurred_at|access_token/);
+});
+
+test("a tab that closes while the account is being deleted leaves nobody signed in", async ({ device, site }) => {
+	const [alex, page] = [new Person("Alex"), await device()];
+	await logPoop(page);
+	await signUp(page, alex);
+	await tap(page, "Delete account");
+	await expect(button(page, "Export your log")).toBeEnabled();
+	await page.route("**/functions/v1/delete-account", () => {});
+	await button(page, "Delete account").click();
+	await tap(page, "Delete account");
+	await expect.poll(() => kept(page.context()), { timeout: 3000 }).not.toContain("access_token");
+	const next = await page.context().newPage();
+	await page.close();
+	await next.goto(`${site}/app/`);
+	await openTab(next, "Settings");
+	await expect(button(next, /^Sign in again/)).toBeVisible();
 });
 
 test("deleting the account removes it from the server, and the log here stays or goes", async ({ device }) => {

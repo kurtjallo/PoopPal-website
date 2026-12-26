@@ -5,7 +5,7 @@
 import { Observable } from "../observable.ts";
 import type { EntryStore } from "../storage/entryStore.ts";
 import type { LoginKind, Settings } from "../storage/settings.ts";
-import { type Sync, download, upload } from "./logSync.ts";
+import { type Sync, checkStopped, download, upload } from "./logSync.ts";
 import { type CodePurpose, type Login, type Profile, type Server, ServerError, problemOf } from "./server.ts";
 
 export type Backup =
@@ -207,13 +207,16 @@ export class Account extends Observable {
 		this.sync(true);
 	}
 
-	/** The log stays linked to its account unless it is erased here. */
+	/**
+	 * The log stays linked to its account unless it is erased here.
+	 * The tab can close at any moment, so the log and the login go away at once, and nothing here waits for the network.
+	 */
 	async signOut(erasingLog: boolean): Promise<void> {
 		if (this.phase !== "signedIn" || this.#isChangingAccount || !this.store.owner) return;
 		await this.#changeAccount(async () => {
-			await this.#stopSync();
 			if (erasingLog) await this.store.eraseLog();
-			await this.#server.signOut();
+			this.#stopSync();
+			void this.#server.signOut();
 			this.#settings.deletionAsked = null;
 			this.phase = "signedOut";
 			this.profile = null;
@@ -233,7 +236,7 @@ export class Account extends Observable {
 		const { owner } = this;
 		if (!owner || this.#isChangingAccount) throw new ServerError("signedOut");
 		await this.#changeAccount(async () => {
-			await this.#stopSync();
+			this.#stopSync();
 			this.#settings.deletionAsked = owner;
 			try {
 				await this.#server.deleteAccount(owner);
@@ -261,7 +264,7 @@ export class Account extends Observable {
 		}
 		this.#settings.deletionAsked = null;
 		this.#settings.lastLogin = null;
-		await this.#server.signOut();
+		void this.#server.signOut();
 		this.onOwnerChange();
 	}
 
@@ -330,10 +333,9 @@ export class Account extends Observable {
 	/** Waits until nothing is running. For tests. */
 	async waitForSync(): Promise<void> { await this.#syncing; }
 
-	/** Waits for the current step, so nothing of this account is still moving when the account changes. */
-	async #stopSync(): Promise<void> {
+	/** A request can still be on its way. Its answer then changes nothing, and the next backup starts after it. */
+	#stopSync(): void {
 		this.#stop.abort();
-		await this.#syncing;
 		this.#needsSync = false;
 		this.#needsDownload = false;
 	}
@@ -348,6 +350,7 @@ export class Account extends Observable {
 				this.#needsSync = false;
 				const [pauseChange, nameChange] = [this.#pauseChanges, this.#nameChanges];
 				const answer = await this.#server.profile(owner);
+				checkStopped(signal);
 				if (!answer) {
 					this.accountDisappeared = true;
 					return await this.#forgetAccount();
@@ -360,8 +363,9 @@ export class Account extends Observable {
 				};
 				this.#settings.deletionAsked = null;
 				this.changed();
-				await this.#updateTimeZone(owner);
+				await this.#updateTimeZone(owner, signal);
 				refused = await upload(sync);
+				checkStopped(signal);
 				if (this.#needsDownload) {
 					this.#couldReadWholeBackup = await download(sync);
 					this.#needsDownload = false;
@@ -369,6 +373,8 @@ export class Account extends Observable {
 			}
 			this.backup = refused === 0 ? { kind: "done", at: Date.now() } : { kind: "failed" };
 		} catch (error) {
+			// Another person can be signed in by now.
+			if (signal.aborted) return;
 			const problem = problemOf(error);
 			if (problem === "signedOut") {
 				this.phase = "signedOut";
@@ -382,12 +388,12 @@ export class Account extends Observable {
 	}
 
 	/** Decides what "today" means for friends. A failure must not stop the backup. */
-	async #updateTimeZone(owner: string): Promise<void> {
+	async #updateTimeZone(owner: string, signal: AbortSignal): Promise<void> {
 		const timeZone = currentTimeZone();
 		if (!this.profile || this.profile.timeZone === timeZone) return;
 		try {
 			await this.#server.saveTimeZone(owner, timeZone);
-			this.profile = { ...this.profile, timeZone };
+			if (!signal.aborted) this.profile = { ...this.profile, timeZone };
 		} catch { /* the next backup tries again */ }
 	}
 }

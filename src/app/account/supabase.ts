@@ -12,6 +12,7 @@ const loginKey = "pooppal.login";
 
 type Client = SupabaseClient;
 type Row = Record<string, unknown>;
+type Call = (client: Client) => PromiseLike<DatabaseAnswer> & { setHeader(name: string, value: string): PromiseLike<DatabaseAnswer> };
 interface DatabaseAnswer { data: unknown; error: { code: string; message: string } | null; status: number }
 
 function loginProblem(error: AuthError): Problem {
@@ -62,14 +63,15 @@ export class SupabaseServer implements Server {
 		});
 	}
 
-	signedInUser(): string | null {
+	#login(): Session | null {
 		try {
-			const session = JSON.parse(this.#storage.getItem(loginKey) ?? "null") as Session | null;
-			return parseID(session?.user?.id);
+			return JSON.parse(this.#storage.getItem(loginKey) ?? "null");
 		} catch {
 			return null;
 		}
 	}
+
+	signedInUser(): string | null { return parseID(this.#login()?.user?.id); }
 
 	async signIn(login: Login): Promise<string> {
 		const { auth } = this.#client;
@@ -116,8 +118,10 @@ export class SupabaseServer implements Server {
 	}
 
 	async signOut(): Promise<void> {
-		await this.#client.auth.signOut({ scope: "local" }).catch(() => {});
+		const token = this.#login()?.access_token;
+		// The library would first renew an expired login, and it could wait half a minute for that.
 		this.#storage.removeItem(loginKey);
+		if (token) await this.#client.auth.admin.signOut(token, "local").catch(() => {});
 	}
 
 	async loginKinds(): Promise<LoginKind[]> {
@@ -126,23 +130,27 @@ export class SupabaseServer implements Server {
 		return (data?.identities ?? []).map(({ provider }) => provider).filter((kind) => kind === "apple" || kind === "google" || kind === "email");
 	}
 
-	/** Renews an expired login first. Without this step, the client would send the request with no login. */
-	async #signedIn(owner: string): Promise<void> {
+	/**
+	 * Renews an expired login first, and returns what goes with the request. The client would read the login again,
+	 * and another tab can sign someone else in between.
+	 */
+	async #signedIn(owner: string): Promise<string> {
 		const { data, error } = await this.#client.auth.getSession();
 		// A login that the server refused to renew is already gone from this browser.
 		if (error && isAuthRetryableFetchError(error)) check(error);
 		if (data.session?.user.id !== owner) throw new ServerError("signedOut");
+		return `Bearer ${data.session.access_token}`;
 	}
 
-	async #ask(owner: string, call: (client: Client) => PromiseLike<DatabaseAnswer>): Promise<unknown> {
-		await this.#signedIn(owner);
-		const { data, error, status } = await call(this.#client);
+	async #ask(owner: string, call: Call): Promise<unknown> {
+		const login = await this.#signedIn(owner);
+		const { data, error, status } = await call(this.#client).setHeader("Authorization", login);
 		if (error) throw new ServerError(databaseProblem(error, status));
 		return data;
 	}
 
 	/** A `select` always answers with a list. */
-	async #rows(owner: string, call: (client: Client) => PromiseLike<DatabaseAnswer>): Promise<Row[]> {
+	async #rows(owner: string, call: Call): Promise<Row[]> {
 		const data = await this.#ask(owner, call);
 		if (!Array.isArray(data)) throw new ServerError("unavailable");
 		return data;
@@ -199,9 +207,14 @@ export class SupabaseServer implements Server {
 	}
 
 	async deleteAccount(owner: string): Promise<void> {
-		await this.#signedIn(owner);
-		const { error, response } = await this.#client.functions.invoke("delete-account", { body: {} });
-		if (error) throw new ServerError(!response ? "noConnection" : response.status === 401 ? "signedOut" : "unavailable");
+		const login = await this.#signedIn(owner);
+		const saved = this.#storage.getItem(loginKey);
+		this.#storage.removeItem(loginKey);
+		const { error, response } = await this.#client.functions.invoke("delete-account", { body: {}, headers: { Authorization: login } });
+		if (!error) return;
+		// Another tab can sign someone in during the wait.
+		if (saved && !this.#storage.getItem(loginKey)) this.#storage.setItem(loginKey, saved);
+		throw new ServerError(!response ? "noConnection" : response.status === 401 ? "signedOut" : "unavailable");
 	}
 
 	async friends(owner: string): Promise<Friend[]> {

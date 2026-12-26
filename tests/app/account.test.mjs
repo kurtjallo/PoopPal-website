@@ -433,6 +433,69 @@ test("signing out during an upload stops it", async () => {
 	assert.equal(app.account.phase, "signedOut");
 });
 
+const never = () => new Promise(() => {});
+/** Long enough for everything that needs no network. */
+const soon = () => new Promise((done) => setTimeout(done, 50));
+
+for (const erasingLog of [true, false]) test(`the tab can close right after a sign-out, also while the network hangs (${erasingLog ? "the log goes" : "the log stays"})`, async () => {
+	const server = new FakeServer();
+	const app = await browser(server, poop());
+	await signIn(app);
+	server.before.upload = never;
+	await app.store.save(poop());
+	await soon();
+	server.before.signOutArrives = never;
+	let otherTabsKnow = false;
+	app.account.onOwnerChange = () => { otherTabsKnow = true; };
+	void app.account.signOut(erasingLog);
+	await soon();
+	assert.ok(otherTabsKnow);
+	assert.deepEqual([app.account.phase, app.account.profile], ["signedOut", null]);
+	assert.equal(server.user, null);
+	const next = await app.restart();
+	assert.equal(next.account.phase, "signedOut");
+	assert.equal(next.store.entries.length, erasingLog ? 0 : 2);
+});
+
+test("an answer that comes after a sign-out changes nothing, and the next person gets a backup", async () => {
+	for (const late of ["profileArrives", "timeZoneArrives", "upload", "download"]) {
+		const server = new FakeServer();
+		const app = await browser(server);
+		const alex = await signIn(app);
+		if (late === "timeZoneArrives") server.people.get(alex).profile.timeZone = "Etc/GMT+12";
+		let release;
+		const isWaiting = new Promise((waits) => {
+			server.before[late] = () => { waits(); return new Promise((done) => { release = done; }); };
+		});
+		await app.store.save(poop());
+		app.account.sync(true);
+		await isWaiting;
+		await app.account.signOut(true);
+		await app.account.signIn(google("Bo"));
+		await app.account.answerName("Bo");
+		await app.store.save(poop({ color: "green" }));
+		release();
+		for (let turn = 0; turn < 3; turn++) { await app.account.waitForSync(); await soon(); }
+		assert.deepEqual([app.account.phase, app.account.profile.name, app.account.backup.kind, app.account.accountDisappeared], ["signedIn", "Bo", "done", false], late);
+		assert.deepEqual(app.store.entries.map(({ poop }) => poop.color), ["green"], late);
+		assert.deepEqual(Object.values(backupOf(server, "Bo")).map(({ poop }) => poop.color), ["green"], late);
+	}
+});
+
+test("if the log cannot be deleted, the person stays signed in and the backup goes on", async (t) => {
+	const server = new FakeServer();
+	const app = await browser(server, poop());
+	await signIn(app);
+	t.mock.method(app.store, "eraseLog", async () => { throw new Error("full"); }, { times: 1 });
+	await assert.rejects(app.account.signOut(true));
+	assert.equal(app.account.phase, "signedIn");
+	assert.notEqual(server.user, null);
+	await app.store.save(poop());
+	await sync(app);
+	assert.equal(app.account.backup.kind, "done");
+	assert.equal(app.store.waitingCount, 0);
+});
+
 // Deleting the account
 
 test("deleting the account keeps the log here, and it can join a new account", async () => {
@@ -483,6 +546,36 @@ test("a failed deletion changes nothing", async () => {
 	await sync(app);
 	await app.account.signIn(google("Bo"));
 	assert.equal(app.account.question.kind, "replaceLog");
+});
+
+test("the tab can close during a deletion, and nobody is signed in afterwards", async () => {
+	const server = new FakeServer();
+	const app = await browser(server, poop());
+	const user = await signIn(app);
+	server.before.upload = never;
+	await app.store.save(poop());
+	await soon();
+	server.before.deletionArrives = never;
+	void app.account.deleteAccount();
+	await soon();
+	const next = await app.restart();
+	assert.deepEqual([server.user, next.account.phase], [null, "signedOut"]);
+	// The page promises that the log stays until the person decides.
+	assert.equal(next.store.entries.length, 2);
+	assert.equal(next.store.owner, user);
+});
+
+test("a finished deletion does not wait for the sign-out", async () => {
+	const server = new FakeServer();
+	const app = await browser(server, poop());
+	await signIn(app);
+	server.before.signOutArrives = never;
+	let otherTabsKnow = false;
+	app.account.onOwnerChange = () => { otherTabsKnow = true; };
+	let isDeleted = false;
+	void app.account.deleteAccount().then(() => { isDeleted = true; });
+	await soon();
+	assert.deepEqual([isDeleted, otherTabsKnow, server.user, app.store.owner], [true, true, null, null]);
 });
 
 test("a deletion counts as done if only the answer got lost", async () => {
@@ -591,11 +684,15 @@ test("a sign-in while a deleted account still signs out backs up the log", async
 	const server = new FakeServer();
 	const app = await browser(server, poop());
 	server.people.get(await signIn(app)).profile = null;
-	server.before.signOutArrives = async () => {
-		await app.account.signIn(google("Bo"));
-		await app.account.answerName("Bo");
-	};
+	const isSignedIn = new Promise((done) => {
+		server.before.signOutArrives = async () => {
+			await app.account.signIn(google("Bo"));
+			await app.account.answerName("Bo");
+			done();
+		};
+	});
 	await app.account.appOpened();
+	await isSignedIn;
 	await app.account.waitForSync();
 	await app.account.waitForSync();
 	assert.equal(app.account.phase, "signedIn");

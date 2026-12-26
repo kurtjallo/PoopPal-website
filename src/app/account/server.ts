@@ -76,7 +76,7 @@ export interface Server {
 	 * So it also says nothing if the last email to this address was sent less than a minute ago. That code still works.
 	 */
 	sendCode(email: string, purpose: CodePurpose, robotToken?: string): Promise<void>;
-	/** Always removes the login from this browser, even with no network. */
+	/** Removes the login from this browser at once, before it returns. The promise ends when the server knows, or cannot be reached. */
 	signOut(): Promise<void>;
 
 	/** Null means that the account does not exist, or that sign-up never finished. */
@@ -98,6 +98,7 @@ export interface Server {
 
 	/** Every way in which the signed-in person can sign in. Empty if the server does not answer. */
 	loginKinds(): Promise<LoginKind[]>;
+	/** The tab can close before the answer, so the login leaves this browser first. It comes back only if the deletion was not confirmed. */
 	deleteAccount(owner: string): Promise<void>;
 
 	friends(owner: string): Promise<Friend[]>;

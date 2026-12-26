@@ -14,7 +14,7 @@ export interface Sync {
 	readonly signal: AbortSignal;
 }
 
-const checkStopped = (signal: AbortSignal) => { if (signal.aborted) throw new Stopped(); };
+export const checkStopped = (signal: AbortSignal) => { if (signal.aborted) throw new Stopped(); };
 
 /** Returns how many changes the server refused. They keep waiting, and they do not stop the others. */
 export async function upload({ owner, store, server, signal }: Sync): Promise<number> {
@@ -41,6 +41,7 @@ export async function upload({ owner, store, server, signal }: Sync): Promise<nu
 		}
 		await server.upload(owner, change.entry);
 		await store.markUploaded(change);
+		checkStopped(signal);
 		// The server tells friends about poops from the last hour only.
 		if (change.entry.poop && change.entry.occurredAt > Date.now() - HOUR) await server.notifyFriends();
 	}
@@ -69,5 +70,6 @@ export async function download({ owner, store, server, signal }: Sync): Promise<
 	}
 	checkStopped(signal);
 	await store.importBackup(owner, entries, deleted);
+	checkStopped(signal);
 	return unreadable.every((id) => deleted.has(id));
 }

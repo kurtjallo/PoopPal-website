@@ -134,7 +134,10 @@ export class FakeServer {
 	}
 	async saveProfile(owner, name, timeZone) { this.#edit(owner, { name, timeZone }); }
 	async saveName(owner, name) { return this.#answer(this.#edit(owner, { name })); }
-	async saveTimeZone(owner, timeZone) { this.#edit(owner, { timeZone }); }
+	async saveTimeZone(owner, timeZone) {
+		this.#edit(owner, { timeZone });
+		await this.#at("timeZoneArrives");
+	}
 	async saveSharingPaused(owner, isSharingPaused) { return this.#answer(this.#edit(owner, { isSharingPaused })); }
 
 	async upload(owner, entry) {
@@ -171,8 +174,15 @@ export class FakeServer {
 
 	async deleteAccount(owner) {
 		this.#check(owner);
-		this.people.delete(owner);
-		return this.#answer();
+		this.user = null;
+		try {
+			await this.#at("deletionArrives");
+			this.people.delete(owner);
+			this.#answer();
+		} catch (error) {
+			this.user ??= owner;
+			throw error;
+		}
 	}
 
 	// Friends

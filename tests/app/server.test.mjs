@@ -28,7 +28,7 @@ function client(t, answer, { user = me, expiresIn = 3600 } = {}) {
 		const { pathname, search } = new URL(input);
 		const request = { method: init.method, path: pathname + search, body: init.body ? JSON.parse(init.body) : undefined, headers: Object.fromEntries(new Headers(init.headers)) };
 		requests.push(request);
-		const result = answer(request);
+		const result = await answer(request);
 		if (!result) throw new TypeError("Failed to fetch");
 		const [status, body] = result;
 		return new Response(body === undefined ? null : JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -120,11 +120,88 @@ test("a login that the server ended is gone, and one that nobody could renew sta
 	t.mock.timers.reset();
 });
 
-test("signing out removes the login even with no connection", async (t) => {
-	const { server, storage } = client(t, () => null);
+test("signing out removes the login at once, and tells the server afterwards", async (t) => {
+	const { server, storage, requests } = client(t, () => null);
 	assert.equal(server.signedInUser(), me);
-	await server.signOut();
+	const ended = server.signOut();
 	assert.equal(storage.getItem("pooppal.login"), null);
+	await ended;
+	assert.deepEqual(requests.map(({ method, path, headers }) => [method, path, headers.authorization]), [["POST", "/auth/v1/logout?scope=local", "Bearer e30.e30.c2ln"]]);
+});
+
+const renewed = (user) => [200, { access_token: "e30.e30.bmV3", refresh_token: "new", token_type: "bearer", expires_in: 3600, user: { id: user } }];
+const turn = () => new Promise((done) => setTimeout(done, 20));
+
+test("an expired login is gone at once too, and an answer that still comes does not bring it back", async (t) => {
+	let answerNow;
+	const { server, storage, requests } = client(t, ({ path }) => path.includes("grant_type=refresh_token") ? new Promise((done) => { answerNow = () => done(renewed(me)); }) : null, { expiresIn: -60 });
+	const waiting = rejects(server.profile(me), "signedOut");
+	await turn();
+	void server.signOut();
+	assert.equal(storage.getItem("pooppal.login"), null);
+	await turn();
+	assert.equal(storage.getItem("pooppal.login"), null);
+	answerNow();
+	await waiting;
+	await turn();
+	assert.equal(storage.getItem("pooppal.login"), null);
+	assert.ok(requests.every(({ path }) => !path.startsWith("/rest/")));
+});
+
+test("a sign-out that is still on its way does not end the sign-in of the next person", async (t) => {
+	let answerNow;
+	const { server } = client(t, ({ path }) => path.includes("/logout") ? new Promise((done) => { answerNow = () => done([204]); }) : renewed(other));
+	const ended = server.signOut();
+	assert.equal(await server.signIn({ kind: "google", idToken: token, nonce: "n", name: "Bo" }), other);
+	await turn();
+	answerNow();
+	await ended;
+	assert.equal(server.signedInUser(), other);
+});
+
+test("a request always goes with the login that was checked, even if someone else signs in at that moment", async (t) => {
+	const { server, storage, requests } = client(t, () => [200, []]);
+	const mine = storage.getItem("pooppal.login");
+	const theirs = JSON.stringify({ ...JSON.parse(mine), access_token: "e30.e30.b3RoZXI", user: { id: other } });
+	// The other person signs in after the first look, then after the second one, and so on.
+	for (let looks = 1; looks < 8; looks++) for (const call of [() => server.profile(me), () => server.createInvite(me), () => server.deleteAccount(me)]) {
+		let left = looks;
+		storage.getItem = () => left-- > 0 ? mine : theirs;
+		await call().catch(() => {});
+	}
+	assert.ok(requests.length > 0);
+	assert.deepEqual(new Set(requests.map(({ headers }) => headers.authorization)), new Set(["Bearer e30.e30.c2ln"]));
+});
+
+test("the login is away while the server deletes the account, and comes back only after a failure", async (t) => {
+	let answerNow;
+	const wait = (status) => client(t, () => new Promise((done) => { answerNow = () => done([status, {}]); }));
+	const works = wait(200);
+	const deleted = works.server.deleteAccount(me);
+	await turn();
+	assert.equal(works.server.signedInUser(), null);
+	answerNow();
+	await deleted;
+	assert.equal(works.server.signedInUser(), null);
+
+	const fails = wait(502);
+	const login = fails.storage.getItem("pooppal.login");
+	const failed = rejects(fails.server.deleteAccount(me), "unavailable");
+	await turn();
+	assert.equal(fails.server.signedInUser(), null);
+	answerNow();
+	await failed;
+	assert.equal(fails.storage.getItem("pooppal.login"), login);
+
+	// Someone else can sign in in another tab in the meantime.
+	const late = wait(502);
+	const tooLate = rejects(late.server.deleteAccount(me), "unavailable");
+	await turn();
+	const theirs = JSON.stringify({ user: { id: other } });
+	late.storage.setItem("pooppal.login", theirs);
+	answerNow();
+	await tooLate;
+	assert.equal(late.storage.getItem("pooppal.login"), theirs);
 });
 
 test("a damaged login in the browser counts as signed out", () => {
