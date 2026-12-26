@@ -52,7 +52,8 @@ SUPABASE_URL = https://tzcvihqzoagghfswmpem.supabase.co
 # Never put the secret key here.
 SUPABASE_KEY = sb_publishable_S327aPVU_mZLTUoG3ChiKw_JACp_tWP
 
-# Write on when the server can send emails with codes (SMTP). "Turn on Google and email" in the server guide explains it.
+# Write on when the server can send emails with codes (SMTP) and checks for robots. "Turn on Google and email" in the
+# server guide explains it. It needs TURNSTILE_SITE_KEY below.
 # While this is off and there is no Google client below, the web app works without accounts, backup, and friends.
 EMAIL_SIGN_IN = off
 
@@ -62,5 +63,6 @@ EMAIL_SIGN_IN = off
 GOOGLE_WEB_CLIENT_ID =
 
 # The site key of Cloudflare Turnstile, which checks that a person asks for an email and not a robot. It is not a secret.
-# Fill it in only if the check is on in Supabase, and leave it empty if not. Sign-ups with an email fail if the two differ.
+# EMAIL_SIGN_IN = on needs it. Without the check, a robot could use up the emails, or ask which addresses have an account.
+# The check must be on in Supabase too. Sign-ups with an email fail if the two differ.
 TURNSTILE_SITE_KEY =

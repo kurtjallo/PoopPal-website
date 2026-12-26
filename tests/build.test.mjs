@@ -93,6 +93,11 @@ test("wrong values are refused", () => {
 	assert.deepEqual(problems({}), []);
 });
 
+test("an email sign-in needs the check for robots", () => {
+	assert.deepEqual(problems({ TURNSTILE_SITE_KEY: "" }).map((problem) => problem.split(" ")[0]), ["TURNSTILE_SITE_KEY"]);
+	assert.deepEqual(problems({ TURNSTILE_SITE_KEY: "", EMAIL_SIGN_IN: "off" }), []);
+});
+
 test("mistakes in the file itself are reported", () => {
 	const { problems } = parseSettings(`${settingsText(good)}DOMIAN = pal.app\nDOMAIN = pal.app\nhello\n`);
 	assert.equal(problems.length, 3);
@@ -112,7 +117,7 @@ test("without an Apple team there is no link file, and the site still works", as
 });
 
 test("the web app gets its settings, and may talk only to our server", (t) => {
-	const folder = copyWebsite(t, {});
+	const folder = copyWebsite(t, { EMAIL_SIGN_IN: "off", TURNSTILE_SITE_KEY: "" });
 	assert.equal(build(folder).status, 0);
 	const dist = join(folder, "dist");
 	const html = readFileSync(join(dist, "app/index.html"), "utf8");
@@ -128,14 +133,14 @@ test("the web app gets its settings, and may talk only to our server", (t) => {
 });
 
 test("without a way to sign in, the web app may contact nobody", (t) => {
-	const folder = copyWebsite(t, { EMAIL_SIGN_IN: "off", GOOGLE_WEB_CLIENT_ID: "", TURNSTILE_SITE_KEY: "0x4sampleSampleSampleSample" });
+	const folder = copyWebsite(t, { EMAIL_SIGN_IN: "off", GOOGLE_WEB_CLIENT_ID: "" });
 	assert.equal(build(folder).status, 0);
 	assert.match(appPolicy(join(folder, "dist")), /connect-src 'none'/);
 	assert.doesNotMatch(appPolicy(join(folder, "dist")), /https:/);
 });
 
 test("the check for robots may load only from Cloudflare", (t) => {
-	const folder = copyWebsite(t, { TURNSTILE_SITE_KEY: "0x4sampleSampleSampleSample" });
+	const folder = copyWebsite(t, {});
 	assert.equal(build(folder).status, 0);
 	const policy = appPolicy(join(folder, "dist"));
 	assert.match(policy, /script-src 'self' https:\/\/challenges\.cloudflare\.com;/);

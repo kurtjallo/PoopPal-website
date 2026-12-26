@@ -271,7 +271,7 @@ function CodePage({ password, email, nextCodeAt, actions }: EmailProps & {
 	const seconds = Math.ceil((nextCodeAt - useNow(1000)) / 1000);
 	return (
 		<>
-			{/* The server does not say if an email has an account, so neither does the app. */}
+			{/* The app never says if an email has an account. Someone who asks the login service directly can still find out. See signUp in server.ts. */}
 			<p>{isReset ? "Check your email. If this address has an account, it gets a 10-digit code." : "Check your email. If this address is new here, it gets a 10-digit code."}</p>
 			<Form button={isReset ? "Save and sign in" : "Confirm the code"} isReady={code !== null && (!isReset || isPasswordAllowed(newPassword))}
 				onSubmit={() => actions.confirm(code!, password ?? newPassword, isReset ? "forgottenPassword" : "newAccount")}>

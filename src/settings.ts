@@ -108,6 +108,8 @@ export function parseSettings(text: string): { values: Settings; problems: strin
 			: check(value);
 		if (problem) problems.push(`${name} ${problem}`);
 	}
+	// Without the check, a robot could ask the server which email addresses have an account.
+	if (values.EMAIL_SIGN_IN === "on" && !values.TURNSTILE_SITE_KEY) problems.push("TURNSTILE_SITE_KEY is missing. EMAIL_SIGN_IN = on needs the check for robots");
 	return { values: values as Settings, problems };
 }
 

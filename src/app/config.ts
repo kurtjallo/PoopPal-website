@@ -7,7 +7,7 @@ export interface Config {
 	/** Null hides the choice. */
 	readonly googleClientID: string | null;
 	readonly hasEmail: boolean;
-	/** The key of the check for robots (Cloudflare Turnstile). Null if the server does not ask for it. */
+	/** The key of the check for robots (Cloudflare Turnstile). There is always one if there is a sign-in with an email. */
 	readonly robotCheckKey: string | null;
 }
 

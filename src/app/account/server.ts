@@ -68,7 +68,8 @@ export interface Server {
 	signIn(login: Login): Promise<string>;
 	/**
 	 * Sends a code by email. The account does not work before `signIn` gets the code.
-	 * If the email already has an account, nothing is sent, and the server does not say so.
+	 * If the email already has an account, nothing is sent, and this does not say so. The answer of the login service itself
+	 * is different, and nothing can hide that. The check for robots stops a script from asking about many addresses.
 	 */
 	signUp(email: string, password: string, robotToken?: string): Promise<void>;
 	/**

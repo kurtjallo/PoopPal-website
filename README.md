@@ -27,9 +27,8 @@ The log is in the browser. With an account, a copy is on the same server as the 
 
 Without a way to sign in, the web app has no accounts, backup, or friends, and it contacts no server. `settings.txt` explains the values. Do these steps on the Supabase project of the iPhone app first, with [its server guide](https://github.com/kurtjallo/PoopPal/blob/main/supabase/README.md):
 
-- **Email and password:** set up the emails with codes (SMTP). Then write `EMAIL_SIGN_IN = on`.
+- **Email and password:** set up the emails with codes (SMTP) and the check for robots (Cloudflare Turnstile) in Supabase. Put the site key of Turnstile in `TURNSTILE_SITE_KEY`, and write `EMAIL_SIGN_IN = on`. The build refuses one without the other.
 - **Google:** in the Google Cloud console, create a client of the type **Web application**. Under **Authorized redirect URIs**, add `https://<domain>/app/`. Add its ID to the client IDs of the Google provider in Supabase, and put it in `GOOGLE_WEB_CLIENT_ID`.
-- **Check for robots:** if Turnstile is on in Supabase, put its site key in `TURNSTILE_SITE_KEY`.
 
 Also deploy the two server functions from the `main` branch of the app, because older ones do not answer a browser.
 

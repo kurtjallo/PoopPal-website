@@ -4,9 +4,9 @@ import { build, copyWebsite } from "../../helpers.mjs";
 
 /** The built sites that the tests open: one with accounts, one without, and one with the check for robots. */
 export const sites = {
-	accounts: { TURNSTILE_SITE_KEY: "0x4sampleSampleSampleSample" },
+	accounts: {},
 	alone: { EMAIL_SIGN_IN: "off", GOOGLE_WEB_CLIENT_ID: "" },
-	robotCheck: { GOOGLE_WEB_CLIENT_ID: "", TURNSTILE_SITE_KEY: "0x4sampleSampleSampleSample" },
+	robotCheck: { GOOGLE_WEB_CLIENT_ID: "" },
 };
 export const folderOf = (name: keyof typeof sites) => join(import.meta.dirname, "../../../.cache/sites", name);
 
