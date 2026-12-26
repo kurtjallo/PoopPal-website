@@ -10,7 +10,8 @@
 		"build": "node build.ts",
 		"check": "DRAFT=1 ASTRO_TELEMETRY_DISABLED=1 astro check",
 		"test": "node --test \"tests/**/*.test.mjs\"",
-		"test:browser": "playwright test"
+		"test:browser": "playwright test",
+		"smoke": "node smoke.ts"
 	},
 	"dependencies": {
 		"@supabase/supabase-js": "^2.121.0",

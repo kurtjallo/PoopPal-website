@@ -7,6 +7,7 @@ npm run dev      # Shows the site at http://localhost:8788, and updates it while
 npm run build    # Writes the finished site to dist/
 npm test         # Checks the site, and compares it with the app
 npm run check    # Finds mistakes in the TypeScript
+npm run smoke    # Tries the web app of a real website. See "Publish"
 ```
 
 ## The web app
@@ -103,6 +104,7 @@ The page gets the design, a place in the list at `/guides/`, and a place in the 
 | `settings.txt` | Every value that only the owner knows, such as the app name and the domain |
 | `publish.sh` | Builds, runs every check, asks you, and puts the site online |
 | `check.ts` | Compares a running site with `dist/`: pages, links, and headers |
+| `smoke.ts` | Tries the web app of a real website in two browsers, without an account |
 
 `/i/` opens when someone taps an invite link and does not have the app. It offers the web app and the iPhone app. `/.well-known/apple-app-site-association` tells iPhones that the app opens `/i/` links, and that the app can save and fill in the password for this site. It is there only if `APPLE_TEAM_ID` has a value.
 
@@ -122,9 +124,15 @@ The page gets the design, a place in the list at `/guides/`, and a place in the 
 6. Run `./publish.sh`. It works on a private copy, so later edits cannot change what goes online. It shows the target, and it uploads only after you type the domain.
 7. The first time, the last check fails, because the domain is not connected yet. In the Cloudflare dashboard, open the Pages project and add the domain under **Custom domains**. Keep Web Analytics off. If the domain is on Cloudflare, also turn off **Email Address Obfuscation**, because it changes the pages.
 8. When the domain is active, run `npm run build && node check.ts https://<domain>`.
-9. For the iPhone app, add `INVITE_DOMAIN = <domain>` to `Config/Local.xcconfig`, and build the app again. On a real iPhone, tap an invite link in Messages, once with the app installed and once without it.
+9. Try the web app. This needs `npx playwright install chromium webkit` once. It checks that the app opens, saves a log, and works without a connection, and that the server answers. It creates no account, and it saves nothing on the server.
 
-For every later change, run `./publish.sh` again. Apple can take a day to notice a change in its link file.
+	```sh
+	npm run smoke -- https://<domain>
+	```
+
+10. For the iPhone app, add `INVITE_DOMAIN = <domain>` to `Config/Local.xcconfig`, and build the app again. On a real iPhone, tap an invite link in Messages, once with the app installed and once without it.
+
+For every later change, run `./publish.sh` and the smoke check again. Apple can take a day to notice a change in its link file.
 
 ### Add the App Store link
 
