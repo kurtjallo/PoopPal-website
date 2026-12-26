@@ -1,6 +1,6 @@
 // Accounts and backup, against a complete Supabase. See stack.sh.
 import type { Page } from "@playwright/test";
-import { button, expect, heading, isErased, kept, logBeforeSignUp, logPoop, openTab, signUpPage, tap, top } from "./app.ts";
+import { button, expect, heading, isErased, kept, logBeforeSignUp, logPoop, openTab, reload, signUpPage, tap, top } from "./app.ts";
 import { Person, backedUp, fakeGoogle, openSignIn, saveName, signIn, signUp, sql, stack, tapOnPurpose, test } from "./people.ts";
 
 test("sign up with an email and a code, and get the log back in a second browser", async ({ device }) => {
@@ -26,7 +26,7 @@ test("sign up with an email and a code, and get the log back in a second browser
 	await tap(second, "Brown");
 	await tap(second, "Done");
 	await backedUp(second);
-	await page.reload();
+	await reload(page);
 	await openTab(page, "Home");
 	await expect(button(page, /Liquid, small, brown/)).toBeVisible();
 	await openTab(page, "Tracker");
@@ -35,7 +35,7 @@ test("sign up with an email and a code, and get the log back in a second browser
 	await expect(button(page, /Liquid/)).toBeHidden();
 	await backedUp(page);
 	expect([await alex.count("entries"), await alex.count("deleted_entries")]).toEqual([0, 1]);
-	await second.reload();
+	await reload(second);
 	await openTab(second, "Home");
 	await expect(heading(second, "Did you poop today?")).toBeVisible();
 });
@@ -207,7 +207,7 @@ test("a log of more than one page comes back complete", async ({ device }) => {
 			select gen_random_uuid(), u.id, 'poop', now() - n * interval '1 hour', (now() - n * interval '1 hour')::date, 4, 'medium', 'brown'
 			from auth.users u, generate_series(${batch * 200 + 1}, ${batch * 200 + 200}) n where u.email = '${alex.email}'`);
 	}
-	await page.reload();
+	await reload(page);
 	await expect.poll(() => page.evaluate(() => new Promise((done) => {
 		const open = indexedDB.open("pooppal");
 		open.onsuccess = () => {
@@ -352,7 +352,7 @@ test("deleting the account removes it from the server, and the log here stays or
 	await expect(heading(page, "Sign up to start")).toBeVisible();
 	await expect(button(page, "Export your log")).toBeEnabled();
 
-	await other.reload();
+	await reload(other);
 	await expect(signUpPage(other)).toBeVisible();
 	await expect(top(other).getByText("Your account was deleted.")).toBeVisible();
 
@@ -400,13 +400,13 @@ test("someone under 18 cannot use the app, also with an answer or a login from b
 	const calls: string[] = [];
 	await page.evaluate(() => localStorage.setItem("pooppal.ageGroup", "teen"));
 	page.on("request", (request) => { if (request.url().startsWith(stack!.url)) calls.push(new URL(request.url()).pathname); });
-	await page.reload();
+	await reload(page);
 	await expect(heading(page, "How old are you?")).toBeVisible();
 	await expect(button(page, "13 to 17")).toHaveCount(0);
 	await tap(page, "Under 18");
 	await expect(heading(page, "PoopPal is for people who are 18 or over")).toBeVisible();
 	await expect.poll(() => kept(page.context())).not.toContain("access_token");
-	await page.reload();
+	await reload(page);
 	await expect(heading(page, "How old are you?")).toBeVisible();
 	await expect(page.getByRole("navigation", { name: "Tabs" })).toHaveCount(0);
 	expect(calls.filter((path) => path !== "/auth/v1/logout")).toEqual([]);

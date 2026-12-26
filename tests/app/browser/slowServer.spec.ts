@@ -2,7 +2,7 @@
 import type { Page } from "@playwright/test";
 import { serveSite } from "../site.mjs";
 import { gate, startSmallServer } from "../smallServer.mjs";
-import { test as base, button, expect, heading, isErased, kept, logBeforeSignUp, logPoop, openApp, openTab, tap, top } from "./app.ts";
+import { button, expect, heading, isErased, kept, logBeforeSignUp, logPoop, openApp, openTab, reload, tap, test as base, top } from "./app.ts";
 import { folderOf } from "./build.ts";
 
 type Server = Awaited<ReturnType<typeof startSmallServer>>;
@@ -74,7 +74,7 @@ test("a slow upload of one tab does not undo a newer edit of another tab", async
 	late.open();
 	await backedUp(other);
 	await expect.poll(() => shapesOf(alex)).toEqual([7]);
-	await other.reload();
+	await reload(other);
 	await backedUp(other);
 	await openTab(other, "Home");
 	await expect(button(other, /Liquid, large, green/)).toBeVisible();
@@ -140,11 +140,11 @@ test("a login service that is too busy signs nobody out", async ({ page, site, s
 		localStorage.setItem("pooppal.login", JSON.stringify({ ...login, expires_at: 1 }));
 	});
 	server.fault = (call) => isRenewal(call) ? { status: 429, body: { code: 429, error_code: "over_request_rate_limit", msg: "Request rate limit reached" } } : undefined;
-	await page.reload();
+	await reload(page);
 	await expect.poll(() => server.calls.filter(isRenewal).length).toBeGreaterThan(0);
 	await page.waitForTimeout(500);
 	server.fault = () => undefined;
-	await page.reload();
+	await reload(page);
 	await openTab(page, "Settings");
 	await backedUp(page);
 });
@@ -155,7 +155,7 @@ test("the log opens while the code for the server is missing, and the backup wor
 	await signIn(page);
 	let isMissing = true;
 	await page.route(/\/_astro\/supabase/, (route) => isMissing ? route.abort() : route.continue());
-	await page.reload();
+	await reload(page);
 	await expect(heading(page, "Settings")).toBeVisible();
 	await logPoop(page);
 	await expect(heading(page, "1 time today!")).toBeVisible();
@@ -174,7 +174,7 @@ test("the log opens while the code for the server is still on its way", async ({
 	await signIn(page);
 	await logPoop(page);
 	await page.route(/\/_astro\/supabase/, () => {});
-	await page.reload({ waitUntil: "commit" });
+	await reload(page, { waitUntil: "commit" });
 	await expect(heading(page, "1 time today!")).toBeVisible({ timeout: 5000 });
 });
 

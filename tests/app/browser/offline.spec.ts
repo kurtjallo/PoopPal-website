@@ -4,7 +4,7 @@ import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import { serveSite } from "../site.mjs";
 import { startSmallServer } from "../smallServer.mjs";
-import { test as base, answer, button, expect, heading, kept, logPoop, openApp, openTab, tap, top } from "./app.ts";
+import { answer, button, expect, heading, kept, logPoop, openApp, openTab, reload, tap, test as base, top } from "./app.ts";
 import { folderOf } from "./build.ts";
 
 type Site = Awaited<ReturnType<typeof serveSite>>;
@@ -56,7 +56,7 @@ test("after one visit the app opens and works without a connection, with every p
 	}
 	for (const tab of ["Tracker", "Friends", "Settings", "Home"]) await openTab(later, tab);
 	await later.goto(`${site}/app/#/tracker/patterns`);
-	await later.reload();
+	await reload(later);
 	await expect(heading(later, "Your patterns")).toBeVisible();
 	expect(await later.evaluate(() => document.fonts.ready.then(() => document.fonts.check("16px 'Baloo 2'")))).toBe(true);
 	expect(await later.evaluate(() => [...document.images].filter((image) => image.complete && !image.naturalWidth).map(({ src }) => src))).toEqual([]);
@@ -85,7 +85,7 @@ test("without a connection, a sign-in and the friends say so, and only files of 
 	const says = (page: Page, text: string) => expect(top(page).getByText(text)).toBeVisible();
 
 	await context.setOffline(true);
-	await page.reload();
+	await reload(page);
 	await signIn(page);
 	await says(page, "There is no connection. Your log is safe in this browser. Try again later.");
 	await tap(page, "OK");
@@ -108,7 +108,7 @@ test("without a connection, a sign-in and the friends say so, and only files of 
 
 	await context.setOffline(true);
 	await page.goto(`${web.url}/app/#/friends`);
-	await page.reload();
+	await reload(page);
 	await says(page, "No connection. Your friends will show here later.");
 	await page.goto(`${web.url}/app/#/friends/${alex.id}`);
 	await says(page, "No connection. Your friends will show here later.");
@@ -185,7 +185,7 @@ test("a release that has not fully arrived changes nothing, and one that has doe
 	await expect.poll(() => asked).toBeGreaterThan(0);
 	await expect.poll(async () => (await keptFiles(page)).names).toEqual([`pooppal-app-${old}`]);
 	await context.setOffline(true);
-	await page.reload();
+	await reload(page);
 	await expect(heading(page, "Did you poop today?")).toBeVisible();
 	expect(await buildOf(page)).toBe(old);
 	await context.setOffline(false);
@@ -202,7 +202,7 @@ test("a release that does not even start is replaced by the next one", async ({ 
 	const other = await page.context().newPage();
 	await other.goto(`${site}/app/`);
 	await other.evaluate(() => navigator.serviceWorker.register("/app/sw.js", { scope: "/app/" }).then(() => navigator.serviceWorker.ready).then(() => true));
-	await other.reload();
+	await reload(other);
 	await expect(other.locator("#app")).toBeEmpty();
 	web.dist = folderOf("next");
 	await other.goto("about:blank");
@@ -223,13 +223,13 @@ test("WORKS_OFFLINE = off removes the worker and its files from every browser, a
 	await expect(button(page, /Smooth snake/)).toBeVisible();
 	await expect.poll(() => keptFiles(page)).toEqual({ names: [], files: [] });
 	await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)).toBe(0);
-	await page.reload();
+	await reload(page);
 	await expect(button(page, /Smooth snake/)).toBeVisible();
 	expect(await buildOf(page)).toBe("");
 	expect(await page.evaluate(() => navigator.serviceWorker.controller)).toBeNull();
 	// And it can come back.
 	web.dist = folderOf("next");
-	await page.reload();
+	await reload(page);
 	await expect(page.getByText(newTracker)).toBeVisible();
 	await isReady(page);
 	expect((await keptFiles(page)).names).toHaveLength(1);

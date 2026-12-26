@@ -22,7 +22,7 @@ test("a first log takes three taps, and survives a refresh", async ({ page, site
 	await expect(heading(page, "Your log is only in this browser")).toBeVisible();
 	await tap(page, "OK");
 	await expect(page.getByRole("button", { name: /^Sign up/ })).toHaveCount(0);
-	await page.reload();
+	await reload(page);
 	await expect(heading(page, "1 time today!")).toBeVisible();
 	await expect(heading(page, "Your log is only in this browser")).toBeHidden();
 	await expect(button(page, /Smooth snake, medium, brown/)).toBeVisible();
@@ -45,7 +45,7 @@ test("\"Not yet\" closes the question until tomorrow", async ({ page, site, cont
 	await tap(page, "Not yet");
 	await expect(heading(page, "No rush!")).toBeVisible();
 	await expect.poll(() => kept(context)).toContain("notYetDay");
-	await page.reload();
+	await reload(page);
 	await expect(heading(page, "No rush!")).toBeVisible();
 	await page.clock.runFor(1000);
 	await page.clock.fastForward("10:00:00");
@@ -170,7 +170,7 @@ test("the calendar adds, shows, and deletes logs of past days", async ({ page, s
 		await tap(page, "Delete");
 		await expect(button(page, /^Delete the log from/)).toHaveCount(left);
 	}
-	await page.reload();
+	await reload(page);
 	await tap(page, "Previous month");
 	await expect(button(page, "Friday, May 15")).toBeVisible();
 });
@@ -183,7 +183,7 @@ test("the patterns count, and their page survives a refresh", async ({ page, sit
 	await logPoop(page);
 	await logPoop(page, { shape: "Pebbles", size: "Small", color: "Green" });
 	await page.goto(`${site}/app/#/tracker/patterns`);
-	await page.reload();
+	await reload(page);
 	await expect(page.getByRole("img", { name: /Poops per day\. 2 poops since .* The highest bar is 2\./ })).toBeVisible();
 	await tap(page, "12 weeks");
 	await expect(page.getByRole("img", { name: /Poops per week\. 2 poops/ })).toBeVisible();
@@ -218,7 +218,7 @@ test("a site without a way to sign in promises no accounts and contacts nobody",
 	await openTab(page, "Settings");
 	await expect(page.getByText("Accounts are not available yet")).toBeVisible();
 	await page.goto(`${site}/app/#/invite/0123abcd`);
-	await page.reload();
+	await reload(page);
 	expect(outside).toEqual([]);
 	expect(await kept(context)).not.toContain("0123abcd");
 });
@@ -227,7 +227,7 @@ test("someone under 13 cannot open the app, and a teen gets only the log", async
 	await page.goto(`${site}/app/`);
 	await tap(page, "Under 13");
 	await expect(heading(page, "PoopPal is for people who are 13 or over")).toBeVisible();
-	await page.reload();
+	await reload(page);
 	await expect(button(page, "13 to 17")).toBeVisible();
 	await tap(page, "13 to 17");
 	await expect(page.getByRole("navigation").getByRole("link")).toHaveText(["Home", "Tracker", "Settings"]);
@@ -391,7 +391,7 @@ test("a log that does not open says so, and deletes nothing", async ({ page, sit
 	await reload(page);
 	await expect(heading(page, "Your log did not open")).toBeVisible();
 	await page.evaluate(() => sessionStorage.setItem("works", "true"));
-	await page.reload();
+	await reload(page);
 	await expect(heading(page, "1 time today!")).toBeVisible();
 });
 
