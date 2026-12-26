@@ -7,6 +7,7 @@ import { oneTabAtATime } from "./account/syncLock.ts";
 import { readConfig } from "./config.ts";
 import { Friends } from "./friends/friends.ts";
 import { openInvite } from "./friends/invite.ts";
+import { workOffline } from "./offline.ts";
 import { Root } from "./root.tsx";
 import { StorageError } from "./screens/storageError.tsx";
 import { EntryStore } from "./storage/entryStore.ts";
@@ -47,12 +48,16 @@ const secrets = takeSecrets();
 const loadServerCode = () => import("./account/supabase.ts");
 const connect = ({ url, key }: { url: string; key: string }) => laterServer(localStorage, async () => new (await loadServerCode()).SupabaseServer(url, key, localStorage));
 
+let isBusy = () => false;
+
 async function start(): Promise<void> {
 	try {
 		const settings = new Settings(localStorage);
 		const store = await EntryStore.open();
 		const server = config.server && connect(config.server);
 		const account = server && new Account(store, server, settings, lock, oneTabAtATime(navigator.locks, new BroadcastChannel("pooppal-sync")));
+		// The code of an invite is in memory, and waits for the answer about the age.
+		isBusy = () => store.isSaving || account?.isBusy === true || !settings.ageGroup;
 		const friends = server && account && new Friends(account, server, settings);
 
 		// The person can have the app open in two tabs. Both show the same log and the same account.
@@ -73,3 +78,4 @@ async function start(): Promise<void> {
 // After Back from Google's page, a browser can show this page exactly as it was, still waiting.
 addEventListener("pageshow", ({ persisted }) => { if (persisted) location.reload(); });
 void start();
+workOffline(place.dataset.build, () => isBusy());

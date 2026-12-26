@@ -19,6 +19,7 @@ The web app at `/app/` does the same as the iPhone app, for people who want to t
 | `src/app/storage` | The log in the browser (IndexedDB), and a few settings |
 | `src/app/screens`, `ui` | The screens, with [Preact](https://preactjs.com) |
 | `src/headers.ts` | The security headers of `/app/`. It may contact only the Supabase address |
+| `src/worker.js`, `src/offline.ts`, `src/app/offline.ts` | Opening without a connection. See below |
 | `tests/app/parity` | The iPhone app's own answers, and the test that compares them |
 
 The log is in the browser. With an account, a copy is on the same server as the iPhone app. The web app has no Sign in with Apple and no notifications.
@@ -31,6 +32,21 @@ Without a way to sign in, the web app has no accounts, backup, or friends, and i
 - **Google:** in the Google Cloud console, create a client of the type **Web application**. Under **Authorized redirect URIs**, add `https://<domain>/app/`. Add its ID to the client IDs of the Google provider in Supabase, and put it in `GOOGLE_WEB_CLIENT_ID`.
 
 Also deploy the two server functions from the `main` branch of the app, because older ones do not answer a browser.
+
+### Without a connection
+
+After one visit, the web app opens without a connection, and the log works. Accounts and friends say that there is no connection. The build writes a small script, `/app/sw.js` (a service worker). The browser keeps it, and it answers for the pages in `/app/` with the files of one build: the page, the scripts, the styles, the fonts, the pictures, and the manifest. It leaves everything else alone, also our server, Google, and Cloudflare, and it stores nothing about a person.
+
+A new release arrives like this:
+
+1. The browser asks for `/app/sw.js` when someone opens the app, comes back to it, or gets a connection again, and once an hour. The file names every file of the build with its checksum.
+2. The browser downloads all files of the new build. If one is missing or wrong, it keeps the old build and tries again later. So nobody gets a mix.
+3. The new build takes over, and the old one is deleted. The next time someone opens the app, it is the new one.
+4. A page that is open loads itself again, but only while the person looks at something else or has touched nothing for five minutes. An open log, or anything else in a dialog, waits until it is closed.
+
+**If a release is broken,** fix it and publish again. People get the new release in the same way, even if the app itself does not start.
+
+**If the worker itself is the problem,** write `WORKS_OFFLINE = off` in `settings.txt`, and publish. The next time someone opens the app, the browser removes the worker and its files, and the app comes from the website again. The log stays. Leave it off for a few weeks, because the file must be there for people who come back later. Never delete `/app/sw.js` from the website: without an answer, browsers keep the old one.
 
 ### Test the web app
 

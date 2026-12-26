@@ -66,3 +66,7 @@ GOOGLE_WEB_CLIENT_ID =
 # EMAIL_SIGN_IN = on needs it. Without the check, a robot could use up the emails, or ask which addresses have an account.
 # The check must be on in Supabase too. Sign-ups with an email fail if the two differ.
 TURNSTILE_SITE_KEY =
+
+# Lets the web app open without a connection. The browser of each person then keeps the files of the app.
+# Write off only if a release is broken and people cannot get rid of it. "Without a connection" in the README explains it.
+WORKS_OFFLINE = on

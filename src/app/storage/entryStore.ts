@@ -43,6 +43,7 @@ export class EntryStore extends Observable {
 	/** Runs after each change here, so that other tabs can read the log again. */
 	onCommit: () => void = () => {};
 	readonly #database: Database;
+	#saves = 0;
 
 	private constructor(database: Database) {
 		super();
@@ -54,6 +55,9 @@ export class EntryStore extends Observable {
 		await store.reload();
 		return store;
 	}
+
+	/** True while a change is on its way to the disk. */
+	get isSaving(): boolean { return this.#saves > 0; }
 
 	/** Another tab can change the log too. */
 	async reload(): Promise<void> {
@@ -188,9 +192,14 @@ export class EntryStore extends Observable {
 	}
 
 	async #commit<Value>(work: (stores: Stores) => Promise<Value>): Promise<Value> {
-		const [value, waiting] = await this.#database.run("readwrite", async (stores) => [await work(stores), await answerOf(stores.pending.count())] as const);
-		this.waitingCount = waiting;
-		this.onCommit();
-		return value;
+		this.#saves++;
+		try {
+			const [value, waiting] = await this.#database.run("readwrite", async (stores) => [await work(stores), await answerOf(stores.pending.count())] as const);
+			this.waitingCount = waiting;
+			this.onCommit();
+			return value;
+		} finally {
+			this.#saves--;
+		}
 	}
 }

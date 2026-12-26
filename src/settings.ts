@@ -74,6 +74,7 @@ const rules = {
 	SUPABASE_URL: (value: string) => /^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(value) ? undefined : "must look like https://<project>.supabase.co, without a path",
 	SUPABASE_KEY: keyProblem,
 	EMAIL_SIGN_IN: (value: string) => ["on", "off"].includes(value) ? undefined : "must be on or off",
+	WORKS_OFFLINE: (value: string) => ["on", "off"].includes(value) ? undefined : "must be on or off",
 	GOOGLE_WEB_CLIENT_ID: (value: string) => /^[A-Za-z0-9-]+\.apps\.googleusercontent\.com$/.test(value)
 		? undefined : "must end with .apps.googleusercontent.com",
 	TURNSTILE_SITE_KEY: (value: string) => /^0x[A-Za-z0-9_-]{20,}$/.test(value) ? undefined : "must be a site key, which starts with 0x. The ones that start with 1x, 2x, or 3x are only for tests",

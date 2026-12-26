@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -79,6 +80,7 @@ test("wrong values are refused", () => {
 		// A secret key or an old key that can do everything must never get into the web app.
 		SUPABASE_KEY: ["sb_secret_sampleSampleSampleSample", "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoic2VydmljZV9yb2xlIn0.c2ln", "sb_publishable_", "sb_publishable_sampleSampleSample\"><x"],
 		EMAIL_SIGN_IN: ["yes", "ON", "true"],
+		WORKS_OFFLINE: ["yes", "ON", "true"],
 		GOOGLE_WEB_CLIENT_ID: ["123-abc", "123-abc.apps.googleusercontent.com.evil.app", "GOCSPX-sampleSecret"],
 		TURNSTILE_SITE_KEY: ["1x00000000000000000000AA", "key", "0x4 script-src *"],
 		APP_STORE_LINK: ["https://apps.apple.com/app/idAPP_ID", "https://evil.app/id1234567890", "javascript:alert(1)"],
@@ -132,11 +134,74 @@ test("the web app gets its settings, and may talk only to our server", (t) => {
 	assert.doesNotMatch(other, /connect-src/);
 });
 
+/** The build number and the files of the worker. */
+function workerOf(dist) {
+	const text = readFileSync(join(dist, "app/sw.js"), "utf8");
+	return { text, build: text.match(/^const build = "([0-9a-f]{16})";$/m)?.[1], files: JSON.parse(text.match(/^const files = (\{[^}]*\});$/m)?.[1] ?? "null") };
+}
+
+test("the worker keeps exactly the files of the web app, and knows what is in each of them", (t) => {
+	const lists = [{}, { EMAIL_SIGN_IN: "off", GOOGLE_WEB_CLIENT_ID: "" }].map((changes) => {
+		const folder = copyWebsite(t, changes);
+		assert.equal(build(folder).status, 0);
+		const dist = join(folder, "dist");
+		const { files } = workerOf(dist);
+		for (const [path, hash] of Object.entries(files)) {
+			assert.equal(createHash("sha256").update(readFileSync(join(dist, path, path.endsWith("/") ? "index.html" : ""))).digest("hex"), hash, path);
+		}
+		return Object.keys(files).map((path) => path.replace(/\.[\w-]{8}\.(js|css)$/, ".*.$1"));
+	});
+	const pictures = readdirSync(new URL("../public/pictures", import.meta.url)).map((name) => `/pictures/${name}`);
+	const always = [
+		"/_astro/index.*.css", "/_astro/index.astro_astro_type_script_index_0_lang.*.js", "/app-icon-192.png", "/app-icon-512.png", "/app/", "/app/manifest.webmanifest",
+		"/apple-touch-icon.png", "/favicon.ico", "/favicon.svg", "/fonts/baloo2.woff2", "/fonts/google-sans.ttf", ...pictures,
+	];
+	assert.deepEqual(lists.map((list) => list.sort()), [[...always, "/_astro/supabase.*.js"].sort(), always.sort()]);
+});
+
+test("each release is a new build for the worker, also if only a setting or a header changed", (t) => {
+	const folder = copyWebsite(t, {});
+	const dist = join(folder, "dist");
+	const release = (changes) => {
+		writeFileSync(join(folder, "settings.txt"), settingsText({ ...good, ...changes }));
+		assert.equal(build(folder).status, 0);
+		const { build: number } = workerOf(dist);
+		assert.ok(readFileSync(join(dist, "app/index.html"), "utf8").includes(`data-build="${number}"`));
+		return number;
+	};
+	const first = release({});
+	assert.equal(release({}), first);
+	const settings = release({ GOOGLE_WEB_CLIENT_ID: "" });
+	const headers = join(folder, "public/_headers");
+	writeFileSync(headers, readFileSync(headers, "utf8").replace("camera=()", "camera=(), usb=()"));
+	assert.equal(new Set([first, settings, release({})]).size, 3);
+});
+
+test("only the worker of this website may run, and it may load only from this website", (t) => {
+	const folder = copyWebsite(t, {});
+	assert.equal(build(folder).status, 0);
+	const dist = join(folder, "dist");
+	assert.match(appPolicy(dist), /; worker-src https:\/\/sample-pal\.pages\.dev\/app\/sw\.js;/);
+	const headers = headersFor("/app/sw.js", readFileSync(join(dist, "_headers"), "utf8"));
+	assert.equal(headers["content-security-policy"], "default-src 'none'; connect-src 'self'");
+	assert.equal(headers["cache-control"], "no-cache");
+});
+
+test("WORKS_OFFLINE = off replaces the worker with one that keeps nothing and answers nothing", (t) => {
+	const folder = copyWebsite(t, { WORKS_OFFLINE: "off" });
+	assert.equal(build(folder).status, 0);
+	const { text, files } = workerOf(join(folder, "dist"));
+	assert.equal(files, null);
+	assert.match(text, /registration\.unregister\(\)/);
+	assert.doesNotMatch(text, /fetch/);
+	assert.match(readFileSync(join(folder, "dist/app/index.html"), "utf8"), /data-build=""/);
+});
+
 test("without a way to sign in, the web app may contact nobody", (t) => {
 	const folder = copyWebsite(t, { EMAIL_SIGN_IN: "off", GOOGLE_WEB_CLIENT_ID: "" });
 	assert.equal(build(folder).status, 0);
 	assert.match(appPolicy(join(folder, "dist")), /connect-src 'none'/);
-	assert.doesNotMatch(appPolicy(join(folder, "dist")), /https:/);
+	assert.doesNotMatch(appPolicy(join(folder, "dist")).replace(/worker-src [^;]*/, ""), /https:/);
 });
 
 test("without a way to sign in, the invite page offers only the iPhone app", (t) => {
