@@ -46,6 +46,8 @@ export class Account extends Observable {
 	question: SignInQuestion | null = null;
 	/** True if the account was deleted somewhere else. */
 	accountDisappeared = false;
+	/** True if a sign-out should have deleted the log here, and could not. */
+	logWasNotErased = false;
 	/** Runs after someone signed in, signed out, or deleted the account. */
 	onOwnerChange: () => void = () => {};
 
@@ -214,19 +216,35 @@ export class Account extends Observable {
 
 	/**
 	 * The log stays linked to its account unless it is erased here.
-	 * The tab can close at any moment, so the log and the login go away at once, and nothing here waits for the network.
+	 * The tab can close at any moment, so the login goes away first and at once, and nothing here waits for the network.
+	 * If the log went first, a login could be left, and the backup would bring the log back.
 	 */
 	async signOut(erasingLog: boolean): Promise<void> {
 		if (this.phase !== "signedIn" || this.#isChangingAccount || !this.store.owner) return;
 		await this.#changeAccount(async () => {
-			if (erasingLog) await this.store.eraseLog();
 			this.#stopSync();
 			void this.#server.signOut();
 			this.#settings.deletionAsked = null;
 			this.phase = "signedOut";
 			this.profile = null;
+			if (erasingLog) await this.#eraseLog();
 			this.onOwnerChange();
 		});
+	}
+
+	/** After `logWasNotErased`. */
+	async eraseLogAgain(): Promise<void> {
+		if (this.phase === "signedOut" && !this.#isChangingAccount) await this.#changeAccount(() => this.#eraseLog());
+	}
+
+	/** The person has read `logWasNotErased`, and leaves the log where it is. */
+	keepLogAfterAll(): void {
+		this.logWasNotErased = false;
+		this.changed();
+	}
+
+	async #eraseLog(): Promise<void> {
+		this.logWasNotErased = await this.store.eraseLog().then(() => false, () => true);
 	}
 
 	// Delete the account

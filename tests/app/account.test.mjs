@@ -672,18 +672,40 @@ test("an answer that comes after a sign-out changes nothing, and the next person
 	}
 });
 
-test("if the log cannot be deleted, the person stays signed in and the backup goes on", async (t) => {
+test("a sign-out removes the login first, so a tab that closes before the log is gone leaves nobody signed in", async (t) => {
 	const server = new FakeServer();
 	const app = await browser(server, poop());
 	await signIn(app);
+	let loginAtErase;
+	t.mock.method(app.store, "eraseLog", () => { loginAtErase = server.user; return never(); });
+	void app.account.signOut(true);
+	// In the same moment as the tap.
+	assert.deepEqual([loginAtErase, server.user, app.account.phase], [null, null, "signedOut"]);
+	const next = await app.restart();
+	await next.account.appOpened();
+	assert.equal(next.account.phase, "signedOut");
+});
+
+test("if the log cannot be deleted, the person hears it, and is signed out anyway", async (t) => {
+	const server = new FakeServer();
+	const entry = poop();
+	const app = await browser(server, entry);
+	await signIn(app);
+	let otherTabsKnow = false;
+	app.account.onOwnerChange = () => { otherTabsKnow = true; };
 	t.mock.method(app.store, "eraseLog", async () => { throw new Error("full"); }, { times: 1 });
-	await assert.rejects(app.account.signOut(true));
-	assert.equal(app.account.phase, "signedIn");
-	assert.notEqual(server.user, null);
-	await app.store.save(poop());
-	await sync(app);
-	assert.equal(app.account.backup.kind, "done");
-	assert.equal(app.store.waitingCount, 0);
+	await app.account.signOut(true);
+	assert.deepEqual([app.account.phase, server.user, app.account.logWasNotErased, otherTabsKnow], ["signedOut", null, true, true]);
+	assert.deepEqual(app.store.entries, [entry]);
+	t.mock.method(app.store, "eraseLog", async () => { throw new Error("full"); }, { times: 1 });
+	await app.account.eraseLogAgain();
+	assert.equal(app.account.logWasNotErased, true);
+	await app.account.eraseLogAgain();
+	assert.deepEqual([app.account.logWasNotErased, app.store.entries.length, app.store.owner], [false, 0, null]);
+	// Someone else can sign in, and gets an empty log.
+	await signIn(app, "Bo");
+	assert.deepEqual(app.store.entries, []);
+	assert.deepEqual(backupOf(server, "Alex"), only(entry));
 });
 
 // Deleting the account

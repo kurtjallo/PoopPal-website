@@ -9,7 +9,6 @@ import { dateAndTime } from "../model/dates.ts";
 import { CardGroup, Chevron, EmptyNote, Row, TileButton, TileLink } from "../ui/cards.tsx";
 import { isOnPurpose } from "../ui/clicks.ts";
 import { Alert, Confirm, Sheet, Spinner } from "../ui/dialog.tsx";
-import { replaceRoute } from "../ui/history.ts";
 import { useTask } from "../ui/hooks.ts";
 import { IconTile } from "../ui/icons.tsx";
 import { Page } from "../ui/page.tsx";
@@ -69,22 +68,16 @@ function backupTitle({ backup }: Account): string {
 }
 
 /** Your name, how you are signed in, the backup, and sign out. */
-export function AccountPage() {
-	const { account, timeZone, locale } = useApp();
+export function AccountPage({ account }: { account: Account }) {
+	const { timeZone, locale } = useApp();
 	const [isChangingName, setChangingName] = useState(false);
 	const [isSigningOut, setSigningOut] = useState(false);
-	const [signOutFailed, setSignOutFailed] = useState(false);
-	const isSignedIn = account?.phase === "signedIn";
-	useEffect(() => { if (!isSignedIn) replaceRoute("/settings"); }, [isSignedIn]);
-	if (!account || !isSignedIn) return null;
-
 	const { backup, profile, lastLogin, store: { waitingCount } } = account;
 	const canRetry = backup.kind === "waitingForConnection" || backup.kind === "failed";
 	const detail = backup.kind === "done" ? dateAndTime(backup.at, timeZone, locale)
 		: !canRetry ? null
 		: waitingCount === 0 ? "Everything you logged here is backed up."
 		: `${waitingCount === 1 ? "1 change is" : `${waitingCount} changes are`} safe in this browser and will be sent later.`;
-	const signOut = (erasingLog: boolean) => { account.signOut(erasingLog).catch(() => setSignOutFailed(true)); };
 	const signOutText = waitingCount === 0 ? "Your backup stays on the server. Delete the log here if someone else will use this browser."
 		: waitingCount === 1 ? "1 change is not backed up yet. If you delete the log here, you lose that change."
 		: `${waitingCount} changes are not backed up yet. If you delete the log here, you lose those changes.`;
@@ -106,14 +99,19 @@ export function AccountPage() {
 			{isChangingName && profile && <ChangeNameSheet account={account} name={profile.name} onClose={() => { setChangingName(false); account.sync(); }} />}
 			{isSigningOut && (
 				<Confirm title="Sign out?" text={signOutText} onCancel={() => setSigningOut(false)} choices={[
-					{ title: "Sign out and keep the log here", run: () => signOut(false) },
-					{ title: "Sign out and delete the log here", isDestructive: true, run: () => signOut(true) },
+					{ title: "Sign out and keep the log here", run: () => account.signOut(false) },
+					{ title: "Sign out and delete the log here", isDestructive: true, run: () => account.signOut(true) },
 				]} />
 			)}
-			{signOutFailed && <Alert title="Your log could not be deleted" text="You are still signed in. Try again." onClose={() => setSignOutFailed(false)} />}
 		</Page>
 	);
 }
+
+/** After a sign-out that should have deleted the log here. It opens on top of every tab. */
+export const LogNotErased = ({ account }: { account: Account }) => (
+	<Confirm title="Your log could not be deleted" text="You are signed out, but the log is still in this browser." onCancel={() => account.keepLogAfterAll()}
+		choices={[{ title: "Delete the log", isDestructive: true, run: () => account.eraseLogAgain() }]} />
+);
 
 /** Asks for the name that friends see. Sign-in and Settings use it. */
 export function NameForm({ name: first, onAnswer }: { name: string; onAnswer: (name: string) => void }) {

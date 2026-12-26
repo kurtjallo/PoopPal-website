@@ -15,7 +15,7 @@ import { AcceptInviteSheet } from "./screens/invite.tsx";
 import { LogCover } from "./screens/logCover.tsx";
 import { Patterns } from "./screens/patterns.tsx";
 import { Privacy } from "./screens/privacy.tsx";
-import { AccountPage, BlockedPeople, SettingsTab } from "./screens/settings.tsx";
+import { AccountPage, BlockedPeople, LogNotErased, SettingsTab } from "./screens/settings.tsx";
 import { SignInSheet } from "./screens/signIn.tsx";
 import { Tracker } from "./screens/tracker.tsx";
 import type { EntryStore } from "./storage/entryStore.ts";
@@ -92,6 +92,7 @@ function Tabs({ config, store, settings, invite: openedInvite, google, forgetGoo
 			<nav class="tab-bar" aria-label="Tabs">
 				{tabs.map((name) => <a key={name} href={`#/${name === "home" ? "" : name}`} aria-current={name === tab ? "page" : undefined}><TabIcon tab={name} />{tabNames[name]}</a>)}
 			</nav>
+			{account?.logWasNotErased && <LogNotErased account={account} />}
 			{logRequest && <LogCover request={logRequest} onClose={() => setLogRequest(null)} />}
 			{/* An open log comes first, so the invite waits. */}
 			{invite && !logRequest && <AcceptInviteSheet invite={invite} onClose={() => setInvite(null)} />}
@@ -134,7 +135,7 @@ function usePage(tabs: readonly Tab[], { friends, account, config }: App) {
 		switch (`${tab}/${second}`) {
 			case "tracker/patterns": return <Patterns key="patterns" />;
 			case "settings/privacy": return <Privacy key="privacy" />;
-			case "settings/account": return account ? <AccountPage key="account" /> : null;
+			case "settings/account": return account?.owner ? <AccountPage key="account" account={account} /> : null;
 			case "settings/blocked": return account?.owner ? <BlockedPeople key="blocked" friends={friends!} /> : null;
 			default: return null;
 		}
