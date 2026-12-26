@@ -8,6 +8,7 @@ import type { Friends } from "../friends/friends.ts";
 import { poopWords } from "../model/names.ts";
 import { Mascot, StoolArt } from "../ui/art.tsx";
 import { CardGroup, EmptyNote, TextRow, TileButton } from "../ui/cards.tsx";
+import { onPurpose } from "../ui/clicks.ts";
 import { Alert, Confirm, Sheet, Spinner } from "../ui/dialog.tsx";
 import { replaceRoute } from "../ui/history.ts";
 import { useChanges, useNow, useTask } from "../ui/hooks.ts";
@@ -126,7 +127,7 @@ function FriendDetails({ friend, friends }: { friend: Friend; friends: Friends }
 			</CardGroup>
 			<CardGroup title={`What you share with ${name}`} note={account!.profile?.isSharingPaused ? `Sharing is paused, so ${name} sees “Not sharing” for now. ${rule}` : rule}>
 				{shareLevels.map((level) => (
-					<button key={level} type="button" class="row level" aria-pressed={level === friend.myLevel} disabled={changing !== undefined} onClick={() => setLevel(level)}>
+					<button key={level} type="button" class="row level" aria-pressed={level === friend.myLevel} disabled={changing !== undefined} onClick={onPurpose(() => setLevel(level))}>
 						<span class="grow">
 							<span class="line">{levelTitles[level]}</span>
 							<span class="line supporting">{name} sees: “{levelExample(level, locale)}”</span>

@@ -147,13 +147,20 @@ export async function fakeGoogle(page: Page, person: Person, { says = "yes" }: {
 	return pages;
 }
 
+/** The app ignores a mouse that only just arrived on the page. A person is slower than a test. */
+export async function tapOnPurpose(page: Page, name: string | RegExp): Promise<void> {
+	await button(page, name).hover();
+	await page.waitForTimeout(700);
+	await tap(page, name);
+}
+
 /** Makes a link on one page, and accepts it on the other, as in two different homes. */
 export async function befriend(inviter: Page, friend: Page, site: string): Promise<void> {
 	const link = await invite(inviter);
 	expect(link).toMatch(new RegExp(`^${site}/i/#[0-9a-f]{32}$`));
 	await friend.goto(link);
 	await friend.getByRole("link", { name: "Accept in the browser" }).click();
-	await tap(friend, "Add friend");
+	await tapOnPurpose(friend, "Add friend");
 	await expect(heading(friend, /^You and .* are friends$/)).toBeVisible();
 	await tap(friend, "Done");
 	await openTab(inviter, "Home");

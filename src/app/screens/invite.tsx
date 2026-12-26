@@ -6,6 +6,7 @@ import type { Friends } from "../friends/friends.ts";
 import { type OpenedInvite, inviteLink } from "../friends/invite.ts";
 import { Mascot, type Mood } from "../ui/art.tsx";
 import { CardGroup, Row } from "../ui/cards.tsx";
+import { onPurpose } from "../ui/clicks.ts";
 import { Alert, Sheet } from "../ui/dialog.tsx";
 import { useTask } from "../ui/hooks.ts";
 
@@ -102,7 +103,7 @@ export function AcceptInviteSheet({ invite, onClose }: { invite: OpenedInvite; o
 	});
 	return (
 		<Sheet title="Share with a friend?" action="Not now" isBusy={isBusy} onDismiss={onClose} bottom={
-			account!.owner ? <button type="button" class="btn main" onClick={accept}>Add friend</button> : <>
+			account!.owner ? <button type="button" class="btn main" onClick={onPurpose(accept)}>Add friend</button> : <>
 				<p class="supporting center">You need an account to add a friend. After you sign in, you can still say no.</p>
 				<button type="button" class="btn main" onClick={openSignIn}>Sign in</button>
 			</>

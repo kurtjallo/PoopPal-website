@@ -1,6 +1,7 @@
 // Everything that opens on top of a page. The browser's own <dialog> keeps the focus inside and hides the rest from screen readers.
 import type { ComponentChildren } from "preact";
 import { useId, useLayoutEffect, useRef } from "preact/hooks";
+import { onPurpose } from "./clicks.ts";
 import { useBackButton } from "./history.ts";
 import { Icon } from "./icons.tsx";
 
@@ -94,7 +95,7 @@ export function Alert({ title, text, onClose }: { title: string; text: string; o
 
 export interface Choice { readonly title: string; readonly isDestructive?: boolean; readonly run: () => void }
 
-/** A question before something that cannot be undone. */
+/** A question before something that cannot be undone. See clicks.ts for why it can ignore a click. */
 export function Confirm({ title, text, choices, onCancel }: { title: string; text: string; choices: readonly Choice[]; onCancel: () => void }) {
 	const id = useId();
 	return (
@@ -102,7 +103,7 @@ export function Confirm({ title, text, choices, onCancel }: { title: string; tex
 			<h2 id={id} class="heading">{title}</h2>
 			<p class="lines">{text}</p>
 			{choices.map(({ title, isDestructive, run }) => (
-				<button key={title} type="button" class={`btn outline${isDestructive ? " danger" : ""}`} onClick={() => { onCancel(); run(); }}>{title}</button>
+				<button key={title} type="button" class={`btn outline${isDestructive ? " danger" : ""}`} onClick={onPurpose(() => { onCancel(); run(); })}>{title}</button>
 			))}
 			<button type="button" class="btn quiet" onClick={onCancel}>Cancel</button>
 		</Dialog>

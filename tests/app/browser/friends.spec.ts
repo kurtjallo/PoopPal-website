@@ -1,7 +1,7 @@
 // Friends, against a complete Supabase. See stack.sh.
 import type { Page } from "@playwright/test";
 import { button, expect, heading, logPoop, openTab, tap, top } from "./app.ts";
-import { Person, backedUp, befriend, fakeGoogle, invite, refresh, saveName, signUp, sql, test } from "./people.ts";
+import { Person, backedUp, befriend, fakeGoogle, invite, refresh, saveName, signUp, sql, tapOnPurpose, test } from "./people.ts";
 
 const card = (page: Page, friend: Person) => top(page).getByRole("link", { name: new RegExp(friend.name) });
 
@@ -64,6 +64,46 @@ async function tapSymptom(page: Page): Promise<void> {
 	await tap(page, "Done");
 }
 
+test("a click right after the mouse arrived shares nothing, and a finger works at once", async ({ device, site }) => {
+	test.slow();
+	const [alex, bo] = [new Person("Alex"), new Person("Bo")];
+	const [alexs, bos] = [await device(), await device()];
+	await Promise.all([signUp(alexs, alex), signUp(bos, bo)]);
+	// Another website can close its own window between the two clicks of a double click. The mouse then arrives here with the second one.
+	const open = async (path: string) => { await alexs.goto("about:blank"); await alexs.goto(`${site}/app/#/${path}`); };
+	await open(`invite/${(await invite(bos)).split("#")[1]}`);
+	await tap(alexs, "Add friend");
+	await alexs.waitForTimeout(1000);
+	await expect(button(alexs, "Add friend")).toBeEnabled();
+	expect(await alex.count("friend_links")).toBe(0);
+	await button(alexs, "Add friend").tap();
+	await expect(heading(alexs, `You and ${bo.name} are friends`)).toBeVisible();
+
+	const boID = (await sql(`select id from auth.users where email = '${bo.email}'`)).trim();
+	const level = () => sql(`select level from friend_links where viewer_id = '${boID}'`);
+	await open(`friends/${boID}`);
+	const details = button(alexs, /^Times and details/);
+	await details.click();
+	await alexs.waitForTimeout(1000);
+	expect(await level()).toBe("times");
+	await details.click();
+	await expect(details).toHaveAttribute("aria-pressed", "true");
+	expect(await level()).toBe("details");
+
+	await openTab(alexs, "Settings");
+	const pause = top(alexs).getByRole("switch", { name: "Pause sharing" });
+	await pause.click();
+	await expect(pause).toBeChecked();
+	await open("settings");
+	await pause.click();
+	await alexs.waitForTimeout(1000);
+	await expect(pause).toBeChecked();
+	expect(await sql(`select sharing_paused from profiles where id = (select id from auth.users where email = '${alex.email}')`)).toBe("t");
+	await pause.focus();
+	await alexs.keyboard.press("Space");
+	await expect(pause).not.toBeChecked();
+});
+
 test("report, block, and unblock", async ({ device, site }) => {
 	test.slow();
 	const [alex, bo] = [new Person("Alex"), new Person("Bo")];
@@ -92,7 +132,7 @@ test("report, block, and unblock", async ({ device, site }) => {
 	const link = await invite(bos);
 	await alexs.goto(link);
 	await alexs.getByRole("link", { name: "Accept in the browser" }).click();
-	await tap(alexs, "Add friend");
+	await tapOnPurpose(alexs, "Add friend");
 	await expect(heading(alexs, "This invite does not work")).toBeVisible();
 	await tap(alexs, "Done");
 
@@ -103,7 +143,7 @@ test("report, block, and unblock", async ({ device, site }) => {
 	await expect(heading(alexs, "Nobody is blocked")).toBeVisible();
 	await alexs.goto(link);
 	await alexs.getByRole("link", { name: "Accept in the browser" }).click();
-	await tap(alexs, "Add friend");
+	await tapOnPurpose(alexs, "Add friend");
 	await expect(heading(alexs, `You and ${bo.name} are friends`)).toBeVisible();
 	await tap(alexs, "Done");
 
@@ -130,7 +170,7 @@ test("an invite waits for a sign-up with Google, works once, and leaves no code 
 	await tap(bos, "Sign in");
 	await tap(bos, "Continue with Google");
 	await saveName(bos, bo.name);
-	await tap(bos, "Add friend");
+	await tapOnPurpose(bos, "Add friend");
 	await expect(heading(bos, `You and ${alex.name} are friends`)).toBeVisible();
 	await tap(bos, "Done");
 	const left = await bos.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, location.href]));
@@ -140,7 +180,7 @@ test("an invite waits for a sign-up with Google, works once, and leaves no code 
 	await signUp(third, new Person("Cy"));
 	await third.goto(link);
 	await third.getByRole("link", { name: "Accept in the browser" }).click();
-	await tap(third, "Add friend");
+	await tapOnPurpose(third, "Add friend");
 	await expect(heading(third, "This invite does not work")).toBeVisible();
 });
 

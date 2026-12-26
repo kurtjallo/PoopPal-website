@@ -7,6 +7,7 @@ import { useApp } from "../context.ts";
 import type { BlockedPerson, Friends } from "../friends/friends.ts";
 import { dateAndTime } from "../model/dates.ts";
 import { CardGroup, Chevron, EmptyNote, Row, TileButton, TileLink } from "../ui/cards.tsx";
+import { isOnPurpose } from "../ui/clicks.ts";
 import { Alert, Confirm, Sheet, Spinner } from "../ui/dialog.tsx";
 import { replaceRoute } from "../ui/history.ts";
 import { useTask } from "../ui/hooks.ts";
@@ -158,7 +159,7 @@ function SharingSection({ account }: { account: Account }) {
 	));
 	return (
 		<CardGroup note={note}>
-			<label class="row">
+			<label class="row" onClick={(event) => { if (!isOnPurpose(event)) event.preventDefault(); }}>
 				<IconTile name="pause" color="tile-teal" /><span class="grow">Pause sharing</span>
 				{account.isChangingPause ? <Spinner /> : isPaused === undefined ? <span class="supporting">Not checked yet</span>
 					: <input type="checkbox" role="switch" class="switch" checked={isPaused} onChange={(event) => { event.currentTarget.checked = isPaused; void pause(!isPaused); }} />}
