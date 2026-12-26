@@ -7,7 +7,7 @@ import { FriendWords, levelExample, levelTitles, shareLevels } from "../../../sr
 import { openInvite } from "../../../src/app/friends/invite.ts";
 import { HistoryCalendar, monthOf, nextMonth, previousMonth, weeksOf } from "../../../src/app/log/calendar.ts";
 import { csvOf } from "../../../src/app/log/export.ts";
-import { headline, summarize } from "../../../src/app/log/patterns.ts";
+import { averageOf, headline, periodHint, summarize } from "../../../src/app/log/patterns.ts";
 import { todayCard } from "../../../src/app/log/today.ts";
 import { entryAllowsMascot, summaryOf } from "../../../src/app/log/words.ts";
 import { clockTime, dateAndTime, longDay, monthAndYear, monthName, relativeTime, shortDay } from "../../../src/app/model/dates.ts";
@@ -20,12 +20,14 @@ const answers = JSON.parse(readFileSync(new URL("answers.json", import.meta.url)
 const locale = "en-US";
 
 let lastID = 0;
-const long = ([occurredAt, localDay, chosen, shape, size, color, cause]) => ({
+const long = ([occurredAt, localDay, chosen, isOnPeriod, shape, size, color, cause]) => ({
 	// Later entries get a higher ID, as in the Swift code, where the order of the list decides.
 	id: `00000000-0000-4000-8000-${String(++lastID).padStart(12, "0")}`,
-	occurredAt, localDay, symptoms: chosen.map((index) => symptoms[index]),
+	occurredAt, localDay, symptoms: chosen.map((index) => symptoms[index]), isOnPeriod,
 	poop: shape === undefined ? null : { shape, size: sizes[size], color: colors[color], colorCause: colorCauses[cause] ?? null },
 });
+const comparisonOf = (period) => period && (period.kind === "needsMoreDays" ? [periodHint(period.onPeriod, period.other)]
+	: [period.onPeriod, period.other].map((group) => [group.days, group.poops, group.commonShape, averageOf(group)]));
 const pairs = (tallies) => tallies.map(({ choice, poops }) => [choice, poops]);
 
 test("every fixed word is the same", () => {
@@ -58,7 +60,7 @@ test(`patterns, calendar, and today are the same for ${answers.logs.length} logs
 			lastDay: summary.lastDay ? shortDay(summary.lastDay, locale) : "Today",
 			days: [summary.days[0].firstDay, summary.days.map(({ poops }) => poops)],
 			weeks: [summary.weeks[0].firstDay, summary.weeks.map(({ poops }) => poops)],
-			shapes: pairs(summary.shapes), sizes: pairs(summary.sizes), colors: pairs(summary.colors),
+			shapes: pairs(summary.shapes), sizes: pairs(summary.sizes), colors: pairs(summary.colors), period: comparisonOf(summary.period),
 			calendar: [
 				chosen, shown, calendar.shownMonth(monthOf(chosen), shown), calendar.lastMonth,
 				calendar.canOpen(chosen), calendar.canAdd(chosen), calendar.entriesOn(shown).map(({ id }) => index(id)),
@@ -67,9 +69,10 @@ test(`patterns, calendar, and today are the same for ${answers.logs.length} logs
 		};
 		assert.deepEqual(actual, expected);
 		seen.add(actual.rhythm[0]);
+		seen.add(summary.period?.kind);
 	}
 	// A comparison proves nothing about a rhythm that never came up.
-	assert.deepEqual([...seen].sort(), ["everyDays", "needsMoreDays", "needsMorePoops", "timesADay"]);
+	assert.deepEqual([...seen].sort(), ["everyDays", "needsMoreDays", "needsMorePoops", "ready", "timesADay", undefined]);
 });
 
 test(`calendar days are the same at ${answers.days.length} moments, with every clock change`, () => {
@@ -123,10 +126,10 @@ test("names, emails, codes, passwords, and invite codes are cleaned and refused 
 	for (const [code, works] of answers.typed.invites) assert.equal(openInvite(encodeURI(decodeURI(code))).kind === "code", works, code);
 });
 
-test("the exported file is the same, byte for byte, without the two last columns if they are empty", () => {
+test("the exported file is the same, byte for byte, without the last three columns if they are empty", () => {
 	for (const [zone, asked, csv] of answers.exports) {
 		const entries = asked.map(long);
-		const isKept = [entries.some(({ poop }) => poop?.colorCause), entries.some(({ symptoms }) => symptoms.length > 0)];
+		const isKept = [entries.some(({ poop }) => poop?.colorCause), entries.some(({ symptoms }) => symptoms.length > 0), entries.some(({ isOnPeriod }) => isOnPeriod)];
 		// No cell has a comma.
 		const lines = csv.split("\r\n").map((line) => line.split(",").filter((_, column) => column < 8 || isKept[column - 8]).join(","));
 		assert.equal(csvOf(entries, zone), lines.join("\r\n"));

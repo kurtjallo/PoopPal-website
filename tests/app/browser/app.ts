@@ -83,9 +83,12 @@ export async function logPoop(page: Page, { shape = "Smooth snake", size = "Medi
 	await tap(page, "Done");
 }
 
-/** Loads the page again, but only after the history knows how many dialogs are open. That happens a moment after one opens or closes. */
+/** Waits until the history knows how many dialogs are open. That happens a moment after one opens or closes, and going back then would undo a new address. */
+export const settled = (page: Page): Promise<void> =>
+	expect.poll(() => page.evaluate(() => (history.state?.dialogs ?? 0) === document.querySelectorAll("dialog").length)).toBe(true);
+
 export async function reload(page: Page, options?: Parameters<Page["reload"]>[0]): Promise<void> {
-	await expect.poll(() => page.evaluate(() => (history.state?.dialogs ?? 0) === document.querySelectorAll("dialog").length)).toBe(true);
+	await settled(page);
 	await page.reload(options);
 }
 

@@ -24,11 +24,12 @@ test("sign up with an email and a code, and get the log back in a second browser
 	await tap(second, /^Liquid\./);
 	await tap(second, "Small");
 	await tap(second, "Brown");
+	await top(second).getByRole("switch", { name: /^On my period/ }).click();
 	await tap(second, "Done");
 	await backedUp(second);
 	await reload(page);
 	await openTab(page, "Home");
-	await expect(button(page, /Liquid, small, brown/)).toBeVisible();
+	await expect(button(page, /Liquid, small, brown.*On my period/s)).toBeVisible();
 	await openTab(page, "Tracker");
 	await button(page, /^Delete the log from/).click();
 	await tapOnPurpose(page, "Delete");

@@ -144,7 +144,7 @@ function FriendDetails({ friend, friends }: { friend: Friend; friends: Friends }
 					choices={[{ title: "Remove friend", isDestructive: true, run: () => leave(`${name} was not removed.`, () => friends.remove(friend)) }]} onCancel={() => setQuestion(null)} />
 			)}
 			{question === "block" && (
-				<Confirm title={`Block ${name}?`} text={`You both stop seeing each other's poops, and you cannot add each other again. ${name} is not told. After a block, you cannot report them here.`}
+				<Confirm title={`Block ${name}?`} text={`You both stop seeing each other's poops, and you cannot add each other again. ${name} is not told. Your other open invite links stop working. After a block, you cannot report them here.`}
 					choices={[
 						{ title: "Report first", run: () => setReporting(true) },
 						{ title: "Block", isDestructive: true, run: () => leave(`${name} was not blocked.`, () => friends.block(friend)) },

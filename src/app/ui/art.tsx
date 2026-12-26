@@ -57,10 +57,10 @@ export const PoopSwirl = () => (
 	</svg>
 );
 
-export type Mood = "hello" | "waiting" | "laughing" | "celebrating" | "friends" | "privacy" | "oops";
+export type Mood = "hello" | "waiting" | "laughing" | "celebrating" | "friends" | "privacy" | "oops" | "cozy";
 
 /** The app's character. It stays away from a red or black poop. */
-export const Mascot = ({ mood }: { mood: Mood }) => <img class="mascot" src={`/pictures/${mood}.webp`} alt="" />;
+export const Mascot = ({ mood, hidden }: { mood: Mood; hidden?: boolean }) => <img class="mascot" src={`/pictures/${mood}.webp`} alt="" hidden={hidden} />;
 
 export type Tab = "home" | "tracker" | "friends" | "settings";
 

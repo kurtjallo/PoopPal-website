@@ -34,8 +34,7 @@ const onlyOnTheWeb = {
 		"Which new poops your friends have not been told about yet, and when our server last handled a notification about you. Friends with the iPhone app can get notifications. Apple delivers them, and they show your name to your friends.",
 		"The Apple login may not be cancelled. To remove it, open the Settings app on your iPhone, tap your name, and tap",
 	],
-	"The check for robots is on another branch of the app": [
-		"We could not check that you are a person. Check your connection, and then try again.", "Tap the box to continue",
+	"The check for robots gets details about the browser, not the phone": [
 		"A company called Cloudflare first checks that you are not a robot. It gets your IP address and technical details about your browser, but not your email address or your log.",
 	],
 	"A browser has no share sheet on a computer, and can lose its data": [
@@ -49,11 +48,12 @@ const onlyOnTheWeb = {
 		"You are signed out. Sign in again, and then change your name.", "Welcome back!", "Sign in to open your log.", "Your account keeps a backup of your log, and lets you add friends.",
 		"The log in this browser joins your account when you sign in.", "PoopPal is for people who are 18 or over", "What our server stores", "Your log is in this browser, and a copy is on our server.", "Your log stays in this browser.",
 	],
-	"The server ends these links since the web app came, and the iPhone app does not say it yet": [
-		"is not told. To be friends again, one of you needs a new invite. Your other open invite links stop working.",
-	],
 	"The page of a friend says each thing once": ["Also shape, size, and color", "If you have not pooped today, both Times choices show when you last did."],
-	"The web app has no symptoms and no health messages": ["Every poop, with the time, shape, size, and color. If you delete a log, only a random ID stays."],
+	"The web app has no symptoms and no health messages": [
+		"Every poop, with the time, shape, size, and color, and whether you were on your period. If you delete a log, only a random ID stays.",
+		"Your name, and only what you choose for each friend. Friends never see your period.",
+		"Shape, size, and color, unless you choose to share them. Your period is never shared.",
+	],
 	"Names for screen readers that iOS gives by itself": ["Edit your log", ". Changes the time"],
 };
 

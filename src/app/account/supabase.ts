@@ -8,7 +8,7 @@ import { type CodePurpose, type DownloadedEntry, type Login, type Problem, type 
 
 /** The server allows 1,000 rows for each request. */
 const pageSize = 1000;
-const entryColumns = "id,owner_id,kind,occurred_at,local_day,shape,size,color,color_cause,symptoms";
+const entryColumns = "id,owner_id,kind,occurred_at,local_day,shape,size,color,color_cause,symptoms,on_period";
 /** Only these answers end a login, as in the library of the iPhone app. Every other one can be different a minute later. */
 const endOfLogin = ["refresh_token_not_found", "refresh_token_already_used", "session_not_found", "session_expired", "user_banned"];
 

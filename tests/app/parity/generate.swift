@@ -33,12 +33,12 @@ private func uuid(_ random: inout Seeded) -> UUID {
 	return NSUUID(uuidBytes: bytes) as UUID
 }
 
-/// Short, because there are many: [time, day, shape, size, color, cause, symptoms], with numbers for the choices.
+/// Short, because there are many: [time, day, symptoms, on period, shape, size, color, cause], with numbers for the choices.
 private func short(_ entry: LogEntry) -> [JSON] {
 	let symptoms = Symptom.allCases.enumerated().filter { entry.symptoms.contains($1) }.map(\.offset)
-	guard let poop = entry.poop else { return [ms(entry.occurredAt), entry.localDay.text, symptoms] }
+	guard let poop = entry.poop else { return [ms(entry.occurredAt), entry.localDay.text, symptoms, entry.isOnPeriod] }
 	return [
-		ms(entry.occurredAt), entry.localDay.text, symptoms, poop.shape.rawValue, StoolSize.allCases.firstIndex(of: poop.size)!,
+		ms(entry.occurredAt), entry.localDay.text, symptoms, entry.isOnPeriod, poop.shape.rawValue, StoolSize.allCases.firstIndex(of: poop.size)!,
 		StoolColor.allCases.firstIndex(of: poop.color)!, poop.colorCause.map { ColorCause.allCases.firstIndex(of: $0)! } ?? -1,
 	]
 }
@@ -52,6 +52,7 @@ private func history(_ random: inout Seeded, now: Date, zone: TimeZone, wholeSec
 	let shapes: [StoolShape] = [StoolShape.allCases, [.mushy, .liquid], [.pebbles, .lumpyLog, .smoothSnake], [.smoothSnake]].randomElement(using: &random)!
 	let colors: [StoolColor] = [StoolColor.allCases, [.brown], [.brown, .brown, .brown, .red, .black], [.green, .yellow, .pale]].randomElement(using: &random)!
 	let symptomChance = [0, 0.1, 0.5].randomElement(using: &random)!
+	let periodChance = [0, 0.1, 0.5].randomElement(using: &random)!
 	var entries: [LogEntry] = []
 	for _ in 0..<count {
 		var time = now - Double.random(in: -0.02...1, using: &random) * span
@@ -68,7 +69,7 @@ private func history(_ random: inout Seeded, now: Date, zone: TimeZone, wholeSec
 		}
 		// Sometimes the person logged it on a journey.
 		let there = Int.random(in: 0..<10, using: &random) == 0 ? zones.randomElement(using: &random)! : zone
-		entries.append(LogEntry(id: uuid(&random), kind: kind, occurredAt: time, timeZone: there, symptoms: symptoms))
+		entries.append(LogEntry(id: uuid(&random), kind: kind, occurredAt: time, timeZone: there, symptoms: symptoms, isOnPeriod: Double.random(in: 0...1, using: &random) < periodChance))
 	}
 	return entries
 }
@@ -138,6 +139,13 @@ private func answer(_ rhythm: PatternsSummary.Rhythm) -> [JSON] {
 	}
 }
 
+private func answer(_ comparison: PatternsSummary.PeriodComparison) -> [JSON] {
+	switch comparison {
+	case .needsMoreDays(let onPeriod, let other): [PatternsSummary.periodHint(onPeriod: onPeriod, other: other)]
+	case .ready(let onPeriod, let other): [onPeriod, other].map { [$0.days, $0.poops, $0.commonShape.rawValue, $0.average] as [JSON] }
+	}
+}
+
 private func question(_ entries: [LogEntry], now: Date, zone: TimeZone, _ random: inout Seeded) -> [String: JSON] {
 	let logged = [nil, true, false].randomElement(using: &random)!
 	let check = checkHealth(entries, now: now, timeZone: zone, loggedEveryPoop: logged)
@@ -178,6 +186,7 @@ private func question(_ entries: [LogEntry], now: Date, zone: TimeZone, _ random
 		"shapes": summary.shapes.map { [$0.choice.rawValue, $0.poops] },
 		"sizes": summary.sizes.map { [$0.choice.rawValue, $0.poops] as [JSON] },
 		"colors": summary.colors.map { [$0.choice.rawValue, $0.poops] as [JSON] },
+		"period": or(summary.period.map(answer)),
 		"calendar": [
 			chosen.text, shown.text, calendar.shownMonth(HistoryMonth(containing: chosen), for: shown).firstDay.text, calendar.lastMonth.firstDay.text,
 			calendar.canOpen(chosen), calendar.canAdd(on: chosen), calendar.entries(on: shown).map { index($0.id) },
