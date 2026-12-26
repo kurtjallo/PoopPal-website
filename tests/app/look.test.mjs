@@ -26,6 +26,7 @@ const onlyOnTheWeb = {
 		"Nothing was deleted. Try again, or restart your browser. Do not clear the data of the browser, because that deletes your log.",
 	],
 	"In a browser the login goes away before the log, because the tab can close in between": ["You are signed out, but the log is still in this browser."],
+	"The iPhone app says this in two pieces": ["No connection. Your friends will show here later."],
 	"There is no Sign in with Apple, and no notification from a browser": [
 		"If you used Google before, go back and choose that.", "If you signed up with Google, go back and use Google.",
 		"With Google, also an ID from Google. Google also gives us the name on your Google Account and a link to its picture.",

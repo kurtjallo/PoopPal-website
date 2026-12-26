@@ -2,7 +2,7 @@
 import { useEffect, useState } from "preact/hooks";
 import type { Account } from "../account/account.ts";
 import { cleanName, lengthOf, maxNameLength, trim } from "../account/names.ts";
-import { problemOf } from "../account/server.ts";
+import { type Problem, problemOf } from "../account/server.ts";
 import { useApp } from "../context.ts";
 import type { BlockedPerson, Friends } from "../friends/friends.ts";
 import { dateAndTime } from "../model/dates.ts";
@@ -171,12 +171,12 @@ function SharingSection({ account }: { account: Account }) {
 export function BlockedPeople({ friends }: { friends: Friends }) {
 	const [people, setPeople] = useState<readonly BlockedPerson[] | null>(null);
 	const [selected, setSelected] = useState<BlockedPerson | null>(null);
-	const [loadFailed, setLoadFailed] = useState(false);
+	const [loadProblem, setLoadProblem] = useState<Problem | null>(null);
 	const [unblockFailed, setUnblockFailed] = useState(false);
 	const { owner } = friends.account;
 	const load = () => {
-		setLoadFailed(false);
-		friends.blockedPeople().then(setPeople, () => setLoadFailed(true));
+		setLoadProblem(null);
+		friends.blockedPeople().then(setPeople, (error) => setLoadProblem(problemOf(error) ?? "unavailable"));
 	};
 	useEffect(load, [owner]);
 	const nameOf = ({ name }: BlockedPerson) => name ?? "Name not in this browser";
@@ -189,8 +189,8 @@ export function BlockedPeople({ friends }: { friends: Friends }) {
 				<CardGroup note={people.some(({ name }) => name === null) ? "The names are saved only in the browser or on the phone where you blocked someone." : null}>
 					{people.map((person) => <button key={person.id} type="button" class="row" onClick={() => setSelected(person)}><span class="grow">{nameOf(person)}</span><span class="action">Unblock</span></button>)}
 				</CardGroup>
-			) : loadFailed ? <>
-				<EmptyNote icon="offline" title="Could not load the list" />
+			) : loadProblem ? <>
+				<EmptyNote icon="offline" title={loadProblem === "noConnection" ? "No connection" : "Could not load the list"} />
 				<button type="button" class="btn outline" onClick={load}>Try again</button>
 			</> : !people ? <Spinner /> : <EmptyNote icon="hand" title="Nobody is blocked" />}
 			{selected && (

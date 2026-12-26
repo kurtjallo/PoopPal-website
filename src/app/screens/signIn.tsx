@@ -73,6 +73,8 @@ export function SignInSheet({ title, account, google, inviteCode, onClose }: {
 	}, []);
 
 	const continueWithGoogle = () => step(async () => {
+		// Otherwise the browser would replace the app with its own page about the connection.
+		if (!navigator.onLine) throw new ServerError("noConnection");
 		location.assign(await startGoogle(config.googleClientID!, `${location.origin}/app/`, inviteCode, sessionStorage));
 		// The page stays busy until Google's page opens.
 		await new Promise((done) => setTimeout(done, 10_000));

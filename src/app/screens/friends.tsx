@@ -35,7 +35,6 @@ function FriendCards({ friends }: { friends: Friends }) {
 	const { list, loadedAt, refreshProblem } = friends;
 	const isSignedOut = !account!.owner;
 	const words = new FriendWords(now, loadedAt ?? now, timeZone, locale);
-	const offline = refreshProblem === "noConnection" ? "No connection." : null;
 	return (
 		<>
 			{(isSignedOut || list) && <button type="button" class="btn main" onClick={() => setInviting(true)}>Invite a friend</button>}
@@ -47,16 +46,19 @@ function FriendCards({ friends }: { friends: Friends }) {
 					{list.length === 0 && <Line>Send a private link to someone you trust. You choose what they see.</Line>}
 					{list.map((friend) => <FriendCard key={friend.id} friend={friend} words={words} />)}
 					{list.length > 0 && (refreshProblem || now - loadedAt > 15 * 60_000) && (
-						<p class="supporting center">{offline && `${offline} `}Last updated: {words.time(loadedAt)}.</p>
+						<p class="supporting center">{refreshProblem === "noConnection" && "No connection. "}Last updated: {words.time(loadedAt)}.</p>
 					)}
-				</> : refreshProblem ? <>
-					<Line>{offline ? `${offline} Your friends will show here later.` : "Your friends could not be loaded."}</Line>
-					<button type="button" class="btn outline" onClick={() => friends.refresh()}>Try again</button>
-				</> : <Spinner label="Loading friends" />}
+				</> : <FriendsNotLoaded friends={friends} />}
 			{isInviting && <InviteSheet friends={friends} onClose={() => setInviting(false)} />}
 		</>
 	);
 }
+
+/** Before the first answer of the server. */
+const FriendsNotLoaded = ({ friends }: { friends: Friends }) => friends.refreshProblem ? <>
+	<Line>{friends.refreshProblem === "noConnection" ? "No connection. Your friends will show here later." : "Your friends could not be loaded."}</Line>
+	<button type="button" class="btn outline" onClick={() => friends.refresh()}>Try again</button>
+</> : <Spinner label="Loading friends" />;
 
 function FriendCard({ friend, words }: { friend: Friend; words: FriendWords }) {
 	const today = words.countAndTimes(friend.sharing);
@@ -91,10 +93,12 @@ export function FriendPage({ id }: { id: string }) {
 		if (friend) setWasThere(true);
 		else if (wasThere) replaceRoute("/friends");
 	}, [!friend]);
-	const isLoading = friends && friends.account.owner && !friends.list && !friends.refreshProblem;
+	const isMissing = friends && friends.account.owner && !friends.list;
 	return (
 		<Page title={friend?.name ?? "Friend"} color="teal" back="/friends">
-			{friend ? <FriendDetails friend={friend} friends={friends!} /> : isLoading ? <Spinner label="Loading friends" /> : <EmptyNote icon="person" title="Not in your friend list" />}
+			{friend ? <FriendDetails friend={friend} friends={friends!} />
+				: isMissing ? <FriendsNotLoaded friends={friends} />
+				: <EmptyNote icon="person" title="Not in your friend list" />}
 		</Page>
 	);
 }
