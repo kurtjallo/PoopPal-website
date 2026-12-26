@@ -52,6 +52,7 @@ const onlyOnTheWeb = {
 	"The server ends these links since the web app came, and the iPhone app does not say it yet": [
 		"is not told. To be friends again, one of you needs a new invite. Your other open invite links stop working.",
 	],
+	"The page of a friend says each thing once": ["Also shape, size, and color", "If you have not pooped today, both Times choices show when you last did."],
 	"The web app has no symptoms and no health messages": ["Every poop, with the time, shape, size, and color. If you delete a log, only a random ID stays."],
 	"Names for screen readers that iOS gives by itself": ["Edit your log", ". Changes the time"],
 };

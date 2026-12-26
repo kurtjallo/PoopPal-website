@@ -25,7 +25,7 @@ test("two people see at each level only what the other one chose", async ({ devi
 		["Nothing", /Not sharing$/, null],
 	];
 	for (const [level, words, detail] of levels) {
-		const row = top(alexs).getByRole("button", { name: new RegExp(`^${level} ${bo.name} sees`) });
+		const row = top(alexs).getByRole("button", { name: new RegExp(`^${level}${level === "Times" ? " Such as" : ""}`) });
 		await row.click();
 		await expect(row).toHaveAttribute("aria-pressed", "true");
 		await expect(row).toBeEnabled();
@@ -38,7 +38,7 @@ test("two people see at each level only what the other one chose", async ({ devi
 	}
 
 	// A pause looks the same as "Nothing".
-	const times = top(alexs).getByRole("button", { name: new RegExp(`^Times ${bo.name} sees`) });
+	const times = top(alexs).getByRole("button", { name: /^Times Such as/ });
 	await times.click();
 	await expect(times).toHaveAttribute("aria-pressed", "true");
 	await refresh(bos);

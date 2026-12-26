@@ -219,3 +219,35 @@ test("with a wrong clock the login is not renewed for each call, and the backup 
 		await context.close();
 	}
 });
+
+test("the page of a friend shows their day and each choice, and fits on every screen", async ({ page, site, server }) => {
+	const alex = server.addPerson(email);
+	const at = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+	const add = (friend: object) => {
+		const id = crypto.randomUUID();
+		alex.friends.set(id, { friend_id: id, display_name: "Amelia", my_level: "times", pooped_today: false, last_pooped_at: null, poops_today: [], ...friend });
+		return id;
+	};
+	const quiet = add({ display_name: "W".repeat(30), last_pooped_at: at(3 * 24 * 60) });
+	const busy = add({ pooped_today: true, last_pooped_at: at(0), poops_today: [{ at: at(0), shape: 4, size: "large", color: "brown" }] });
+	await openApp(page, site);
+	await signIn(page);
+	await page.goto(`${site}/app/#/friends/${busy}`);
+	await expect(top(page).getByText("1 time today", { exact: true })).toBeVisible();
+	await expect(top(page).getByText("Smooth snake, large, brown")).toBeVisible();
+	const choices = page.locator("main .level");
+	await expect(choices).toHaveCount(4);
+	await expect(choices.and(page.locator("[aria-pressed=true]"))).toHaveText(/^TimesSuch as 2 times/);
+	for (const id of [quiet, busy]) for (const [width, height, text] of [[320, 640, "100%"], [197, 380, "100%"], [1360, 780, "100%"], [390, 844, "200%"]] as const) {
+		await page.setViewportSize({ width, height });
+		await page.goto(`${site}/app/#/friends/${id}`);
+		await expect(button(page, "Block")).toBeVisible();
+		const found = await page.evaluate((text) => {
+			document.documentElement.style.fontSize = text;
+			const tooSmall = [...document.querySelectorAll<HTMLElement>("main button, main a")].filter((element) => element.getBoundingClientRect().height < 44).map(({ textContent }) => textContent);
+			return { overflow: document.documentElement.scrollWidth - innerWidth, tooSmall };
+		}, text);
+		expect(found.overflow, `${width}, text at ${text}`).toBeLessThanOrEqual(0);
+		expect(found.tooSmall, `${width}, text at ${text}`).toEqual([]);
+	}
+});
