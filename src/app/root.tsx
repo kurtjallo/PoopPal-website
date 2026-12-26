@@ -45,6 +45,8 @@ const tabNames: Record<Tab, string> = { home: "Home", tracker: "Tracker", friend
 export function Root(parts: Parts) {
 	const { settings, account, announce } = parts;
 	const [ageGroup, setAgeGroup] = useState(settings.ageGroup);
+	// It counts for one sign-in. If it stayed, "Sign in again" after a sign-out would sign the last person in without asking.
+	const [google, setGoogle] = useState(parts.google);
 	const change = (group: AgeGroup | null) => {
 		settings.ageGroup = group;
 		setAgeGroup(group);
@@ -52,10 +54,12 @@ export function Root(parts: Parts) {
 	};
 	useEffect(() => { if (ageGroup === "teen") void account?.signOut(false); }, [ageGroup]);
 	if (!ageGroup) return <AgeQuestion onAnswer={change} />;
-	return <Tabs key={ageGroup} {...parts} ageGroup={ageGroup} askAgeAgain={() => change(null)} />;
+	return <Tabs key={ageGroup} {...parts} google={google} forgetGoogle={() => setGoogle(null)} ageGroup={ageGroup} askAgeAgain={() => change(null)} />;
 }
 
-function Tabs({ config, store, settings, invite: openedInvite, google, ageGroup, askAgeAgain, ...server }: Parts & { ageGroup: AgeGroup; askAgeAgain: () => void }) {
+function Tabs({ config, store, settings, invite: openedInvite, google, forgetGoogle, ageGroup, askAgeAgain, ...server }: Parts & {
+	ageGroup: AgeGroup; forgetGoogle: () => void; askAgeAgain: () => void;
+}) {
 	// Friends, accounts, and backup are for adults.
 	const [account, friends] = ageGroup === "adult" ? [server.account, server.friends] : [null, null];
 	const [logRequest, setLogRequest] = useState<LogRequest | null>(null);
@@ -91,7 +95,7 @@ function Tabs({ config, store, settings, invite: openedInvite, google, ageGroup,
 			{logRequest && <LogCover request={logRequest} onClose={() => setLogRequest(null)} />}
 			{/* An open log comes first, so the invite waits. */}
 			{invite && !logRequest && <AcceptInviteSheet invite={invite} onClose={() => setInvite(null)} />}
-			{isSigningIn && account && <SignInSheet account={account} google={google} inviteCode={invite?.kind === "code" ? invite.code : null} onClose={() => setSigningIn(false)} />}
+			{isSigningIn && account && <SignInSheet account={account} google={google} inviteCode={invite?.kind === "code" ? invite.code : null} onClose={() => { setSigningIn(false); forgetGoogle(); }} />}
 		</AppContext.Provider>
 	);
 }

@@ -57,6 +57,14 @@ test("Google signs in with one page, and leaves no token behind", async ({ devic
 	await top(page).getByRole("link", { name: new RegExp(alex.name) }).click();
 	await expect(top(page).getByText("Signed in with Google")).toBeVisible();
 
+	// After a sign-out, the answer of Google is gone, so the next person must sign in.
+	await tap(page, "Sign out");
+	await tap(page, "Sign out and keep the log here");
+	await openSignIn(page);
+	await page.waitForTimeout(1000);
+	await expect(button(page, "Continue with Google")).toBeEnabled();
+	await expect(heading(page, "Nothing is sent until you continue.")).toBeVisible();
+
 	// The same Google Account in another browser asks nothing.
 	const second = await device();
 	await fakeGoogle(second, alex);
