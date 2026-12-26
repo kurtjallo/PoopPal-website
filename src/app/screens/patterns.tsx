@@ -17,7 +17,7 @@ export function Patterns() {
 	const hasPoops = !(rhythm.kind === "needsMorePoops" && rhythm.count === poopsForRhythm);
 	return (
 		<Page title="Your patterns" color="yellow" back="/tracker">
-			{hasPoops ? <>
+			{hasPoops || summary.period ? <>
 				<Frequency summary={summary} />
 				{summary.period && <PeriodCard comparison={summary.period} />}
 				{/* Every poop has a shape, a size, and a color, so all three lists are empty together. */}

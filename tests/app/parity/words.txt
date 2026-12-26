@@ -328,6 +328,7 @@ Pale
 Password
 Pause sharing
 Pebbles
+Period check-in only
 Period days
 PoopPal is a tracker. It does not give medical advice. Talk to a doctor before you make a medical decision.
 PoopPal is for people who are 13 or over

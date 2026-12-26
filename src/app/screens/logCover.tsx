@@ -151,7 +151,9 @@ function Done({ entry, isEditing, close, changeTime, setOnPeriod }: {
 	return (
 		<div class={isParty ? "party" : "centered"}>
 			<div class="centered-content">
-				{isParty ? <><h1 class="party-title" ref={heading} tabIndex={-1}>{title}</h1><Mascot mood={entry.isOnPeriod ? "cozy" : "celebrating"} /></>
+				{isParty ? <><h1 class="party-title" ref={heading} tabIndex={-1}>{title}</h1>
+					{/* Every log asks for both pictures. If only a period day asked for one, the website would know about the period. */}
+					<Mascot mood="celebrating" hidden={entry.isOnPeriod} /><Mascot mood="cozy" hidden={!entry.isOnPeriod} /></>
 					: <><CheckMark size={84} /><h1 class="large-title" ref={heading} tabIndex={-1}>{title}</h1></>}
 				{/* What you logged. A tap changes the time. */}
 				<button type="button" class="card button entry-row" aria-label={`${summary}. Time: ${time}. Changes the time`} onClick={changeTime}>

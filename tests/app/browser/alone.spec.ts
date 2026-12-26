@@ -1,7 +1,7 @@
 // The log in one browser, without any server.
 import { readFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
-import { answer, button, expect, heading, kept, logPoop, openApp, openTab, reload, tap, test, top } from "./app.ts";
+import { answer, button, expect, heading, kept, logPoop, openApp, openTab, reload, settled, tap, test, top } from "./app.ts";
 
 test.use({ siteName: "alone" });
 
@@ -86,16 +86,23 @@ test("a red or black poop is saved on a calm page, without a question, advice, o
 });
 
 test("the period switch changes the capybara, stays after a refresh, and does not make a red poop a party", async ({ page, site }) => {
+	const asked: string[] = [];
+	page.on("request", (request) => asked.push(new URL(request.url()).pathname));
 	await openApp(page, site);
 	await tap(page, "Yes, log it!");
 	await answer(page, "Mushy", "Small", "Brown");
+	const picture = page.locator("dialog img:visible");
 	const period = top(page).getByRole("switch", { name: /^On my period/ });
 	await expect(period).not.toBeChecked();
-	await expect(page.locator("dialog img")).toHaveAttribute("src", "/pictures/celebrating.webp");
+	await expect(picture).toHaveAttribute("src", "/pictures/celebrating.webp");
+	// Every log asks the website for both pictures, so the switch tells it nothing.
+	await expect.poll(() => asked).toContain("/pictures/cozy.webp");
+	await expect.poll(() => page.locator("dialog img").evaluateAll((all) => all.map((image) => (image as HTMLImageElement).naturalWidth > 0))).toEqual([true, true]);
+	const before = asked.length;
 	await period.click();
 	await expect(period).toBeChecked();
-	await expect(page.locator("dialog img")).toHaveAttribute("src", "/pictures/cozy.webp");
-	await expect.poll(() => page.locator("dialog img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+	await expect(picture).toHaveAttribute("src", "/pictures/cozy.webp");
+	expect(asked.slice(before)).toEqual([]);
 	await tap(page, "Done");
 	await reload(page);
 	await tap(page, /Mushy, small, brown.*On my period/s);
@@ -109,6 +116,26 @@ test("the period switch changes the capybara, stays after a refresh, and does no
 	await tap(page, "Done");
 	await expect(button(page, /Liquid, small, red/)).toBeVisible();
 	await expect(page.getByText("On my period")).toHaveCount(0);
+});
+
+test("a period check-in without any poop says what the comparison needs", async ({ page, site }) => {
+	await openApp(page, site);
+	await logPoop(page);
+	await page.evaluate(() => new Promise<void>((done, fail) => {
+		const open = indexedDB.open("pooppal");
+		open.onsuccess = () => {
+			const work = open.result.transaction("entries", "readwrite");
+			const entries = work.objectStore("entries");
+			const all = entries.getAll();
+			all.onsuccess = () => entries.put({ ...all.result[0], kind: "check_in", shape: null, size: null, color: null, symptoms: ["mild_pain"], on_period: true });
+			work.oncomplete = () => { open.result.close(); done(); };
+			work.onerror = () => fail(work.error);
+		};
+	}));
+	await settled(page);
+	await page.goto(`${site}/app/#/tracker/patterns`);
+	await reload(page);
+	await expect(top(page).getByText("Shows after a poop on 3 more period days and 3 other days.")).toBeVisible();
 });
 
 test("patterns compare period days with other days", async ({ page, site }) => {
@@ -238,6 +265,7 @@ test("the patterns count, and their page survives a refresh", async ({ page, sit
 	await expect(heading(page, "No poops logged yet")).toBeVisible();
 	await logPoop(page);
 	await logPoop(page, { shape: "Pebbles", size: "Small", color: "Green" });
+	await settled(page);
 	await page.goto(`${site}/app/#/tracker/patterns`);
 	await reload(page);
 	await expect(page.getByRole("img", { name: /Poops per day\. 2 poops since .* The highest bar is 2\./ })).toBeVisible();
