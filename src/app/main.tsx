@@ -2,6 +2,7 @@
 import { render } from "preact";
 import { Account, type SignInLock } from "./account/account.ts";
 import { finishGoogle } from "./account/google.ts";
+import { laterServer } from "./account/login.ts";
 import { oneTabAtATime } from "./account/syncLock.ts";
 import { readConfig } from "./config.ts";
 import { Friends } from "./friends/friends.ts";
@@ -43,17 +44,14 @@ const place = document.getElementById("app")!;
 const config = readConfig(place);
 const secrets = takeSecrets();
 
-/** Without accounts, nobody downloads the code that talks to the server. */
-async function connect(url: string, key: string) {
-	const { SupabaseServer } = await import("./account/supabase.ts");
-	return new SupabaseServer(url, key, localStorage);
-}
+const loadServerCode = () => import("./account/supabase.ts");
+const connect = ({ url, key }: { url: string; key: string }) => laterServer(localStorage, async () => new (await loadServerCode()).SupabaseServer(url, key, localStorage));
 
 async function start(): Promise<void> {
 	try {
 		const settings = new Settings(localStorage);
 		const store = await EntryStore.open();
-		const server = config.server && await connect(config.server.url, config.server.key);
+		const server = config.server && connect(config.server);
 		const account = server && new Account(store, server, settings, lock, oneTabAtATime(navigator.locks, new BroadcastChannel("pooppal-sync")));
 		const friends = server && account && new Friends(account, server, settings);
 
@@ -65,6 +63,8 @@ async function start(): Promise<void> {
 		if (account) account.onOwnerChange = announce;
 
 		render(<Root config={config} store={store} settings={settings} account={account} friends={friends} announce={announce} {...secrets} />, place);
+		// The log never waits for this. Without accounts, nobody downloads it.
+		if (server) loadServerCode().catch(() => { /* the first call tries again */ });
 	} catch {
 		render(<StorageError retry={start} />, place);
 	}
