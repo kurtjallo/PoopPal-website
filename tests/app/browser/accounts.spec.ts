@@ -1,7 +1,7 @@
 // Accounts and backup, against a complete Supabase. See stack.sh.
 import type { Page } from "@playwright/test";
 import { button, expect, heading, kept, logPoop, openTab, tap, top } from "./app.ts";
-import { Person, backedUp, fakeGoogle, openSignIn, saveName, signIn, signUp, sql, stack, test } from "./people.ts";
+import { Person, backedUp, fakeGoogle, openSignIn, saveName, signIn, signUp, sql, stack, tapOnPurpose, test } from "./people.ts";
 
 test("sign up with an email and a code, and get the log back in a second browser", async ({ device }) => {
 	const [alex, page] = [new Person("Alex"), await device()];
@@ -315,7 +315,7 @@ test("Home says whose account gets the log, also to the next person at this comp
 	await openTab(next, "Settings");
 	await top(next).getByRole("link", { name: new RegExp(eve.name) }).click();
 	await tap(next, "Sign out");
-	await tap(next, "Sign out and delete the log here");
+	await tapOnPurpose(next, "Sign out and delete the log here");
 	await openTab(next, "Home");
 	await expect(button(next, "Sign up")).toBeVisible();
 	await expect(top(next).getByText(/^Your log goes to/)).toBeHidden();
