@@ -36,7 +36,7 @@ Also deploy the two server functions from the `main` branch of the app, because 
 
 ### Without a connection
 
-After one visit, the web app opens without a connection, and the log works. Accounts and friends say that there is no connection. The build writes a small script, `/app/sw.js` (a service worker). The browser keeps it, and it answers for the pages in `/app/` with the files of one build: the page, the scripts, the styles, the fonts, the pictures, and the manifest. It leaves everything else alone, also our server, Google, and Cloudflare, and it stores nothing about a person.
+After one visit, the web app opens without a connection, and the log works. Accounts and friends say that there is no connection. The build writes a small script, `/app/sw.js` (a service worker). The browser keeps it, and it answers for the pages in `/app/` with the files of one build: the page, the scripts, the styles, the fonts, the pictures, and the manifest. It leaves everything else alone, also our server, Google, and Cloudflare, and it stores nothing about a person. The security policy names this one script on the `DOMAIN` from `settings.txt`, so the address `<project>.pages.dev` has no offline version.
 
 A new release arrives like this:
 
