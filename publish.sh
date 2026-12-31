@@ -81,7 +81,7 @@ done
 echo "$result" >&2
 cat >&2 <<END
 The files are uploaded, but https://$domain does not pass the checks.
-If this is the first time, add the domain to the project in the Cloudflare dashboard, and wait until it is active.
+A first release can take a few minutes. Your own domain must also be added to the project in the Cloudflare dashboard, and be active.
 Then check again: npm run build && node check.ts https://$domain
 END
 exit 1

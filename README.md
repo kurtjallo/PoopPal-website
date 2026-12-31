@@ -148,11 +148,28 @@ npm run smoke -- https://<domain>
 
 10. For the iPhone app, add `INVITE_DOMAIN = <domain>` to `Config/Local.xcconfig`, and build the app again. On a real iPhone, tap an invite link in Messages, once with the app installed and once without it.
 
+If `DOMAIN` is `<PAGES_PROJECT>.pages.dev`, skip steps 7 and 8, because that address needs no setup.
+
 For every later change, run `./publish.sh` and the smoke check again. Apple can take a day to notice a change in its link file.
 
 ### Add the App Store link
 
 App Store review needs a live privacy policy and support page, so the site goes live first and says that the app is coming soon. When people can download it, fill in `APP_STORE_LINK` and publish again.
+
+## If something goes wrong
+
+Do the first step that stops the harm, and look for the cause after that. Write down what you did and when.
+
+| What happened | What to do first |
+|---|---|
+| A release is broken | In Vercel, open the project, and tap **Instant Rollback**. After that, a new release goes online only when you promote it: `npx vercel promote <address of the deployment>`. On Cloudflare, open the Pages project > **Deployments**, and roll back to the one before. If the app stays broken for people who used it before, check out the last good commit, set `WORKS_OFFLINE = off` there, and publish that. Publishing uses the files on your computer, and not the release that you rolled back to |
+| The site itself may be harmful, for example after someone got into your Vercel, Cloudflare, or GitHub account | Change the passwords, and end all sessions there. Take the site offline: in Vercel, open **Settings > General**, and tap **Pause Project**. On Cloudflare, delete the whole Pages project, because without the domain it is still at `<PAGES_PROJECT>.pages.dev`. Browsers that opened the app before can still open their copy. It goes away only when you publish a version that you trust, so do that soon. In Vercel, resume the project first |
+| Someone may read data that is not theirs | In Supabase, open **Project Settings > General**, and pause the project. If your plan has no pause, turn off the **Data API** under **Settings** instead. Nobody can then read a log on the server or back up. Logs stay in each browser and on each phone |
+| Logins may be stolen | In the Supabase SQL editor, run `delete from auth.sessions;`. Everyone must sign in again. An access token that is already out there works for up to 1 hour more, unless you also rotate the key under **JWT Keys** and revoke the old one |
+| False sign-ups | In Supabase, open **Authentication**, and turn off new sign-ups. People who have an account can still sign in |
+| The secret key got out | In Supabase, open **Settings > API Keys**, make a new secret key, and delete the old one. The publishable key may be public |
+
+Before you change anything, save the logs: Supabase shows them under **Logs**, and deletes them after a short time. If someone saw data of other people, the law can ask you to tell them and an authority within days, because this is health data. Ask a lawyer on the same day.
 
 ## Change things
 
