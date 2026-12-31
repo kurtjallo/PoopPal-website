@@ -9,6 +9,11 @@ export const settings = readSettings(text, !!process.env.DRAFT);
 /** False if the value is empty or "none". */
 export const has = (name: Name) => !["", "none"].includes(settings[name]);
 
+/** How people reach us: an email, or a public page if there is no email. */
+export const contact = settings.CONTACT_EMAIL
+	? { href: `mailto:${settings.CONTACT_EMAIL}`, name: settings.CONTACT_EMAIL, isPublic: false }
+	: { href: settings.CONTACT_LINK, name: "our page on GitHub", isPublic: true };
+
 export const date = (value: string) => new Date(value).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" });
 
 const entities: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };

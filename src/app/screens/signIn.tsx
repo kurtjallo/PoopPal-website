@@ -140,13 +140,14 @@ export function SignInSheet({ title, account, google, inviteCode, onClose }: {
 	}
 
 	const { lastLogin } = account;
+	const hasAccount = title === "Sign in" || lastLogin === "email";
 	const logCount = store.entries.length;
 	return (
 		<Sheet {...common} title={title} bottom={<>
 			<p class="supporting center">If you continue, you agree that we store this data for you.{lastLogin && <strong class="line">You used {kindNames[lastLogin]} last time.</strong>}</p>
 			{config.googleClientID && <button type="button" class="login google" onClick={continueWithGoogle}><img src="/pictures/google.webp" alt="" width="20" height="20" />Continue with Google</button>}
-			{config.hasEmail && <button type="button" class="login email" onClick={() => setEmailStep({ kind: lastLogin === "email" ? "signIn" : "signUp" })}><Icon name="envelope" size={20} />Continue with email</button>}
-			{config.hasEmail && lastLogin !== "email" && <button type="button" class="btn quiet action" onClick={() => setEmailStep({ kind: "signIn" })}>I already have an account</button>}
+			{config.hasEmail && <button type="button" class="login email" onClick={() => setEmailStep({ kind: hasAccount ? "signIn" : "signUp" })}><Icon name="envelope" size={20} />Continue with email</button>}
+			{config.hasEmail && !hasAccount && <button type="button" class="btn quiet action" onClick={() => setEmailStep({ kind: "signIn" })}>I already have an account</button>}
 		</>}>
 			<Mascot mood="privacy" />
 			<h3 class="heading">Nothing is sent until you continue.</h3>
@@ -186,7 +187,8 @@ function ReplaceLog({ account, onReplace, onKeep }: {
 			{lastLogin && <CardGroup title="Is it your log?"><TextRow>The last sign-in in this browser used {kindNames[lastLogin]}. If that was you, tap Not now, and sign in the same way again.</TextRow></CardGroup>}
 			<CardGroup note="Tap Not now to keep the log and stay signed out.">
 				{onKeep && <button type="button" class="row action" onClick={onKeep}>It is my log. Add it to my account</button>}
-				<ExportButton />
+				{/* Only if the log can be this person's. */}
+				{onKeep && <ExportButton />}
 				<button type="button" class="row danger" onClick={() => setConfirming(true)}>Delete the log in this browser and continue</button>
 			</CardGroup>
 			{isConfirming && (

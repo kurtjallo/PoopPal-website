@@ -17,7 +17,7 @@ test("the code of an invite is in only one address, and the app forgets where it
 	expect(addresses.filter((address) => address.includes(code))).toEqual([`${site}/i/#${code}`]);
 	expect(await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, location.href]))).not.toContain(code);
 	await reload(page);
-	await expect(heading(page, "Did you poop today?")).toBeVisible();
+	await expect(heading(page, "Sign up to start")).toBeVisible();
 	await page.goto("about:blank");
 	await page.goto(`${site}/app/#/invite/${code}`);
 	await expect(heading(page, "Share with a friend?")).toBeVisible();

@@ -63,7 +63,10 @@ const rules = {
 	APPLE_TEAM_ID: teamProblem,
 	LEGAL_NAME: textProblem(200, 2),
 	CONTACT_EMAIL: emailProblem,
+	CONTACT_LINK: (value: string) => /^https:\/\/github\.com\/[\w-]+\/[\w.-]+\/issues$/.test(value)
+		? undefined : "must look like https://github.com/<owner>/<repository>/issues",
 	POSTAL_ADDRESS: textProblem(300, 10),
+	HOST: (value: string) => ["Cloudflare", "Vercel"].includes(value) ? undefined : "must be Cloudflare or Vercel",
 	EFFECTIVE_DATE: dateProblem,
 	LAST_UPDATED: updateDateProblem,
 	HOSTING_REGION: textProblem(100, 2),
@@ -82,7 +85,9 @@ const rules = {
 
 export type Name = keyof typeof rules;
 export type Settings = Record<Name, string>;
-const optional: string[] = ["APPLE_TEAM_ID", "APP_STORE_LINK", "GOOGLE_WEB_CLIENT_ID", "TURNSTILE_SITE_KEY"];
+/** These can stay empty if CONTACT_LINK says where people can reach us. */
+const contacts: string[] = ["CONTACT_EMAIL", "POSTAL_ADDRESS"];
+const optional: string[] = ["APPLE_TEAM_ID", "APP_STORE_LINK", "CONTACT_LINK", "HOST", "GOOGLE_WEB_CLIENT_ID", "TURNSTILE_SITE_KEY"];
 const placeholder = /\[\[|\{\{|\b(todo|tbd|fixme|placeholder|lorem|xxx+)\b|^<[^<>]*>$/i;
 
 /** Returns the values, and a message for each problem. */
@@ -100,7 +105,7 @@ export function parseSettings(text: string): { values: Settings; problems: strin
 	for (const [name, check] of Object.entries(rules) as [Name, (value: string) => string | undefined][]) {
 		const value = values[name] ??= "";
 		if (!value) {
-			if (!optional.includes(name)) problems.push(`${name} is missing`);
+			if (!optional.includes(name) && !(contacts.includes(name) && values.CONTACT_LINK)) problems.push(`${name} is missing`);
 			continue;
 		}
 		// Hidden characters can reverse or hide text on the page.

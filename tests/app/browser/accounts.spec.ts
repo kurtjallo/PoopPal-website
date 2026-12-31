@@ -1,11 +1,11 @@
 // Accounts and backup, against a complete Supabase. See stack.sh.
 import type { Page } from "@playwright/test";
-import { button, expect, heading, kept, logPoop, openTab, tap, top } from "./app.ts";
+import { button, expect, heading, isErased, kept, logBeforeSignUp, logPoop, openTab, reload, signUpPage, tap, top } from "./app.ts";
 import { Person, backedUp, fakeGoogle, openSignIn, saveName, signIn, signUp, sql, stack, tapOnPurpose, test } from "./people.ts";
 
 test("sign up with an email and a code, and get the log back in a second browser", async ({ device }) => {
 	const [alex, page] = [new Person("Alex"), await device()];
-	await logPoop(page, { shape: "Cracked log", size: "Large", color: "Green" });
+	await logBeforeSignUp(page, { shape: 3, size: "large", color: "green" });
 	await openSignIn(page);
 	await expect(top(page).getByText("The log in this browser will be added to your account.")).toBeVisible();
 	await tap(page, "Not now");
@@ -24,18 +24,19 @@ test("sign up with an email and a code, and get the log back in a second browser
 	await tap(second, /^Liquid\./);
 	await tap(second, "Small");
 	await tap(second, "Brown");
+	await top(second).getByRole("switch", { name: /^On my period/ }).click();
 	await tap(second, "Done");
 	await backedUp(second);
-	await page.reload();
+	await reload(page);
 	await openTab(page, "Home");
-	await expect(button(page, /Liquid, small, brown/)).toBeVisible();
+	await expect(button(page, /Liquid, small, brown.*On my period/s)).toBeVisible();
 	await openTab(page, "Tracker");
 	await button(page, /^Delete the log from/).click();
 	await tapOnPurpose(page, "Delete");
 	await expect(button(page, /Liquid/)).toBeHidden();
 	await backedUp(page);
 	expect([await alex.count("entries"), await alex.count("deleted_entries")]).toEqual([0, 1]);
-	await second.reload();
+	await reload(second);
 	await openTab(second, "Home");
 	await expect(heading(second, "Did you poop today?")).toBeVisible();
 });
@@ -43,7 +44,7 @@ test("sign up with an email and a code, and get the log back in a second browser
 test("Google signs in with one page, and leaves no token behind", async ({ device, site }) => {
 	const [alex, page] = [new Person("Zoë"), await device()];
 	const pages = await fakeGoogle(page, alex);
-	await logPoop(page);
+	await logBeforeSignUp(page);
 	await openSignIn(page);
 	await tap(page, "Continue with Google");
 	await expect(heading(page, "Your name")).toBeVisible();
@@ -84,6 +85,7 @@ test("saying no on Google's page, or a stolen answer, signs nobody in", async ({
 	await page.waitForURL(`${site}/app/`);
 	await expect(heading(page, "Nothing is sent until you continue.")).toBeVisible();
 	await expect(button(page, "Continue with Google")).toBeEnabled();
+	await expect(heading(page, "Sign up")).toBeVisible();
 	await page.goto("about:blank");
 	await page.goto(`${site}/app/#state=${"0".repeat(64)}&id_token=e30.e30.e30`);
 	await expect(heading(page, "That did not work")).toBeVisible();
@@ -94,7 +96,7 @@ test("saying no on Google's page, or a stolen answer, signs nobody in", async ({
 
 test("nothing is saved on the server before the last step, and stopping leaves nobody signed in", async ({ device }) => {
 	const [alex, page] = [new Person("Alex"), await device()];
-	await logPoop(page);
+	await logBeforeSignUp(page);
 	await openSignIn(page);
 	await tap(page, "Continue with email");
 	await top(page).getByLabel("Email").fill(alex.email);
@@ -112,7 +114,7 @@ test("nothing is saved on the server before the last step, and stopping leaves n
 	await expect(heading(page, "Your name")).toBeVisible();
 	expect(await alex.count("entries")).toBe(0);
 	await tap(page, "Not now");
-	await expect(button(page, /^Back up your log/)).toBeVisible();
+	await expect(signUpPage(page)).toBeVisible();
 	expect(await kept(page.context())).not.toContain("access_token");
 
 	// The account exists now, so the same email and password ask only for the name.
@@ -206,7 +208,7 @@ test("a log of more than one page comes back complete", async ({ device }) => {
 			select gen_random_uuid(), u.id, 'poop', now() - n * interval '1 hour', (now() - n * interval '1 hour')::date, 4, 'medium', 'brown'
 			from auth.users u, generate_series(${batch * 200 + 1}, ${batch * 200 + 200}) n where u.email = '${alex.email}'`);
 	}
-	await page.reload();
+	await reload(page);
 	await expect.poll(() => page.evaluate(() => new Promise((done) => {
 		const open = indexedDB.open("pooppal");
 		open.onsuccess = () => {
@@ -219,7 +221,7 @@ test("a log of more than one page comes back complete", async ({ device }) => {
 
 test("signing out keeps or deletes the log, and nobody else can take it", async ({ device }) => {
 	const [alex, bo, page] = [new Person("Alex"), new Person("Bo"), await device()];
-	await logPoop(page);
+	await logBeforeSignUp(page);
 	await signUp(page, alex);
 	const signOut = async (choice: string) => {
 		await top(page).getByRole("link", { name: /Backed up/ }).click();
@@ -227,10 +229,11 @@ test("signing out keeps or deletes the log, and nobody else can take it", async 
 		await tap(page, choice);
 	};
 	await signOut("Sign out and keep the log here");
-	await expect(button(page, /^Sign in again/)).toBeVisible();
-	await openTab(page, "Home");
-	await expect(button(page, "Sign in again")).toBeVisible();
+	await expect(heading(page, "Welcome back!")).toBeVisible();
 	await expect(button(page, "Sign up")).toBeHidden();
+	// The next person at this computer cannot see or take the log.
+	await expect(button(page, "Export your log")).toBeHidden();
+	await expect(page.getByRole("navigation", { name: "Tabs" })).toBeHidden();
 
 	// Bo uses the same browser.
 	await openSignIn(page);
@@ -243,9 +246,10 @@ test("signing out keeps or deletes the log, and nobody else can take it", async 
 	await top(page).getByLabel("Code").fill(await bo.code());
 	await tap(page, "Confirm the code");
 	await expect(heading(page, "Not your log")).toBeVisible();
+	await expect(button(page, "Export your log")).toHaveCount(0);
 	await tap(page, "Not now");
-	await openTab(page, "Home");
-	await expect(heading(page, "1 time today!")).toBeVisible();
+	await expect(heading(page, "Welcome back!")).toBeVisible();
+	expect(await kept(page.context())).toContain("occurred_at");
 
 	await signIn(page, bo);
 	await expect(heading(page, "Not your log")).toBeVisible();
@@ -257,8 +261,7 @@ test("signing out keeps or deletes the log, and nobody else can take it", async 
 	await logPoop(page);
 	await backedUp(page);
 	await signOut("Sign out and delete the log here");
-	await openTab(page, "Home");
-	await expect(heading(page, "Did you poop today?")).toBeVisible();
+	await isErased(page);
 	expect(await bo.count("entries")).toBe(1);
 	expect(await kept(page.context())).not.toMatch(/occurred_at|access_token/);
 });
@@ -273,7 +276,7 @@ async function signOutAndDelete(page: Page, person: Person): Promise<void> {
 
 test("on bad Wi-Fi, a tab that closes right after the sign-out leaves no login and no log, and other tabs know", async ({ device, site }) => {
 	const [alex, page] = [new Person("Alex"), await device()];
-	await logPoop(page);
+	await logBeforeSignUp(page);
 	await signUp(page, alex);
 	const other = await page.context().newPage();
 	await other.goto(`${site}/app/`);
@@ -282,17 +285,15 @@ test("on bad Wi-Fi, a tab that closes right after the sign-out leaves no login a
 	await page.context().route(`${stack!.url}/**`, () => {});
 	await logPoop(page);
 	await signOutAndDelete(page, alex);
-	await expect(button(page, /^Back up your log/)).toBeVisible({ timeout: 3000 });
+	await isErased(page);
 	await page.close();
 	expect(await kept(other.context())).not.toMatch(/occurred_at|access_token/);
-	await expect(heading(other, "Did you poop today?")).toBeVisible();
-	await openTab(other, "Settings");
-	await expect(button(other, /^Back up your log/)).toBeVisible();
+	await expect(signUpPage(other)).toBeVisible();
 });
 
 test("an expired login goes away at once too, with no connection", async ({ device }) => {
 	const [alex, page] = [new Person("Alex"), await device()];
-	await logPoop(page);
+	await logBeforeSignUp(page);
 	await signUp(page, alex);
 	await page.evaluate(() => {
 		const login = JSON.parse(localStorage.getItem("pooppal.login")!);
@@ -300,7 +301,7 @@ test("an expired login goes away at once too, with no connection", async ({ devi
 	});
 	await page.context().setOffline(true);
 	await signOutAndDelete(page, alex);
-	await expect(button(page, /^Back up your log/)).toBeVisible({ timeout: 3000 });
+	await isErased(page);
 	expect(await kept(page.context())).not.toMatch(/occurred_at|access_token/);
 });
 
@@ -316,14 +317,13 @@ test("Home says whose account gets the log, also to the next person at this comp
 	await top(next).getByRole("link", { name: new RegExp(eve.name) }).click();
 	await tap(next, "Sign out");
 	await tapOnPurpose(next, "Sign out and delete the log here");
-	await openTab(next, "Home");
-	await expect(button(next, "Sign up")).toBeVisible();
+	await expect(signUpPage(next)).toBeVisible();
 	await expect(top(next).getByText(/^Your log goes to/)).toBeHidden();
 });
 
 test("a tab that closes while the account is being deleted leaves nobody signed in", async ({ device, site }) => {
 	const [alex, page] = [new Person("Alex"), await device()];
-	await logPoop(page);
+	await logBeforeSignUp(page);
 	await signUp(page, alex);
 	await tap(page, "Delete account");
 	await expect(button(page, "Export your log")).toBeEnabled();
@@ -334,13 +334,12 @@ test("a tab that closes while the account is being deleted leaves nobody signed 
 	const next = await page.context().newPage();
 	await page.close();
 	await next.goto(`${site}/app/`);
-	await openTab(next, "Settings");
-	await expect(button(next, /^Sign in again/)).toBeVisible();
+	await expect(button(next, "Sign in again")).toBeVisible();
 });
 
 test("deleting the account removes it from the server, and the log here stays or goes", async ({ device }) => {
 	const [alex, page, other] = [new Person("Alex"), await device(), await device()];
-	await logPoop(page);
+	await logBeforeSignUp(page);
 	await signUp(page, alex);
 	await signIn(other, alex);
 	await backedUp(other);
@@ -351,12 +350,12 @@ test("deleting the account removes it from the server, and the log here stays or
 	await expect(heading(page, "Deleted")).toBeVisible();
 	expect(await sql(`select count(*) from auth.users where email = '${alex.email}'`)).toBe("0");
 	await tap(page, "Keep the log in this browser");
-	await expect(button(page, /^Back up your log/)).toBeVisible();
-	await openTab(page, "Home");
-	await expect(heading(page, "1 time today!")).toBeVisible();
+	await expect(heading(page, "Sign up to start")).toBeVisible();
+	await expect(button(page, "Export your log")).toBeEnabled();
 
-	await other.reload();
-	await expect(button(other, /^Back up your log.*Your account was deleted\./)).toBeVisible();
+	await reload(other);
+	await expect(signUpPage(other)).toBeVisible();
+	await expect(top(other).getByText("Your account was deleted.")).toBeVisible();
 
 	// The log can join a new account.
 	const bo = new Person("Bo");
@@ -367,8 +366,8 @@ test("deleting the account removes it from the server, and the log here stays or
 	await button(page, "Delete account").click();
 	await tap(page, "Delete account");
 	await tap(page, "Delete the log in this browser");
-	await openTab(page, "Home");
-	await expect(heading(page, "Did you poop today?")).toBeVisible();
+	await expect(signUpPage(page)).toBeVisible();
+	await expect(button(page, "Export your log")).toBeHidden();
 	expect(await kept(page.context())).not.toMatch(/occurred_at|access_token/);
 });
 
@@ -396,16 +395,20 @@ test("a name can change, hostile names are only text, and offensive ones are ref
 	expect(await sql(`select display_name from profiles where id in (select id from auth.users where email = '${alex.email}')`)).toBe(hostile);
 });
 
-test("a teen has no account, and a login from before is dropped", async ({ device }) => {
+test("someone under 18 cannot use the app, also with an answer or a login from before", async ({ device }) => {
 	const [alex, page] = [new Person("Alex"), await device()];
 	await signUp(page, alex);
 	const calls: string[] = [];
 	await page.evaluate(() => localStorage.setItem("pooppal.ageGroup", "teen"));
 	page.on("request", (request) => { if (request.url().startsWith(stack!.url)) calls.push(new URL(request.url()).pathname); });
-	await page.reload();
+	await reload(page);
+	await expect(heading(page, "How old are you?")).toBeVisible();
+	await expect(button(page, "13 to 17")).toHaveCount(0);
+	await tap(page, "Under 18");
+	await expect(heading(page, "PoopPal is for people who are 18 or over")).toBeVisible();
 	await expect.poll(() => kept(page.context())).not.toContain("access_token");
-	await openTab(page, "Settings");
-	await expect(top(page).getByText("Your log", { exact: true })).toBeVisible();
-	await expect(button(page, "Delete account")).toBeHidden();
+	await reload(page);
+	await expect(heading(page, "How old are you?")).toBeVisible();
+	await expect(page.getByRole("navigation", { name: "Tabs" })).toHaveCount(0);
 	expect(calls.filter((path) => path !== "/auth/v1/logout")).toEqual([]);
 });

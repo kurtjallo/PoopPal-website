@@ -9,6 +9,7 @@ import type { OpenedInvite } from "./friends/invite.ts";
 import { currentLocale } from "./locale.ts";
 import { parseID } from "./model/logEntry.ts";
 import { AgeQuestion } from "./screens/age.tsx";
+import { DeleteAccountSheet } from "./screens/deleteAccount.tsx";
 import { FriendPage, FriendsTab } from "./screens/friends.tsx";
 import { Home } from "./screens/home.tsx";
 import { AcceptInviteSheet } from "./screens/invite.tsx";
@@ -17,6 +18,7 @@ import { Patterns } from "./screens/patterns.tsx";
 import { Privacy } from "./screens/privacy.tsx";
 import { AccountPage, BlockedPeople, LogNotErased, SettingsTab } from "./screens/settings.tsx";
 import { SignInSheet } from "./screens/signIn.tsx";
+import { SignUpPage } from "./screens/signUp.tsx";
 import { Tracker, type TrackerPlace } from "./screens/tracker.tsx";
 import type { EntryStore } from "./storage/entryStore.ts";
 import type { AgeGroup, Settings } from "./storage/settings.ts";
@@ -41,10 +43,12 @@ export interface Parts {
 
 const tabNames: Record<Tab, string> = { home: "Home", tracker: "Tracker", friends: "Friends", settings: "Settings" };
 
-/** Shows the app only to someone who is 13 or over. */
+/** Shows the app only to someone who is 13 or over, and only to adults if it needs an account. */
 export function Root(parts: Parts) {
 	const { settings, account, announce } = parts;
-	const [ageGroup, setAgeGroup] = useState(settings.ageGroup);
+	const needsAccount = account !== null;
+	// An older version let someone from 13 to 17 in without an account.
+	const [ageGroup, setAgeGroup] = useState(needsAccount && settings.ageGroup === "teen" ? null : settings.ageGroup);
 	// It counts for one sign-in. If it stayed, "Sign in again" after a sign-out would sign the last person in without asking.
 	const [google, setGoogle] = useState(parts.google);
 	const change = (group: AgeGroup | null) => {
@@ -54,21 +58,18 @@ export function Root(parts: Parts) {
 			announce();
 		} catch { /* The browser saves nothing. The answer then counts until this page closes. */ }
 	};
-	useEffect(() => { if (ageGroup === "teen") void account?.signOut(false); }, [ageGroup]);
-	if (!ageGroup) return <AgeQuestion onAnswer={change} />;
+	if (!ageGroup) return <AgeQuestion needsAccount={needsAccount} onAnswer={change} onTooYoung={() => void account?.signOut(false)} />;
 	return <Tabs key={ageGroup} {...parts} google={google} forgetGoogle={() => setGoogle(null)} ageGroup={ageGroup} askAgeAgain={() => change(null)} />;
 }
 
-function Tabs({ config, store, settings, invite: openedInvite, google, forgetGoogle, ageGroup, askAgeAgain, ...server }: Parts & {
+function Tabs({ config, store, settings, invite: openedInvite, google, forgetGoogle, ageGroup, askAgeAgain, account, friends }: Parts & {
 	ageGroup: AgeGroup; forgetGoogle: () => void; askAgeAgain: () => void;
 }) {
-	// Friends, accounts, and backup are for adults.
-	const [account, friends] = ageGroup === "adult" ? [server.account, server.friends] : [null, null];
 	const [logRequest, setLogRequest] = useState<LogRequest | null>(null);
 	const [invite, setInvite] = useState(openedInvite);
-	const [signInTitle, setSignInTitle] = useState<SignInTitle | null>(account && google ? "Backup" : null);
+	const [signInTitle, setSignInTitle] = useState<SignInTitle | null>(account && google ? "Sign up" : null);
+	const [isDeletingAccount, setDeletingAccount] = useState(false);
 	const [trackerPlace, setTrackerPlace] = useState<TrackerPlace>({ day: null, month: null });
-	const [loggedEveryPoop, setLoggedEveryPoop] = useState<App["loggedEveryPoop"]>(null);
 	const locale = useMemo(() => currentLocale(), []);
 	useChanges(store);
 	useChanges(account);
@@ -77,25 +78,31 @@ function Tabs({ config, store, settings, invite: openedInvite, google, forgetGoo
 	const timeZone = useTimeZone();
 
 	const app: App = {
-		config, store, settings, account, friends, ageGroup, locale, timeZone, loggedEveryPoop, logRequest, askAgeAgain,
-		answerLoggedEveryPoop: (day, value) => setLoggedEveryPoop({ day, value }),
+		config, store, settings, account, friends, ageGroup, locale, timeZone, logRequest, askAgeAgain,
 		// A page can still show old values, so the log opens with the saved ones.
 		openLog: (request) => {
 			const entry = request.kind === "edit" ? store.entries.find(({ id }) => id === request.entry.id) : null;
 			setLogRequest(entry ? { kind: "edit", entry } : request.kind === "edit" ? null : request);
 		},
-		openSignIn: (title = "Backup") => setSignInTitle(title),
+		openSignIn: (title = "Sign in") => setSignInTitle(title),
+		openDeleteAccount: () => setDeletingAccount(true),
 	};
 	const tabs = (Object.keys(tabNames) as Tab[]).filter((tab) => tab !== "friends" || ageGroup === "adult");
-	const { tab, page } = usePage(tabs, app, <Tracker key="" place={trackerPlace} setPlace={setTrackerPlace} />);
+	// A login can end while a log is open. That log is finished and saved first.
+	const isLocked = account !== null && !account.owner && !logRequest;
+	const { tab, page } = usePage(tabs, app, isLocked, <Tracker key="" place={trackerPlace} setPlace={setTrackerPlace} />);
 
 	return (
 		<AppContext.Provider value={app}>
-			<main key={tab + page.key}>{page}</main>
-			<nav class="tab-bar" aria-label="Tabs">
-				{tabs.map((name) => <a key={name} href={`#/${name === "home" ? "" : name}`} aria-current={name === tab ? "page" : undefined}><TabIcon tab={name} />{tabNames[name]}</a>)}
-			</nav>
+			{isLocked ? <SignUpPage /> : <>
+				<main key={tab + page.key}>{page}</main>
+				<nav class="tab-bar" aria-label="Tabs">
+					{tabs.map((name) => <a key={name} href={`#/${name === "home" ? "" : name}`} aria-current={name === tab ? "page" : undefined}><TabIcon tab={name} />{tabNames[name]}</a>)}
+				</nav>
+			</>}
 			{account?.logWasNotErased && <LogNotErased account={account} />}
+			{/* It stays open after the account is gone, because it asks about the log in this browser. */}
+			{isDeletingAccount && account && <DeleteAccountSheet account={account} onClose={() => setDeletingAccount(false)} />}
 			{logRequest && <LogCover request={logRequest} onClose={() => setLogRequest(null)} />}
 			{/* An open log comes first, so the invite waits. */}
 			{invite && !logRequest && <AcceptInviteSheet invite={invite} onClose={() => setInvite(null)} />}
@@ -104,7 +111,7 @@ function Tabs({ config, store, settings, invite: openedInvite, google, forgetGoo
 	);
 }
 
-/** Keeps the backup and the friends up to date. It does nothing at all for someone from 13 to 17. */
+/** Keeps the backup and the friends up to date. */
 function useServerWork(store: EntryStore, account: Account | null, friends: Friends | null): void {
 	useEffect(() => {
 		if (!account || !friends) return;
@@ -128,7 +135,7 @@ function useServerWork(store: EntryStore, account: Account | null, friends: Frie
 }
 
 /** The screen for the address. An unknown address goes to the nearest screen that exists. */
-function usePage(tabs: readonly Tab[], { friends, account, config }: App, tracker: preact.JSX.Element) {
+function usePage(tabs: readonly Tab[], { friends, account, config }: App, isLocked: boolean, tracker: preact.JSX.Element) {
 	const route = useRoute();
 	const [, first = "", second = ""] = route.split("/");
 	const tab = tabs.find((tab) => tab === first) ?? "home";
@@ -149,8 +156,8 @@ function usePage(tabs: readonly Tab[], { friends, account, config }: App, tracke
 	const expected = page ? route : tab === "home" ? "/" : `/${tab}`;
 	useEffect(() => {
 		if (route !== expected) replaceRoute(expected);
-		document.title = `${tabNames[tab]} – ${config.appName}`;
-	}, [route, expected]);
+		document.title = `${isLocked ? "Sign up" : tabNames[tab]} – ${config.appName}`;
+	}, [route, expected, isLocked]);
 	useEffect(() => scrollTo(0, 0), [expected]);
 	return { tab, page: page ?? screens[tab]() };
 }

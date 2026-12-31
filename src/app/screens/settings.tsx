@@ -13,20 +13,17 @@ import { useTask } from "../ui/hooks.ts";
 import { IconTile } from "../ui/icons.tsx";
 import { Page } from "../ui/page.tsx";
 import { doctorReminder, nameNotAllowed, onlyInThisBrowser } from "../words.ts";
-import { DeleteAccountSheet } from "./deleteAccount.tsx";
 import { ExportButton } from "./export.tsx";
 import { PrivacyPolicyLink } from "./privacy.tsx";
 
 export function SettingsTab() {
-	const { store, account, ageGroup, askAgeAgain } = useApp();
-	const [isDeleting, setDeleting] = useState(false);
-	const isSignedIn = account?.phase === "signedIn";
+	const { store, account, ageGroup, askAgeAgain, openDeleteAccount } = useApp();
 	return (
 		<div class="page blue">
 			<header class="plain-header"><h1 class="large-title tab-title">Settings</h1></header>
 			<div class="column cards">
 				<AccountCard />
-				{isSignedIn && <SharingSection account={account} />}
+				{account && <SharingSection account={account} />}
 				<CardGroup note={store.entries.length === 0 ? "There is nothing to export yet." : null}><ExportButton /></CardGroup>
 				<CardGroup note={doctorReminder}>
 					<TileLink title="Privacy" icon="lock" color="purple" href="#/settings/privacy" />
@@ -34,9 +31,7 @@ export function SettingsTab() {
 					<TileLink title="Support" icon="question" color="tile-pink" href="/support/" isOutside />
 				</CardGroup>
 				{ageGroup === "teen" && <button type="button" class="btn quiet action" onClick={askAgeAgain}>I am 18 or over now</button>}
-				{isSignedIn && <button type="button" class="btn quiet danger" onClick={() => setDeleting(true)}>Delete account</button>}
-				{/* It stays open after the account is gone, because it asks about the log in this browser. */}
-				{isDeleting && <DeleteAccountSheet account={account!} onClose={() => setDeleting(false)} />}
+				{account && <button type="button" class="btn quiet danger" onClick={openDeleteAccount}>Delete account</button>}
 			</div>
 		</div>
 	);
@@ -46,16 +41,10 @@ const Face = () => <span class="face mascot-face" aria-hidden="true"><img src="/
 
 /** The card at the top of Settings. */
 function AccountCard() {
-	const { account, ageGroup, openSignIn } = useApp();
+	const { account, ageGroup } = useApp();
 	const words = (title: string, detail: string) => <><Face /><span class="grow"><span class="line">{title}</span><span class="line supporting">{detail}</span></span></>;
 	if (!account) return <div class="card account-card">{words(ageGroup === "teen" ? "Your log" : "Accounts are not available yet", onlyInThisBrowser)}</div>;
-	if (account.phase === "signedIn") {
-		return <a class="card button account-card" href="#/settings/account">{words(account.profile?.name ?? "Your account", backupTitle(account))}<Chevron /></a>;
-	}
-	const note = account.accountDisappeared ? `Your account was deleted. ${onlyInThisBrowser}`
-		: account.isBackupPaused ? "You are signed out. New logs stay in this browser until you sign in again."
-		: onlyInThisBrowser;
-	return <button type="button" class="card button account-card" onClick={() => openSignIn()}>{words(account.isBackupPaused ? "Sign in again" : "Back up your log", note)}<Chevron /></button>;
+	return <a class="card button account-card" href="#/settings/account">{words(account.profile?.name ?? "Your account", backupTitle(account))}<Chevron /></a>;
 }
 
 function backupTitle({ backup }: Account): string {
@@ -134,7 +123,7 @@ function ChangeNameSheet({ account, name, onClose }: { account: Account; name: s
 		switch (problemOf(error)) {
 			case "nameNotAllowed": return nameNotAllowed;
 			case "noConnection": return "There is no connection. Try again later.";
-			case "signedOut": return "You are signed out. Sign in again in Settings, and then change your name.";
+			case "signedOut": return "You are signed out. Sign in again, and then change your name.";
 			default: return "Something went wrong. Try again later.";
 		}
 	});

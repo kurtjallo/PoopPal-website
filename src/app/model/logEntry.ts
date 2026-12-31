@@ -39,15 +39,17 @@ export interface LogEntry {
 	readonly localDay: LocalDay;
 	/** Each one once, in the order of `symptoms`. */
 	readonly symptoms: readonly Symptom[];
+	/** You turned on "On my period". Friends never see it. */
+	readonly isOnPeriod: boolean;
 }
 
-export const inOrder = (chosen: Iterable<Symptom>): Symptom[] => {
+const inOrder = (chosen: Iterable<Symptom>): Symptom[] => {
 	const set = new Set(chosen);
 	return symptoms.filter((symptom) => set.has(symptom));
 };
 
-export const newEntry = (poop: Poop | null, occurredAt: number, timeZone: string, chosen: Iterable<Symptom> = []): LogEntry =>
-	({ id: crypto.randomUUID(), poop, occurredAt, localDay: dayOf(occurredAt, timeZone), symptoms: inOrder(chosen) });
+export const newEntry = (poop: Poop | null, occurredAt: number, timeZone: string): LogEntry =>
+	({ id: crypto.randomUUID(), poop, occurredAt, localDay: dayOf(occurredAt, timeZone), symptoms: [], isOnPeriod: false });
 
 /** The ID breaks ties, so entries with the same time keep their order. */
 export const newestFirst = (a: LogEntry, b: LogEntry): number =>
@@ -66,10 +68,11 @@ export interface EntryRow {
 	color: string | null;
 	color_cause: string | null;
 	symptoms: string[];
+	on_period: boolean;
 }
 
 /** Empty fields are null. If they were left out, an edit could not clear an old value on the server. */
-export const toRow = ({ id, poop, occurredAt, localDay, symptoms }: LogEntry): EntryRow => ({
+export const toRow = ({ id, poop, occurredAt, localDay, symptoms, isOnPeriod }: LogEntry): EntryRow => ({
 	id,
 	kind: poop ? "poop" : "check_in",
 	occurred_at: new Date(occurredAt).toISOString(),
@@ -79,6 +82,7 @@ export const toRow = ({ id, poop, occurredAt, localDay, symptoms }: LogEntry): E
 	color: poop?.color ?? null,
 	color_cause: poop?.colorCause ?? null,
 	symptoms: [...symptoms].sort(),
+	on_period: isOnPeriod,
 });
 
 const known = <Value>(values: readonly Value[], value: unknown): Value | null => values.includes(value as Value) ? value as Value : null;
@@ -89,13 +93,14 @@ export const parseID = (value: unknown): string | null =>
 /** Null if a newer version saved something that this version does not know. */
 export function parseEntry(row: unknown): LogEntry | null {
 	if (typeof row !== "object" || row === null) return null;
-	const { id, kind, occurred_at, local_day, shape, size, color, color_cause, symptoms: chosen } = row as Record<string, unknown>;
+	const { id, kind, occurred_at, local_day, shape, size, color, color_cause, symptoms: chosen, on_period } = row as Record<string, unknown>;
 	const entryID = parseID(id);
 	const occurredAt = typeof occurred_at === "string" ? Date.parse(occurred_at) : NaN;
 	const localDay = parseDay(local_day);
 	if (!entryID || Number.isNaN(occurredAt) || !localDay || !Array.isArray(chosen)) return null;
 	if (!chosen.every((symptom) => known(symptoms, symptom))) return null;
-	const entry = { id: entryID, occurredAt, localDay, symptoms: inOrder(chosen) };
+	// This browser can hold logs from a version that did not know the period.
+	const entry = { id: entryID, occurredAt, localDay, symptoms: inOrder(chosen), isOnPeriod: on_period === true };
 	if (kind === "check_in") return { ...entry, poop: null };
 	const poop = kind === "poop" ? parsePoop(shape, size, color) : null;
 	const colorCause = known(colorCauses, color_cause);

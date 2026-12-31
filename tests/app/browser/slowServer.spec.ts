@@ -2,7 +2,7 @@
 import type { Page } from "@playwright/test";
 import { serveSite } from "../site.mjs";
 import { gate, startSmallServer } from "../smallServer.mjs";
-import { button, expect, heading, kept, logPoop, openApp, openTab, reload, tap, test as base, top } from "./app.ts";
+import { button, expect, heading, isErased, kept, logBeforeSignUp, logPoop, openApp, openTab, reload, tap, test as base, top } from "./app.ts";
 import { folderOf } from "./build.ts";
 
 type Server = Awaited<ReturnType<typeof startSmallServer>>;
@@ -29,13 +29,13 @@ const shapesOf = (person: ReturnType<Server["addPerson"]>) => [...person.entries
 const backedUp = (page: Page) => expect(top(page).getByText("Backed up", { exact: true })).toBeVisible();
 
 async function signIn(page: Page): Promise<void> {
-	await openTab(page, "Settings");
-	await tap(page, /^Back up your log/);
+	await tap(page, "Sign up");
 	await tap(page, "Continue with email");
 	await tap(page, "I already have an account");
 	await top(page).getByLabel("Email").fill(email);
 	await top(page).getByLabel("Password", { exact: true }).fill("correct horse");
 	await tap(page, "Sign in");
+	await openTab(page, "Settings");
 	await backedUp(page);
 }
 
@@ -74,7 +74,7 @@ test("a slow upload of one tab does not undo a newer edit of another tab", async
 	late.open();
 	await backedUp(other);
 	await expect.poll(() => shapesOf(alex)).toEqual([7]);
-	await other.reload();
+	await reload(other);
 	await backedUp(other);
 	await openTab(other, "Home");
 	await expect(button(other, /Liquid, large, green/)).toBeVisible();
@@ -84,7 +84,7 @@ test("a slow upload of one tab does not undo a newer edit of another tab", async
 test("a slow download of one tab does not undo a newer edit of another tab", async ({ page, site, server }) => {
 	const alex = server.addPerson(email);
 	await openApp(page, site);
-	await logPoop(page);
+	await logBeforeSignUp(page);
 	await signIn(page);
 	const other = await twoTabs(page, site);
 	await expect.poll(() => server.calls.filter(isDownload).length).toBeGreaterThan(2);
@@ -104,7 +104,7 @@ test("a slow download of one tab does not undo a newer edit of another tab", asy
 test("a sign-out that cannot delete the log says so on every tab of the app, and nobody is signed in", async ({ page, site, server }) => {
 	server.addPerson(email);
 	await openApp(page, site);
-	await logPoop(page);
+	await logBeforeSignUp(page);
 	await signIn(page);
 	await page.evaluate(() => {
 		const { clear } = IDBObjectStore.prototype;
@@ -127,9 +127,7 @@ test("a sign-out that cannot delete the log says so on every tab of the app, and
 	await expect(heading(page, "Your log could not be deleted")).toBeVisible();
 	await page.evaluate(() => (window as unknown as { repair: () => void }).repair());
 	await deleteIt();
-	await expect(button(page, /^Back up your log/)).toBeVisible();
-	await openTab(page, "Home");
-	await expect(heading(page, "Did you poop today?")).toBeVisible();
+	await isErased(page);
 	expect(await kept(page.context())).not.toMatch(/occurred_at|access_token/);
 });
 
@@ -142,11 +140,11 @@ test("a login service that is too busy signs nobody out", async ({ page, site, s
 		localStorage.setItem("pooppal.login", JSON.stringify({ ...login, expires_at: 1 }));
 	});
 	server.fault = (call) => isRenewal(call) ? { status: 429, body: { code: 429, error_code: "over_request_rate_limit", msg: "Request rate limit reached" } } : undefined;
-	await page.reload();
+	await reload(page);
 	await expect.poll(() => server.calls.filter(isRenewal).length).toBeGreaterThan(0);
 	await page.waitForTimeout(500);
 	server.fault = () => undefined;
-	await page.reload();
+	await reload(page);
 	await openTab(page, "Settings");
 	await backedUp(page);
 });
@@ -157,7 +155,7 @@ test("the log opens while the code for the server is missing, and the backup wor
 	await signIn(page);
 	let isMissing = true;
 	await page.route(/\/_astro\/supabase/, (route) => isMissing ? route.abort() : route.continue());
-	await page.reload();
+	await reload(page);
 	await expect(heading(page, "Settings")).toBeVisible();
 	await logPoop(page);
 	await expect(heading(page, "1 time today!")).toBeVisible();
@@ -170,13 +168,14 @@ test("the log opens while the code for the server is missing, and the backup wor
 	expect(shapesOf(alex)).toEqual([4]);
 });
 
-test("the log opens while the code for the server is still on its way", async ({ page, site }) => {
+test("the log opens while the code for the server is still on its way", async ({ page, site, server }) => {
+	server.addPerson(email);
 	await openApp(page, site);
+	await signIn(page);
 	await logPoop(page);
 	await page.route(/\/_astro\/supabase/, () => {});
 	await reload(page, { waitUntil: "commit" });
 	await expect(heading(page, "1 time today!")).toBeVisible({ timeout: 5000 });
-	await expect(button(page, "Sign up")).toBeVisible();
 });
 
 test("a question about a friend with a long name fits on the screen", async ({ page, site, server }) => {
@@ -204,8 +203,10 @@ test("with a wrong clock the login is not renewed for each call, and the backup 
 		const context = await page.context().browser()!.newContext({ locale: "en-US" });
 		const device = await context.newPage();
 		await openApp(device, site);
-		for (let count = 0; count < 3; count++) await logPoop(device);
 		await signIn(device);
+		for (let count = 0; count < 3; count++) await logPoop(device);
+		await openTab(device, "Settings");
+		await backedUp(device);
 		expect(server.calls.filter(isRenewal).length, `${ahead} hours`).toBe(0);
 		// Later, the login ends on the server.
 		server.now = () => Date.now() - hours(ahead) + hours(1.5);
@@ -216,5 +217,37 @@ test("with a wrong clock the login is not renewed for each call, and the backup 
 		expect(server.calls.filter(isRenewal).length, `${ahead} hours`).toBe(1);
 		alex.entries.clear();
 		await context.close();
+	}
+});
+
+test("the page of a friend shows their day and each choice, and fits on every screen", async ({ page, site, server }) => {
+	const alex = server.addPerson(email);
+	const at = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+	const add = (friend: object) => {
+		const id = crypto.randomUUID();
+		alex.friends.set(id, { friend_id: id, display_name: "Amelia", my_level: "times", pooped_today: false, last_pooped_at: null, poops_today: [], ...friend });
+		return id;
+	};
+	const quiet = add({ display_name: "W".repeat(30), last_pooped_at: at(3 * 24 * 60) });
+	const busy = add({ pooped_today: true, last_pooped_at: at(0), poops_today: [{ at: at(0), shape: 4, size: "large", color: "brown" }] });
+	await openApp(page, site);
+	await signIn(page);
+	await page.goto(`${site}/app/#/friends/${busy}`);
+	await expect(top(page).getByText("1 time today", { exact: true })).toBeVisible();
+	await expect(top(page).getByText("Smooth snake, large, brown")).toBeVisible();
+	const choices = page.locator("main .level");
+	await expect(choices).toHaveCount(4);
+	await expect(choices.and(page.locator("[aria-pressed=true]"))).toHaveText(/^TimesSuch as 2 times/);
+	for (const id of [quiet, busy]) for (const [width, height, text] of [[320, 640, "100%"], [197, 380, "100%"], [1360, 780, "100%"], [390, 844, "200%"]] as const) {
+		await page.setViewportSize({ width, height });
+		await page.goto(`${site}/app/#/friends/${id}`);
+		await expect(button(page, "Block")).toBeVisible();
+		const found = await page.evaluate((text) => {
+			document.documentElement.style.fontSize = text;
+			const tooSmall = [...document.querySelectorAll<HTMLElement>("main button, main a")].filter((element) => element.getBoundingClientRect().height < 44).map(({ textContent }) => textContent);
+			return { overflow: document.documentElement.scrollWidth - innerWidth, tooSmall };
+		}, text);
+		expect(found.overflow, `${width}, text at ${text}`).toBeLessThanOrEqual(0);
+		expect(found.tooSmall, `${width}, text at ${text}`).toEqual([]);
 	}
 });

@@ -47,7 +47,7 @@ test("words that the site quotes are still in the app", { skip: !hasApp }, () =>
 		"History/TrackerView": ["Add a poop"],
 		"Friends/FriendsView": ["Invite a friend"],
 		"Friends/InviteView": ["Create a link", "Send the link"],
-		"Today/HomeView": ["Yes, log it!", "Log symptoms only", "Not yet", "No rush!"],
+		"Today/HomeView": ["Yes, log it!", "Not yet", "No rush!"],
 		"LogFlow/Questions": ["What did it look like?", "How big was it?", "What color was it?"],
 		"LogFlow/ResultPages": ["Logged!"],
 		"Patterns/PatternsText": ["You usually go", "about once a day"],

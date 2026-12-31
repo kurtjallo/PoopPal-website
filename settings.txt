@@ -9,36 +9,43 @@
 APP_NAME = PoopPal
 
 # The website's domain, without https://. The app needs the same value as INVITE_DOMAIN.
-DOMAIN =
+DOMAIN = pooppal-app.vercel.app
 
-# The Cloudflare Pages project, as in <project>.pages.dev
-PAGES_PROJECT =
+# The project on the host, as in <project>.pages.dev or <project>.vercel.app
+PAGES_PROJECT = pooppal-app
+
+# The company that hosts the website: Cloudflare (also if this is empty) or Vercel. The privacy policy names it.
+HOST = Vercel
 
 # 10 letters and digits, from "Membership details" in the Apple Developer account. It is not a key ID.
 # Leave it empty until you have a paid account. Invite links then open the website, and not the iPhone app.
 APPLE_TEAM_ID =
 
 # The person or company that runs the app
-LEGAL_NAME =
+LEGAL_NAME = kurtjallo
 
 # The address for support and privacy requests
 CONTACT_EMAIL =
+
+# A public page for questions, such as the issues of a GitHub repository. If it is there, CONTACT_EMAIL and
+# POSTAL_ADDRESS can stay empty.
+CONTACT_LINK = https://github.com/kurtjallo/PoopPal-website/issues
 
 # The postal address for the privacy policy, on one line
 POSTAL_ADDRESS =
 
 # The privacy policy dates, such as 2027-01-31
-EFFECTIVE_DATE =
-LAST_UPDATED =
+EFFECTIVE_DATE = 2026-12-26
+LAST_UPDATED = 2026-12-26
 
 # Where Supabase stores the data, such as: Frankfurt, Germany. See Project Settings > General.
 HOSTING_REGION = Virginia, United States
 
-# The longest time that Supabase or Cloudflare keeps technical logs, such as: 7 days
-LOG_RETENTION =
+# The longest time that Supabase or the host keeps technical logs, such as: 7 days
+LOG_RETENTION = 1 day
 
 # How long deleted data stays in Supabase backups, such as: 7 days. Write none if your plan has no backups.
-BACKUP_RETENTION =
+BACKUP_RETENTION = none
 
 # Leave this empty until people can download the app. Then use the https://apps.apple.com/... address.
 APP_STORE_LINK =
@@ -60,7 +67,7 @@ EMAIL_SIGN_IN = off
 # Shows "Continue with Google". Leave it empty to hide it. It is the ID of a Google client of the type
 # "Web application", and it is not a secret. In that client, add https://<domain>/app/ under "Authorized redirect URIs".
 # The server must know the ID too: in Supabase, add it to the client IDs of the Google provider.
-GOOGLE_WEB_CLIENT_ID =
+GOOGLE_WEB_CLIENT_ID = 401245123520-7ce2glt5e2jqgtbi0hqcot4og6s44aug.apps.googleusercontent.com
 
 # The site key of Cloudflare Turnstile, which checks that a person asks for an email and not a robot. It is not a secret.
 # EMAIL_SIGN_IN = on needs it. Without the check, a robot could use up the emails, or ask which addresses have an account.

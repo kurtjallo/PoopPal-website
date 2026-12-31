@@ -89,6 +89,8 @@ export class Account extends Observable {
 
 	/** Call this each time the app comes to the front. */
 	async appOpened(): Promise<void> {
+		// Another tab can have finished a sign-in while this page slept. With the old owner, this page would end that login.
+		await this.store.reload().catch(() => {});
 		// This comes first. A sign-in can start during a wait, and nothing may wait between the checks below and the sign-out.
 		const isSigningInElsewhere = await this.#lock.isHeld();
 		// A sign-in can stop halfway. Such a login has no consent, so it must not be used.

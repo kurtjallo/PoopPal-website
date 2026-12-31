@@ -6,6 +6,7 @@ import { type LogEntry, type StoolColor, type StoolShape, type StoolSize, colors
 export const poopsForRhythm = 10;
 const daysForRhythm = 4;
 const recentDays = 14;
+const daysForComparison = 3;
 
 export type Rhythm =
 	| { readonly kind: "needsMorePoops"; readonly count: number }
@@ -23,6 +24,13 @@ export interface Period {
 
 export interface Tally<Choice> { readonly choice: Choice; readonly poops: number }
 
+export interface DayGroup { readonly days: number; readonly poops: number; readonly commonShape: StoolShape }
+
+/** Days on your period next to your other days. Only days with a poop count, because an empty day can be a missing log. */
+export type PeriodComparison =
+	| { readonly kind: "needsMoreDays"; readonly onPeriod: number; readonly other: number }
+	| { readonly kind: "ready"; readonly onPeriod: DayGroup; readonly other: DayGroup };
+
 export interface PatternsSummary {
 	readonly rhythm: Rhythm;
 	/** 14 days, oldest first. */
@@ -35,6 +43,8 @@ export interface PatternsSummary {
 	readonly shapes: readonly Tally<StoolShape>[];
 	readonly sizes: readonly Tally<StoolSize>[];
 	readonly colors: readonly Tally<StoolColor>[];
+	/** Null if no log of the last 90 days has "On my period". */
+	readonly period: PeriodComparison | null;
 }
 
 const countBy = <Item, Key>(items: readonly Item[], key: (item: Item) => Key): Map<Key, number> => {
@@ -42,6 +52,27 @@ const countBy = <Item, Key>(items: readonly Item[], key: (item: Item) => Key): M
 	for (const item of items) counts.set(key(item), (counts.get(key(item)) ?? 0) + 1);
 	return counts;
 };
+
+/** Equal counts keep the order of the log questions. */
+function tally<Choice>(choices: readonly Choice[], logged: Choice[]): Tally<Choice>[] {
+	const counts = countBy(logged, (choice) => choice);
+	return choices.flatMap((choice) => counts.has(choice) ? [{ choice, poops: counts.get(choice)! }] : []).sort((a, b) => b.poops - a.poops);
+}
+
+/** One log with "On my period" is enough for its whole day. */
+function comparePeriod(entries: readonly LogEntry[]): PeriodComparison | null {
+	const periodDays = new Set(entries.filter((entry) => entry.isOnPeriod).map((entry) => entry.localDay));
+	if (periodDays.size === 0) return null;
+	const group = (isPeriod: boolean): DayGroup | null => {
+		const poops = entries.filter((entry) => entry.poop && periodDays.has(entry.localDay) === isPeriod);
+		if (poops.length === 0) return null;
+		return { days: new Set(poops.map((entry) => entry.localDay)).size, poops: poops.length, commonShape: tally(shapes, poops.map((entry) => entry.poop!.shape))[0].choice };
+	};
+	const [onPeriod, other] = [group(true), group(false)];
+	if (onPeriod && other && Math.min(onPeriod.days, other.days) >= daysForComparison) return { kind: "ready", onPeriod, other };
+	const missing = (group: DayGroup | null) => Math.max(0, daysForComparison - (group?.days ?? 0));
+	return { kind: "needsMoreDays", onPeriod: missing(onPeriod), other: missing(other) };
+}
 
 export function summarize(entries: readonly LogEntry[], now: number, timeZone: string): PatternsSummary {
 	const past = entries.filter((entry) => entry.occurredAt <= now);
@@ -66,11 +97,6 @@ export function summarize(entries: readonly LogEntry[], now: number, timeZone: s
 
 	const monthStart = addDays(lastDay, -29);
 	const month = poops.filter((entry) => entry.localDay >= monthStart).map((entry) => entry.poop!);
-	/** Equal counts keep the order of the log questions. */
-	const tally = <Choice>(choices: readonly Choice[], logged: Choice[]): Tally<Choice>[] => {
-		const counts = countBy(logged, (choice) => choice);
-		return choices.flatMap((choice) => counts.has(choice) ? [{ choice, poops: counts.get(choice)! }] : []).sort((a, b) => b.poops - a.poops);
-	};
 
 	return {
 		rhythm: rhythmOf(poops),
@@ -80,6 +106,7 @@ export function summarize(entries: readonly LogEntry[], now: number, timeZone: s
 		shapes: tally(shapes, month.map((poop) => poop.shape)),
 		sizes: tally(sizes, month.map((poop) => poop.size)),
 		colors: tally(colors, month.map((poop) => poop.color)),
+		period: comparePeriod(past.filter((entry) => entry.localDay >= addDays(lastDay, -89))),
 	};
 }
 
@@ -112,4 +139,20 @@ export function headlineParts({ kind, count }: Rhythm): { lead: string; main: st
 }
 
 export const headline = (rhythm: Rhythm): string => Object.values(headlineParts(rhythm)).join(" ");
+
+/** Such as "Shows after a poop on 2 more period days and 1 other day". */
+export function periodHint(onPeriod: number, other: number): string {
+	const parts = [
+		onPeriod > 0 && `${onPeriod} more period ${onPeriod === 1 ? "day" : "days"}`,
+		other > 0 && `${other} other ${other === 1 ? "day" : "days"}`,
+	].filter(Boolean);
+	return `Shows after a poop on ${parts.join(" and ")}.`;
+}
+
+/** Poops a day, such as "1.5". Always one digit, rounded half up, as in the iPhone app. */
+export function averageOf({ poops, days }: DayGroup): string {
+	const tenths = Math.floor((poops * 20 + days) / (days * 2));
+	return `${Math.floor(tenths / 10)}.${tenths % 10}`;
+}
+
 export const poopCount = (count: number): string => count === 1 ? "1 poop" : `${count} poops`;

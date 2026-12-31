@@ -1,5 +1,52 @@
 %02x
 %04d-%02d-%02d
+)
+		let webView = WKWebView(frame: .zero, configuration: settings)
+		webView.uiDelegate = self
+		self.webView = webView
+		return try await withCheckedThrowingContinuation {
+			answer = $0
+			fail(after: limit)
+			webView.loadHTMLString(page.html, baseURL: page.address)
+		}
+	}
+
+	func cancel() { finish(.failure(CancellationError())) }
+
+	private func fail(after limit: Duration) {
+		timer?.cancel()
+		timer = Task { [weak self] in
+			try? await Task.sleep(for: limit)
+			if !Task.isCancelled { self?.finish(.failure(ServerError.robotCheckFailed)) }
+		}
+	}
+
+	private func finish(_ result: Result<String, any Error>) {
+		timer?.cancel()
+		// It holds this object, and this object holds the web view.
+		webView?.configuration.userContentController.removeAllScriptMessageHandlers()
+		webView = nil
+		needsPerson = false
+		answer?.resume(with: result)
+		answer = nil
+	}
+}
+
+extension RobotCheck: WKScriptMessageHandler {
+	func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+		// Only our own page may answer, not a frame inside it.
+		guard message.frameInfo.isMainFrame, let words = message.body as? [String] else { return }
+		switch words.first {
+		case
+); return true }
+			const start = () => turnstile.render(
+,
+				callback: token => tell(
+, appearance:
+, language:
+, token),
+, {
+				sitekey:
 . If that was you, tap Not now, and sign in the same way again.
 . The highest bar is
 . Time:
@@ -22,15 +69,55 @@
 13 to 17
 14 days
 18 or over
+:
+			needsPerson = true
+			fail(after: .seconds(120))
+		case
+: () => tell(
+: failed,
+: failed,
+			})
+			</script>
+			<script src=
+: false,
+				retry:
+: finish(.failure(ServerError.noConnection))
+		default: finish(.failure(ServerError.robotCheckFailed))
+		}
+	}
+}
+
+extension RobotCheck: WKUIDelegate {
+	/// Cloudflare's links to its own policies open in the browser.
+	func webView(
+		_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
+		for action: WKNavigationAction, windowFeatures: WKWindowFeatures
+	) -> WKWebView? {
+		if let url = action.request.url, url.scheme ==
 ://i/#
 :/oauth2redirect
+<!DOCTYPE html>
+			<html lang=
 </plist>
 <?xml
+>
+			<meta charset=
+>
+			<meta name=
+>
+			<title>Check for robots</title>
+			<style>body { margin: 0; background: transparent }</style>
+			<div id=
+></div>
+			<script>
+			const tell = (...message) => webkit.messageHandlers.robotCheck.postMessage(message)
+			const failed = () => { tell(
 A calm question goes here.
 A company called Supabase runs our server and stores all of this. The server is not locked with a key that only you have. Our team and Supabase could technically read your data.
 A notification says only “You have an update from” and your friend's name.
 ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~
 About 200
+Accounts are for people who are 18 or over. We recommend that you delete yours. If you choose Not now, the app only signs you out, and your data stays on the server until you email us.
 Accounts are not available yet
 Add a friend first.
 Add a poop
@@ -110,7 +197,7 @@ Empty
 End
 Entitlements
 Every poop
-Every poop and check-in, with the time, shape, size, color and its cause, and symptoms. If you delete a log, only a random ID stays.
+Every poop and check-in, with the time, shape, size, color and its cause, and symptoms, and whether you were on your period. If you delete a log, only a random ID stays.
 Everything you logged here is backed up.
 Export your log
 Feeling faint
@@ -125,6 +212,7 @@ Friends
 Friends and safety
 Friends are for people who are 18 or over
 Friends may be able to see your poops. Try again when you have a connection.
+Friends never see this.
 Friends you add will see this name.
 Get emergency help now
 Getting your whole log
@@ -150,7 +238,7 @@ If you are worried about your poop, talk to a parent or another adult you trust.
 If you back up your log
 If you continue, you agree that we store this data for you.
 If you delete the log now, there is no copy left unless you exported one.
-If you use Apple or Google, that company knows that you use this app. If you use an email and password, another company delivers our emails with your codes, and it sees your email address.
+If you use Apple or Google, that company knows that you use this app. If you use an email and password, another company delivers our emails with your codes, and it sees your email address. A company called Cloudflare first checks that you are not a robot. It gets your IP address and technical details about your phone, but not your email address or your log.
 Important health information
 Invite a friend
 InviteDomain
@@ -226,8 +314,12 @@ OK
 On its page about a blocked bowel, MedlinePlus, from the US National Library of Medicine, says to contact your health care provider if you cannot pass stool or gas, have a swollen abdomen that does not go away, or keep vomiting.
 On its page about abdominal pain, MedlinePlus, from the US National Library of Medicine, says to get medical help right away or call the local emergency number if, for example, you have sudden, sharp abdominal pain, your belly is rigid and hard to the touch, you have blood in your stool, or you are unable to pass stool. It says to contact your health care provider if abdominal pain does not improve in 24 to 48 hours.
 On its page about diarrhea, NIDDK, part of the US National Institutes of Health, says adults with diarrhea should talk with a doctor right away if they have symptoms such as high fever, severe pain in the abdomen or rectum, frequent vomiting, a change in mental state, or symptoms of dehydration, which may include feeling lightheaded.
+On my period
+On period
 On this phone
+On your period
 Open iPhone settings
+Other days
 Our team reads your report.
 Our team will look at it.
 P0001
@@ -236,6 +328,8 @@ Pale
 Password
 Pause sharing
 Pebbles
+Period check-in only
+Period days
 PoopPal is a tracker. It does not give medical advice. Talk to a doctor before you make a medical decision.
 PoopPal is for people who are 13 or over
 PoopPal log
@@ -277,7 +371,7 @@ Settings
 Severe pain
 Shape
 Shape type (1-7)
-Shape, size, and color, unless you choose to share them. Symptoms are never shared.
+Shape, size, and color, unless you choose to share them. Symptoms and your period are never shared.
 Shapes
 Share with a friend?
 Sharing is on. Each friend sees what you chose for them.
@@ -286,6 +380,7 @@ Sharing is paused, so
 Sharing is paused. All friends see “Not sharing”, and they are not told why.
 Sharing is paused. You can change this in Settings.
 Sharing is still paused. Try again later.
+Shows after a poop on
 Shows your patterns
 Sign in
 Sign in again
@@ -318,6 +413,7 @@ SupabaseURL
 Support
 Symptoms
 Tap Not now to keep the log and stay signed out.
+Tap the box to continue
 Tap your friend on the Friends tab to change what you share.
 Tar-like poop
 Tell an adult you trust
@@ -330,6 +426,7 @@ The app could not confirm that your account is deleted. Check your connection, a
 The app could not confirm that your password was saved. Go back, tap “Forgot password”, and choose it again.
 The app could not get your whole backup. Logs from another phone may be missing here. If you delete your account now, those logs are gone for good.
 The app needs a connection to check whether sharing is paused.
+The average and the most common shape, from days with a poop in the last 90 days.
 The change was not confirmed
 The change was not confirmed.
 The email or the password is wrong. If you used Apple or Google before, go back and choose that.
@@ -381,6 +478,7 @@ Try again later.
 Try again when you have a connection.
 Try the Apple sign-in again
 Turn on notifications
+TurnstileSiteKey
 Unblock
 Under 13
 Use 8 to 72 characters.
@@ -389,6 +487,7 @@ Visible blood
 Vomiting
 Waiting for a connection
 Watery, with no solid pieces
+We could not check that you are a person. Check your connection, and then try again.
 Weight loss
 Welcome to PoopPal!
 What
@@ -473,7 +572,7 @@ Your log stays on this phone. It is not part of your iCloud backup. The app has 
 Your login ended, so the app could not delete your account. Sign in again, and then delete it. If the app then asks for your name, your account was already deleted.
 Your login expired. Sign in again, and then accept the invite.
 Your name
-Your name, and only what you choose for each friend. Friends never see your symptoms.
+Your name, and only what you choose for each friend. Friends never see your symptoms or your period.
 Your name, your time zone, and your email. With Apple or Google, also an ID from Apple or Google. Apple lets you hide your real email. Google also gives us the name on your Google Account and a link to its picture. If you choose a password, we keep only a scrambled copy (a hash), not the password itself. Each login also saves the time, your IP address, and what kind of app connected.
 Your patterns
 Your report was not sent.
@@ -527,6 +626,7 @@ color
 com.kurtjallo.pooppal
 confusion
 constipation
+content=
 create_invite
 day
 days
@@ -573,11 +673,11 @@ https://oauth2.googleapis.com/token
 https://www.niddk.nih.gov/health-information/digestive-diseases/
 i
 id
-id,owner_id,kind,occurred_at,local_day,shape,size,color,color_cause,symptoms
+id,owner_id,kind,occurred_at,local_day,shape,size,color,color_cause,symptoms,on_period
 info.circle.fill
-is not told. After a block, you cannot report them here.
 is not told. If someone is in danger, contact the police first.
-is not told. To be friends again, one of you needs a new invite.
+is not told. To be friends again, one of you needs a new invite. Your other open invite links stop working.
+is not told. Your other open invite links stop working. After a block, you cannot report them here.
 is still in your friend list.
 last time.
 lastLogin
@@ -591,6 +691,7 @@ may still see this level:
 mild_pain
 mobileprovision
 more
+more period
 names.json
 nonce
 not in the other account's backup yet.
@@ -613,6 +714,8 @@ phone.fill
 poop
 poop color
 poops
+poops a day
+poops a day. Most common shape:
 poops on
 profile_required
 profiles
@@ -659,7 +762,35 @@ was not blocked.
 was not removed.
 weight loss
 weight_loss
+where words.count == 2: finish(.success(words[1]))
+		case
 wifi.slash
 xmark
+yes
 yes_no
 yesterday at
+{ UIApplication.shared.open(url) }
+		return nil
+	}
+}
+}
+}
+
+/// Runs the check before a call that can send an email, so a stranger cannot use up the emails for everyone.
+/// Most people see nothing.
+@Observable final class RobotCheck: NSObject {
+	/// Must be in the window while it runs, or iOS slows it down.
+	private(set) var webView: WKWebView?
+	/// Cloudflare is not sure, and shows a box to tap.
+	private(set) var needsPerson = false
+
+	@ObservationIgnored private var answer: CheckedContinuation<String, any Error>?
+	@ObservationIgnored private var timer: Task<Void, Never>?
+
+	/// Works for one call to the server, so each call needs a new one.
+	func token(from page: RobotCheckPage, within limit: Duration = .seconds(30)) async throws -> String {
+		cancel()
+		let settings = WKWebViewConfiguration()
+		// In memory only. Cookies and other data go away with the page.
+		settings.websiteDataStore = .nonPersistent()
+		settings.userContentController.add(self, name:

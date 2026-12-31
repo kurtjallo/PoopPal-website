@@ -37,13 +37,6 @@ export function useFocus<Element extends HTMLElement>(...reasons: unknown[]) {
 	return element;
 }
 
-/** The newest value that nothing covered. */
-export function useSeen<Value>(value: Value, isCovered: boolean): Value {
-	const seen = useRef(value);
-	if (!isCovered) seen.current = value;
-	return seen.current;
-}
-
 /** One step at a time that can fail. `run` ignores a second tap while the first one works. */
 export function useTask(wordsFor: (error: unknown) => string) {
 	const [isBusy, setBusy] = useState(false);

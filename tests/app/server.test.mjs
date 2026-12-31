@@ -104,7 +104,7 @@ test("an upload sends every field, also the empty ones", async (t) => {
 	assert.match(headers.prefer, /resolution=merge-duplicates/);
 	assert.deepEqual(body, {
 		id: entry.id, owner_id: me, kind: "check_in", occurred_at: "2027-01-01T12:00:00.000Z", local_day: entry.localDay,
-		shape: null, size: null, color: null, color_cause: null, symptoms: ["fever"],
+		shape: null, size: null, color: null, color_cause: null, symptoms: ["fever"], on_period: false,
 	});
 });
 

@@ -61,14 +61,14 @@ function DayLogs({ day, calendar, onDelete }: { day: LocalDay; calendar: History
 			<h2 class="heading" aria-live="polite">{isToday ? "Today" : longDay(day, locale)}</h2>
 			{calendar.entriesOn(day).map((entry) => (
 				<div key={entry.id} class="deletable">
-					<button type="button" class="card button" onClick={() => openLog({ kind: "edit", entry })}><EntryRow entry={entry} listedOn={day} /></button>
+					{entry.poop
+						? <button type="button" class="card button" onClick={() => openLog({ kind: "edit", entry })}><EntryRow entry={entry} listedOn={day} /></button>
+						// A check-in from an older version. It can only be deleted.
+						: <div class="card padded"><EntryRow entry={entry} listedOn={day} /></div>}
 					<button type="button" class="icon-button" aria-label={`Delete the log from ${relativeTime(entry.occurredAt, Date.now(), timeZone, locale)}`} onClick={() => onDelete(entry)}><Icon name="trash" /></button>
 				</div>
 			))}
-			{calendar.canAdd(day) && <>
-				<button type="button" class="btn main" onClick={() => openLog({ kind: "poop", day: on })}>Add a poop</button>
-				<button type="button" class="btn quiet" onClick={() => openLog({ kind: "checkIn", day: on })}>Log symptoms only</button>
-			</>}
+			{calendar.canAdd(day) && <button type="button" class="btn main" onClick={() => openLog({ kind: "poop", day: on })}>Add a poop</button>}
 		</section>
 	);
 }

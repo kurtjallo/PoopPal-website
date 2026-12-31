@@ -14,10 +14,10 @@ const onlyOnTheWeb = {
 		"Your log is only in this browser. If you clear the data of the browser or lose this device, you lose the log.",
 		"There is no connection. Your log is safe in this browser. Try again later.", "Something went wrong. Your log is safe in this browser. Try again later.",
 		"Your answer stays in this browser.", "The log in this browser was not deleted. Try again.", "Keep the log in this browser", "Delete the log in this browser",
-		"The log in this browser stays. You can decide about it in the next step.",
+		
 		"The app could not get your whole backup. Logs from another device may be missing here. If you delete your account now, those logs are gone for good.",
-		"Your log stays in this browser, and nobody else sees it.", "In this browser", "Your log stays in this browser. The app has no ads and no tracking.",
-		"You are signed out. New logs stay in this browser until you sign in again.", "safe in this browser and will be sent later.",
+		"Your log stays in this browser, and nobody else sees it.", "In this browser", 
+		"safe in this browser and will be sent later.",
 		"Your backup stays on the server. Delete the log here if someone else will use this browser.", "Name not in this browser",
 		"The names are saved only in the browser or on the phone where you blocked someone.", "in this browser will be added to your account.",
 		"The log in this browser belongs to an account that someone asked to delete in this browser. Add it to your account only if it is your log.",
@@ -34,8 +34,7 @@ const onlyOnTheWeb = {
 		"Which new poops your friends have not been told about yet, and when our server last handled a notification about you. Friends with the iPhone app can get notifications. Apple delivers them, and they show your name to your friends.",
 		"The Apple login may not be cancelled. To remove it, open the Settings app on your iPhone, tap your name, and tap",
 	],
-	"The check for robots is on another branch of the app": [
-		"We could not check that you are a person. Check your connection, and then try again.", "Tap the box to continue",
+	"The check for robots gets details about the browser, not the phone": [
 		"A company called Cloudflare first checks that you are not a robot. It gets your IP address and technical details about your browser, but not your email address or your log.",
 	],
 	"A browser has no share sheet on a computer, and can lose its data": [
@@ -43,11 +42,17 @@ const onlyOnTheWeb = {
 		"Your log is only in this browser", "If you clear the data of the browser or lose this device, you lose the log.",
 		"This browser can also delete it if you do not open PoopPal for 7 days.",
 	],
-	"Home offers an account, because someone with a link must find it. And people share browsers, so Home names the account": [
-		"Back up your log and add friends.", "Sign up", "Sign up to back up your log", "Your log goes to", "the signed-in",
+	"People share browsers, so Home names the account": ["Your log goes to", "the signed-in"],
+	"The web app needs an account": [
+		"Sign up", "Sign up to start", "The log in this browser stays, but you need a new account to open it here again. You can delete it in the next step.",
+		"You are signed out. Sign in again, and then change your name.", "Welcome back!", "Sign in to open your log.", "Your account keeps a backup of your log, and lets you add friends.",
+		"The log in this browser joins your account when you sign in.", "PoopPal is for people who are 18 or over", "What our server stores", "Your log is in this browser, and a copy is on our server.", "Your log stays in this browser.",
 	],
-	"The server ends these links since the web app came, and the iPhone app does not say it yet": [
-		"is not told. To be friends again, one of you needs a new invite. Your other open invite links stop working.",
+	"The page of a friend says each thing once": ["Also shape, size, and color", "If you have not pooped today, both Times choices show when you last did."],
+	"The web app has no symptoms and no health messages": [
+		"Every poop, with the time, shape, size, and color, and whether you were on your period. If you delete a log, only a random ID stays.",
+		"Your name, and only what you choose for each friend. Friends never see your period.",
+		"Shape, size, and color, unless you choose to share them. Your period is never shared.",
 	],
 	"Names for screen readers that iOS gives by itself": ["Edit your log", ". Changes the time"],
 };
@@ -83,12 +88,12 @@ test("text has enough contrast in light and dark mode", () => {
 	for (const [mode, c] of [["light", light], ["dark", { ...light, ...dark }]]) {
 		const pairs = [
 			...[c.screen, c.card].flatMap((back) => [c.cocoa, c.muted, c.action, c.danger].map((text) => [text, back])),
-			...["sun-soft", "advice-soft", "action-soft"].flatMap((back) => [[c.cocoa, c[back]], [c.action, c[back]], [c.muted, c[back]]]),
+			...["sun-soft", "action-soft"].flatMap((back) => [[c.cocoa, c[back]], [c.action, c[back]], [c.muted, c[back]]]),
 			[c.cocoa, c.line], [c.screen, c.action],
 			...["header-blue", "header-teal", "header-yellow", "face-lilac", "face-pink"].map((back) => [c["on-header"], c[back]]),
 			["#FFFFFF", button], ["#FFFFFF", hover],
 			// Only icons are on these, and they need 3.
-			...["advice-icon", "tile-orange", "tile-pink", "tile-teal", "action-fill", "header-purple"].map((back) => ["#FFFFFF", c[back], 3]),
+			...["tile-orange", "tile-pink", "tile-teal", "action-fill", "header-purple"].map((back) => ["#FFFFFF", c[back], 3]),
 		];
 		for (const [text, back, least = 4.5] of pairs) {
 			const ratio = contrast(text, back);
